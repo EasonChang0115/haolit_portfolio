@@ -2,7 +2,7 @@
 export default function DemoNote({ children }: { children?: string }) {
   return (
     <p className="text-soft text-[14px]">
-      {children} 這是網站上的示範，不是原產品的程式。
+      {`${children ?? ''}這是網站上的示範，不是原產品的程式。`}
       <noscript>（互動需要 JavaScript。）</noscript>
     </p>
   )

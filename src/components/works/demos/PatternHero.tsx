@@ -99,7 +99,7 @@ export default function PatternHero({ children }: { children: ReactNode }) {
 
       <div className="wrap pointer-events-none absolute inset-x-0 top-[68px] md:top-[100px]">
         <p className="text-soft max-w-[13em] text-[15px]">
-          拖曳黃點，粒子會跟著改版型
+          拖曳大圓點，版型跟著改
           <span
             className="text-gold block text-[20px] font-medium tabular-nums"
             aria-live="polite"

@@ -105,11 +105,7 @@ export default function Home() {
 
           <p className="race mt-12">
             <strong>{SPEEDUP.from}</strong>
-            <span>
-              秒，變成
-              <br />
-              不到
-            </span>
+            <span>秒 → 不到</span>
             <strong className="text-accent">{SPEEDUP.to}</strong>
             <span>秒</span>
           </p>
