@@ -2,7 +2,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import JsonLd from '@/components/seo/JsonLd'
 import PageTitle from '@/components/ui/PageTitle'
-import ParticleArt from '@/components/ui/ParticleArt'
 import { shortName, WORKS } from '@/data/works'
 import { breadcrumbJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
@@ -49,7 +48,6 @@ export default function Projects() {
               />
             </div>
             <div className="project-panel">
-              <ParticleArt name={work.slug} className="mb-3 h-20 w-32" />
               <h2 className="type-section">
                 <Link
                   href={`/projects/${work.slug}`}
