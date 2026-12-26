@@ -756,6 +756,12 @@ body:has([data-has-profiles]) [data-footer-profiles] {
   outline-offset: -5px;
 }
 
+@media (max-width: 639px) {
+  .shot-tile .shot-text {
+    padding: 36px 12px 8px;
+  }
+}
+
 .shot-text {
   position: absolute;
   inset: auto 0 0;

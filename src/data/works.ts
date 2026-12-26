@@ -48,6 +48,9 @@ export interface Work {
   }
 }
 
+/** 截圖比這個窄的作品（Kaumaru）放大會糊、裁切會切掉內容，列表改用粒子圖。 */
+export const MIN_COVER_WIDTH = 900
+
 export const WORKS: Work[] = [
   {
     slug: 'pattern-go',

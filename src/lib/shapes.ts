@@ -134,6 +134,8 @@ function ink(
   draw: (mask: Mask) => void,
   scale: number,
   depth: number,
+  /** 撒在輪廓上的比例；筆畫細的字給 0，整個筆畫均勻填滿比較好讀。 */
+  edgeShare = 0.62,
 ): Part {
   const mask = new Mask(w, h)
   draw(mask)
@@ -147,7 +149,7 @@ function ink(
         edge.push(x, y)
     }
   return (random) => {
-    const onEdge = random() < 0.62 && edge.length > 0
+    const onEdge = random() < edgeShare && edge.length > 0
     const source = onEdge ? edge : all
     const k = Math.floor((random() * source.length) / 2) * 2
     const z = onEdge ? (random() - 0.5) * depth : (random() < 0.5 ? -0.5 : 0.5) * depth
@@ -346,31 +348,33 @@ const office = () => {
   ])
 }
 
-/** 三張兵牌：步、騎、弓。 */
+/** 三張兵牌：步、騎、弓。牌和牌不重疊，不然鄰牌的框線會穿過字。 */
 const cards = () => {
-  const card = (glyph: keyof typeof GLYPHS, angle: number, dx: number, z: number): Part => {
-    const face = ink(
+  const card = (glyph: keyof typeof GLYPHS, angle: number, dx: number): [number, Part][] => {
+    const place =
+      (face: Part): Part =>
+      (r) => {
+        const p = face(r)
+        const t = rotate([p[0], p[1] + 1.2, p[2]], angle, 'z')
+        return [t[0] + dx, t[1] - 1.2, t[2]]
+      }
+    const frame = ink(220, 310, (m) => m.stroke(roundRect(10, 10, 200, 290, 18), 5), 0.0082, 0.05)
+    // 字框 1000 單位對應 172 像素，基線讓字落在牌面中央。
+    const letter = ink(
       220,
       310,
-      (m) => {
-        m.stroke(roundRect(10, 10, 200, 290, 18), 6)
-        // 字框 1000 單位對應 128 像素，基線讓字落在牌面中央。
-        m.fill(glyphContours(GLYPHS[glyph], (x, y) => [46 + x * 0.128, 207 - y * 0.128]))
-      },
+      (m) => m.fill(glyphContours(GLYPHS[glyph], (x, y) => [24 + x * 0.172, 220 - y * 0.172])),
       0.0082,
-      0.05,
+      0.02,
+      0,
     )
-    return (r) => {
-      const p = face(r)
-      const t = rotate([p[0], p[1] + 1.2, p[2]], angle, 'z')
-      return [t[0] + dx, t[1] - 1.2, t[2] + z]
-    }
+    return [
+      [0.5, place(frame)],
+      // 筆畫多的字要多一點粒子。
+      [glyph === '騎' ? 1.5 : 1, place(letter)],
+    ]
   }
-  return cloud([
-    [1, card('步', 0.34, -0.95, -0.25)],
-    [1.1, card('騎', 0, 0, 0)],
-    [1, card('弓', -0.34, 0.95, 0.25)],
-  ])
+  return cloud([...card('步', 0.16, -1.55), ...card('騎', 0, 0), ...card('弓', -0.16, 1.55)])
 }
 
 const ringAt =
@@ -560,6 +564,111 @@ const quiz = () => {
   ])
 }
 
+/* ── 文章主題的封面 ───────────────────────────────────── */
+
+const circle = (cx: number, cy: number, r: number): XY[] =>
+  Array.from({ length: 33 }, (_, i) => [cx + r * Math.cos((i / 32) * TAU), cy + r * Math.sin((i / 32) * TAU)])
+
+/** 線條圖：畫在 400x280 的格子裡，立體深度很薄。 */
+const drawing = (draw: (mask: Mask) => void) => cloud([[1, ink(400, 280, draw, 0.01, 0.12)]])
+
+/** 前端：瀏覽器視窗、版面區塊和滑鼠游標。 */
+const topicFrontend = () =>
+  drawing((m) => {
+    m.stroke(roundRect(12, 12, 340, 236, 16), 6)
+    m.stroke([[12, 56], [352, 56]], 5)
+    for (let i = 0; i < 3; i++) m.disc(36 + i * 22, 34, 7)
+    m.stroke(roundRect(34, 78, 80, 148, 8), 4)
+    m.fill([roundRect(134, 78, 196, 66, 8)])
+    m.stroke(roundRect(134, 162, 90, 64, 8), 4)
+    m.stroke(roundRect(240, 162, 90, 64, 8), 4)
+    // 游標壓在視窗右下角，先挖掉底下的線才看得出形狀。
+    const cursor: XY[] = [[300, 180], [300, 268], [322, 248], [338, 278], [356, 269], [340, 240], [370, 238]]
+    for (const [x, y] of [[300, 180], [318, 214], [336, 236], [338, 262]])
+      for (let dy = -22; dy <= 22; dy++)
+        for (let dx = -22; dx <= 22; dx++)
+          if (dx * dx + dy * dy < 484) m.data[(y + dy) * m.w + x + dx] = 0
+    m.fill([cursor])
+  })
+
+/** 後端：疊起來的資料庫圓柱和旁邊的兩台伺服器。 */
+const topicBackend = () =>
+  drawing((m) => {
+    const half = (cy: number, from: number): XY[] =>
+      Array.from({ length: 25 }, (_, i) => {
+        const a = from + (i / 24) * Math.PI
+        return [110 + 86 * Math.cos(a), cy + 28 * Math.sin(a)]
+      })
+    m.stroke([...half(52, 0), ...half(52, Math.PI), half(52, 0)[0]], 6)
+    for (const cy of [110, 168, 226]) m.stroke(half(cy, 0), 6)
+    m.stroke([[24, 52], [24, 226]], 6)
+    m.stroke([[196, 52], [196, 226]], 6)
+    for (const y of [72, 160]) {
+      m.stroke(roundRect(262, y, 126, 58, 10), 5)
+      m.disc(286, y + 29, 8)
+      m.stroke([[310, y + 29], [364, y + 29]], 6)
+      m.stroke([[196, 139], [230, 139], [230, y + 29], [262, y + 29]], 3)
+    }
+  })
+
+/** 演算法：二元搜尋樹，走過的路徑塗滿。 */
+const topicAlgorithm = () =>
+  drawing((m) => {
+    const nodes: XY[] = [[200, 36], [104, 118], [296, 118], [52, 222], [156, 222], [244, 222], [348, 222]]
+    const path = [0, 1, 4]
+    for (const [a, b] of [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]]) {
+      const [ax, ay] = nodes[a]
+      const [bx, by] = nodes[b]
+      const length = Math.hypot(bx - ax, by - ay)
+      const inset = 30 / length
+      m.stroke(
+        [
+          [ax + (bx - ax) * inset, ay + (by - ay) * inset],
+          [bx - (bx - ax) * inset, by - (by - ay) * inset],
+        ],
+        path.includes(a) && path.includes(b) ? 11 : 4,
+      )
+    }
+    nodes.forEach(([x, y], i) => (path.includes(i) ? m.disc(x, y, 30) : m.stroke(circle(x, y, 28), 5)))
+  })
+
+/** AI：三層的類神經網路。 */
+const topicAi = () =>
+  drawing((m) => {
+    const layers = [[60, 140, 220], [34, 104, 176, 246], [100, 180]].map((ys, i) =>
+      ys.map((y): XY => [50 + i * 150, y]),
+    )
+    for (let i = 0; i < 2; i++)
+      for (const [ax, ay] of layers[i]) for (const [bx, by] of layers[i + 1]) m.stroke([[ax, ay], [bx, by]], 1.5)
+    layers.flat().forEach(([x, y]) => m.disc(x, y, 22))
+  })
+
+/** 其他（目前是設計模式和物件導向）：三塊拼在一起的拼圖，加一塊正要放上去的。 */
+const topicOther = () =>
+  drawing((m) => {
+    const piece = (x: number, y: number) => {
+      const size = 104
+      const tab = (ax: number, ay: number, bx: number, by: number, nx: number, ny: number): XY[] => {
+        const at = (t: number, out: number): XY => [ax + (bx - ax) * t + nx * out, ay + (by - ay) * t + ny * out]
+        return [at(0, 0), at(0.36, 0), ...cubic(at(0.36, 0), at(0.2, 30), at(0.8, 30), at(0.64, 0)), at(1, 0)]
+      }
+      m.stroke(
+        [
+          [x, y],
+          [x + size, y],
+          ...tab(x + size, y, x + size, y + size, 1, 0),
+          ...tab(x + size, y + size, x, y + size, 0, 1),
+          [x, y],
+        ],
+        6,
+      )
+    }
+    piece(50, 34)
+    piece(154, 34)
+    piece(50, 138)
+    piece(232, 150)
+  })
+
 /** 詳細頁可拖曳的版型，範圍固定，才能和 SVG 控制點對齊。 */
 export const patternCloud =
   (points = PATTERN): CloudSource =>
@@ -581,6 +690,11 @@ const builders = {
   'dish-soup': dishSoup,
   'dish-fried-rice': dishFriedRice,
   'dish-tofu': dishTofu,
+  'topic-frontend': topicFrontend,
+  'topic-backend': topicBackend,
+  'topic-algorithm': topicAlgorithm,
+  'topic-ai': topicAi,
+  'topic-other': topicOther,
 }
 export type ShapeName = keyof typeof builders
 export const SHAPE_NAMES = Object.keys(builders) as ShapeName[]

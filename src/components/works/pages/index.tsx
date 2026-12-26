@@ -125,7 +125,7 @@ const Homary: Page = ({ work }) => (
               key={screen}
               work={work}
               screen={screen}
-              className={`mx-auto w-full max-w-[180px] ${screen % 2 ? 'md:mt-12' : ''}`}
+              className={`mx-auto w-full max-w-[180px] self-start ${screen % 2 ? 'md:mt-12' : ''}`}
             />
           ))}
         </div>

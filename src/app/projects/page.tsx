@@ -2,7 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import JsonLd from '@/components/seo/JsonLd'
 import PageTitle from '@/components/ui/PageTitle'
-import { shortName, WORKS } from '@/data/works'
+import ParticleArt from '@/components/ui/ParticleArt'
+import { MIN_COVER_WIDTH, shortName, WORKS } from '@/data/works'
 import { breadcrumbJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
 
@@ -36,16 +37,20 @@ export default function Projects() {
             data-side={i % 2 ? 'right' : 'left'}
           >
             <div className="project-shot">
-              <Image
-                src={work.cover.src}
-                width={work.cover.width}
-                height={work.cover.height}
-                alt={work.cover.alt}
-                preload={i === 0}
-                sizes="(min-width: 768px) 68vw, 100vw"
-                className="h-auto w-full"
-                style={{ maxWidth: work.cover.maxWidth ?? work.cover.width }}
-              />
+              {work.cover.width >= MIN_COVER_WIDTH ? (
+                <Image
+                  src={work.cover.src}
+                  width={work.cover.width}
+                  height={work.cover.height}
+                  alt={work.cover.alt}
+                  preload={i === 0}
+                  sizes="(min-width: 768px) 68vw, 100vw"
+                  className="h-auto w-full"
+                  style={{ maxWidth: work.cover.width }}
+                />
+              ) : (
+                <ParticleArt name={work.slug} className="my-10 aspect-[16/9] w-full" />
+              )}
             </div>
             <div className="project-panel">
               <h2 className="type-section">

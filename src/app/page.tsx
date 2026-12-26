@@ -15,6 +15,7 @@ import { type Article, getArticles } from '@/lib/articles'
 import { formatDate } from '@/lib/format'
 import { personJsonLd, websiteJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
+import { TOPICS, topicByName } from '@/lib/topics'
 
 export const metadata = pageMetadata({
   title: 'HAO Lit｜Eason 的作品與技術文章',
@@ -26,25 +27,37 @@ export const metadata = pageMetadata({
 const quietLink =
   'inline-flex min-h-11 items-center font-bold underline underline-offset-6 hover:text-accent'
 
-/** 文章沒有照片，封面用粒子圖。 */
-const COVERS = [
-  { art: 'pattern-go', work: 'pattern-go' },
-  { art: 'swise', work: 'swise' },
-  { art: 'liangshishu', work: 'liangshishu' },
-  { art: 'jundoupai', work: 'jundoupai' },
-]
+/** 文章沒有照片，封面用主題的粒子圖；同一主題的第二篇起換顏色、角度和裁切。 */
+const COVER_COLORS = ['pattern-go', 'swise', 'liangshishu', 'jundoupai']
+const COVER_VIEWS = ['', '-rotate-6 scale-110', 'translate-x-[14%] rotate-6 scale-[1.35]', '-translate-x-[18%] scale-150']
 
-function ArticleCard({ article, index, side }: { article: Article; index: number; side?: boolean }) {
-  const cover = COVERS[index]
+function ArticleCard({
+  article,
+  index,
+  repeat,
+  side,
+}: {
+  article: Article
+  index: number
+  /** 前面已經有幾篇同主題的文章。 */
+  repeat: number
+  side?: boolean
+}) {
+  const topic = topicByName(article.topic).slug
+  // 每個主題從不同的顏色開始。
+  const color = COVER_COLORS[(TOPICS.findIndex((t) => t.slug === topic) + repeat) % COVER_COLORS.length]
   return (
     <article
       className={`group relative ${side ? 'grid items-center gap-6 md:grid-cols-2 md:gap-16' : ''}`}
     >
       <div
-        data-work={cover.work}
+        data-work={color}
         className={`bg-tint relative aspect-[16/10] overflow-hidden ${side && index % 2 ? 'md:order-2' : ''}`}
       >
-        <ParticleArt name={cover.art} className="absolute inset-[10%]" />
+        <ParticleArt
+          name={`topic-${topic}`}
+          className={`absolute inset-[10%] ${COVER_VIEWS[repeat % COVER_VIEWS.length]}`}
+        />
       </div>
       <div className={side ? '' : 'mt-5'}>
         <h3 className="text-[clamp(21px,2.2vw,28px)] leading-[1.5] font-bold">
@@ -66,6 +79,7 @@ function ArticleCard({ article, index, side }: { article: Article; index: number
 
 export default function Home() {
   const articles = getArticles().slice(0, 4)
+  const repeats = articles.map((a, i) => articles.slice(0, i).filter((b) => b.topic === a.topic).length)
 
   return (
     <>
@@ -181,13 +195,13 @@ export default function Home() {
         <SectionLabel id="articles-heading">最近的文章</SectionLabel>
         <div className="mt-10 grid gap-12 md:grid-cols-2 md:gap-8">
           {articles.slice(0, 2).map((article, i) => (
-            <ArticleCard key={article.slug} article={article} index={i} />
+            <ArticleCard key={article.slug} article={article} index={i} repeat={repeats[i]} />
           ))}
         </div>
         <div className="mt-20 space-y-16 md:mt-32 md:space-y-24">
           {articles.slice(2).map((article, i) => (
             <div key={article.slug} className={i % 2 ? 'md:ml-[10%]' : 'md:mr-[10%]'}>
-              <ArticleCard article={article} index={i + 2} side />
+              <ArticleCard article={article} index={i + 2} repeat={repeats[i + 2]} side />
             </div>
           ))}
         </div>

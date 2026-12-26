@@ -11,7 +11,7 @@ import { shape, SHAPE_NAMES } from '../src/lib/shapes.ts'
 const outDir = path.resolve(import.meta.dirname, '../public/images/art')
 
 function svg(name) {
-  const { points, width, height } = shape(name)(name === 'hao' ? 7000 : 3600)
+  const { points, width, height } = shape(name)(name === 'hao' ? 7000 : name === 'jundoupai' ? 6500 : 3600)
   const scale = 600 / Math.max(width, height)
   const W = Math.round(width * scale)
   const H = Math.round(height * scale)
@@ -26,7 +26,8 @@ function svg(name) {
     const layer = points[i + 2] < -0.05 ? 0 : points[i + 2] > 0.25 ? 2 : 1
     layers[layer] += `M${(W / 2 + x * scale).toFixed(1)} ${(H / 2 - points[i + 1] * scale).toFixed(1)}h.1`
   }
-  const size = name === 'hao' ? 1.6 : 3.6
+  // 有字的圖用小一點的點，筆畫才不會糊在一起。
+  const size = name === 'hao' ? 1.6 : name === 'jundoupai' ? 2.4 : 3.6
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
     layers
