@@ -67,7 +67,9 @@ export default async function ArticlePage(props: Props) {
         </Link>
       </nav>
       <header className="mt-4 max-w-[1080px] md:mt-5">
-        <h1 className="type-page">{article.title}</h1>
+        <h1 className="text-[clamp(30px,3.6vw,46px)] leading-[1.3] font-black tracking-[-0.025em]">
+          {article.title}
+        </h1>
         <p className="type-meta text-soft mt-4 md:mt-5">
           {site.author.name}，<time dateTime={article.date}>{formatDate(article.date)}</time>
           {article.updated && article.updated !== article.date ? (

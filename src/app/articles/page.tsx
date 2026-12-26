@@ -19,7 +19,7 @@ export default function ArticlesPage() {
           { name: '文章', path: '/articles' },
         ])}
       />
-      <ArticleIndex title="文章" all articles={getArticles()} />
+      <ArticleIndex thin="寫下的" bold="文章" all articles={getArticles()} />
     </>
   )
 }

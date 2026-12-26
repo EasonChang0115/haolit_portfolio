@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { pageMetadata } from '@/lib/site'
 import SearchForm from './SearchForm'
+import PageTitle from '@/components/ui/PageTitle'
 
 export const metadata = pageMetadata({
   title: '搜尋',
@@ -13,7 +14,7 @@ export const metadata = pageMetadata({
 export default function SearchPage() {
   return (
     <div className="wrap pt-8 pb-16 md:pt-16 md:pb-30">
-      <h1 className="type-page">搜尋</h1>
+      <PageTitle thin="搜" bold="尋" />
       <noscript>
         <p className="type-body mt-6">
           搜尋需要 JavaScript。也可以直接看

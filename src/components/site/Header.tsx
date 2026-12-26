@@ -2,15 +2,26 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { MAIN_LINKS, MENU_PRIMARY, MENU_SECONDARY } from '@/lib/nav'
 import { toggleTheme } from '@/lib/theme'
 import { CloseIcon, MenuIcon, MoonIcon, SearchIcon } from './icons'
 
 const iconButton =
-  'text-ink hover:text-accent inline-flex size-10 cursor-pointer items-center justify-center rounded-full md:size-11'
+  'text-ink hover:text-accent inline-flex size-11 cursor-pointer items-center justify-center rounded-full md:size-11'
 
+const subscribeScroll = (notify: () => void) => {
+  window.addEventListener('scroll', notify, { passive: true })
+  return () => window.removeEventListener('scroll', notify)
+}
+
+/** 選單浮在頁面上；往下捲之後收成離邊緣一點距離的圓角列。 */
 export default function Header() {
+  const scrolled = useSyncExternalStore(
+    subscribeScroll,
+    () => window.scrollY > 40,
+    () => false,
+  )
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [lastPath, setLastPath] = useState(pathname)
@@ -51,15 +62,16 @@ export default function Header() {
     pathname === href || pathname.startsWith(`${href}/`) ? ('page' as const) : undefined
 
   return (
-    <header className="h-[61px] md:h-[85px] [@media(scripting:none)]:h-auto">
+    <header className="site-header" data-float={scrolled && !open}>
       <div className={open ? 'bg-paper fixed inset-x-0 top-0 z-50 flex h-dvh flex-col' : ''}>
-        <div className="wrap flex h-[61px] shrink-0 items-center justify-between md:h-[85px] [@media(scripting:none)]:h-auto [@media(scripting:none)]:flex-wrap [@media(scripting:none)]:py-4">
+        <div className="site-bar wrap [@media(scripting:none)]:h-auto [@media(scripting:none)]:flex-wrap [@media(scripting:none)]:py-4">
           <Link
             href="/"
-            className="text-ink rounded-sm text-[24px] leading-tight font-bold tracking-[-0.02em]"
+            className="text-ink inline-flex min-h-11 items-center rounded-sm text-[26px] leading-tight tracking-[-0.02em]"
             onClick={() => setOpen(false)}
           >
-            HAO Lit
+            <span className="font-thin">HAO</span>
+            <span className="ml-1.5 font-black">Lit</span>
           </Link>
 
           <div className="-mr-2 flex items-center md:-mr-2.5 md:gap-3 [@media(scripting:none)]:flex-wrap">
@@ -72,7 +84,7 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={current(link.href)}
-                  className="type-ui text-ink hover:text-accent aria-[current=page]:text-accent rounded-sm py-2"
+                  className="type-ui text-ink hover:text-accent rounded-sm py-2 font-light aria-[current=page]:font-black"
                 >
                   {link.label}
                 </Link>

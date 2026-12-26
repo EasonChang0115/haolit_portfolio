@@ -29,7 +29,7 @@ export default function SearchForm() {
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className="border-line bg-sheet focus-within:border-accent mt-6 flex items-center md:mt-8 gap-3 rounded-2xl border-2 px-5"
+        className="border-ink focus-within:border-accent mt-10 flex items-center gap-3 border-b-2 md:mt-16"
       >
         <label htmlFor="q" className="sr-only">
           搜尋文章
@@ -43,12 +43,12 @@ export default function SearchForm() {
           placeholder="輸入關鍵字"
           value={query}
           onChange={(e) => update(e.target.value)}
-          className="type-body min-h-[63px] w-full min-w-0 bg-transparent outline-none"
+          className="min-h-[72px] w-full min-w-0 bg-transparent text-[clamp(24px,4vw,48px)] font-light outline-none"
         />
         {query ? (
           <button
             type="button"
-            className="type-meta text-soft min-h-11 shrink-0 cursor-pointer"
+            className="type-meta text-soft min-h-11 min-w-11 shrink-0 cursor-pointer"
             onClick={() => {
               update('')
               input.current?.focus()

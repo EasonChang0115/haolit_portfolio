@@ -1,11 +1,18 @@
-import HeroParticles from '@/components/home/HeroParticles'
+import Link from 'next/link'
+import HeroTitle from '@/components/home/HeroTitle'
+import ShotWall from '@/components/home/ShotWall'
+import WorkStage from '@/components/home/WorkStage'
+import { Laptop, Phone, Tablet } from '@/components/layout/Devices'
+import SectionLabel from '@/components/layout/SectionLabel'
+import ServicesPanel from '@/components/layout/ServicesPanel'
+import ParticleStage from '@/components/particles/ParticleStage'
 import JsonLd from '@/components/seo/JsonLd'
-import { ArticleList, ArticleRow } from '@/components/ui/ArticleRow'
 import { ButtonLink } from '@/components/ui/Button'
-import WorkList from '@/components/works/WorkList'
-import { RESULTS } from '@/data/profile'
-import { WORKS } from '@/data/works'
-import { getArticles } from '@/lib/articles'
+import ParticleArt from '@/components/ui/ParticleArt'
+import { INTRO, RESULTS, SPEEDUP } from '@/data/profile'
+import { getWork, WORKS } from '@/data/works'
+import { type Article, getArticles } from '@/lib/articles'
+import { formatDate } from '@/lib/format'
 import { personJsonLd, websiteJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
 
@@ -16,6 +23,47 @@ export const metadata = pageMetadata({
   path: '/',
 })
 
+const quietLink =
+  'inline-flex min-h-11 items-center font-bold underline underline-offset-6 hover:text-accent'
+
+/** 文章沒有照片，封面用粒子圖。 */
+const COVERS = [
+  { art: 'pattern-go', work: 'pattern-go' },
+  { art: 'swise', work: 'swise' },
+  { art: 'liangshishu', work: 'liangshishu' },
+  { art: 'jundoupai', work: 'jundoupai' },
+]
+
+function ArticleCard({ article, index, side }: { article: Article; index: number; side?: boolean }) {
+  const cover = COVERS[index]
+  return (
+    <article
+      className={`group relative ${side ? 'grid items-center gap-6 md:grid-cols-2 md:gap-16' : ''}`}
+    >
+      <div
+        data-work={cover.work}
+        className={`bg-tint relative aspect-[16/10] overflow-hidden ${side && index % 2 ? 'md:order-2' : ''}`}
+      >
+        <ParticleArt name={cover.art} className="absolute inset-[10%]" />
+      </div>
+      <div className={side ? '' : 'mt-5'}>
+        <h3 className="text-[clamp(21px,2.2vw,28px)] leading-[1.5] font-bold">
+          <Link
+            href={`/articles/${article.slug}`}
+            className="group-hover:text-accent after:absolute after:inset-0"
+          >
+            {article.title}
+          </Link>
+        </h3>
+        <p className="text-soft mt-3 line-clamp-2 max-w-[32em] text-[16px]">{article.summary}</p>
+        <p className="text-soft mt-2 text-[14px]">
+          <time dateTime={article.date}>{formatDate(article.date)}</time>，{article.topic}
+        </p>
+      </div>
+    </article>
+  )
+}
+
 export default function Home() {
   const articles = getArticles().slice(0, 4)
 
@@ -25,80 +73,133 @@ export default function Home() {
       <JsonLd data={personJsonLd()} />
 
       {/* 首屏：標題是真文字、先出現；3D 粒子之後才載入。touch-pan-y 讓手指仍可捲動頁面。 */}
-      <section className="relative flex min-h-[560px] touch-pan-y flex-col overflow-hidden md:min-h-[800px]">
-        <HeroParticles />
-        <div className="wrap pointer-events-none relative flex flex-col items-start gap-4 pt-8 md:gap-5 md:pt-9">
-          <h1 className="type-hero">
-            放心交給我，
-            <br />
-            我把它做出來。
-          </h1>
-          <p className="type-body text-soft max-w-[560px]">
+      <section
+        data-hero
+        className="relative flex h-[max(660px,min(100svh,980px))] touch-pan-y flex-col overflow-hidden"
+      >
+        <ParticleStage
+          shape="hao"
+          pose="hero"
+          intro
+          label="粒子組成的立體 HAO"
+          className="relative mx-[var(--gutter)] mt-24 mb-6 min-h-[220px] flex-1"
+        />
+        <div className="wrap pointer-events-none relative flex flex-col items-start pb-10 md:pb-16">
+          <HeroTitle />
+          <p className="text-soft mt-5 max-w-[24em]">
             我是 Eason，資深軟體工程師，一直在研究怎麼把 AI 用進真正的產品。
           </p>
-          <ButtonLink href="/contact" className="pointer-events-auto">
+          <ButtonLink href="/contact" className="pointer-events-auto mt-6">
             聊聊你的案子
           </ButtonLink>
         </div>
       </section>
 
-      <section className="wrap pt-14 md:pt-24" aria-labelledby="results-heading">
-        <h2 id="results-heading" className="type-section mb-6 md:mb-9">
-          做出的成果
-        </h2>
-        <ul>
-          {RESULTS.map((result) => (
-            <li
-              key={result.to}
-              className="border-line grid gap-2 border-t py-6 md:grid-cols-[minmax(0,520px)_minmax(0,1fr)] md:items-center md:gap-8 md:py-8"
-            >
-              <p className="type-page">
-                {result.from ? (
-                  <>
-                    {result.from} <span aria-hidden="true">→</span>
-                    <span className="sr-only">到</span>{' '}
-                  </>
-                ) : null}
-                {result.to}
-              </p>
-              <p className="type-body">{result.text}</p>
-            </li>
-          ))}
-        </ul>
-        <ButtonLink href="/about#experience" variant="secondary" className="mt-6 md:mt-9">
-          看完整經歷
-        </ButtonLink>
+      <section
+        className="wrap grid gap-16 py-24 md:py-32 lg:grid-cols-[5fr_6fr] lg:items-center"
+        aria-labelledby="about-heading"
+      >
+        <div>
+          <SectionLabel id="about-heading">我做過什麼</SectionLabel>
+          <p className="mt-6 max-w-[30em]">{INTRO}</p>
+
+          <p className="race mt-12">
+            <strong>{SPEEDUP.from}</strong>
+            <span>
+              秒，變成
+              <br />
+              不到
+            </span>
+            <strong className="text-accent">{SPEEDUP.to}</strong>
+            <span>秒</span>
+          </p>
+          <p className="text-soft mt-4 max-w-[26em] text-[16px]">{SPEEDUP.text}</p>
+
+          <ul className="mt-12 grid gap-8 sm:grid-cols-2">
+            {RESULTS.map((result) => (
+              <li key={result.title}>
+                <h3 className="text-[21px] font-bold">{result.title}</h3>
+                <p className="mt-2 text-[16px]">{result.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6">
+            <Link href="/about#experience" className={quietLink}>
+              看完整經歷
+            </Link>
+          </p>
+        </div>
+
+        <div className="relative aspect-[5/4] w-full">
+          <Laptop
+            work={getWork('pattern-go')!}
+            sizes="(min-width: 1024px) 45vw, 80vw"
+            position="30% 50%"
+            className="absolute top-0 left-0 w-[86%]"
+          />
+          <Tablet
+            work={getWork('swise')!}
+            sizes="(min-width: 1024px) 34vw, 60vw"
+            position="85% 50%"
+            className="absolute bottom-[4%] left-[18%] w-[58%]"
+          />
+          <Phone work={getWork('homary')!} className="absolute right-0 bottom-0 w-[21%] max-w-[170px]" />
+        </div>
       </section>
 
-      <section className="wrap pt-14 pb-14 md:pt-24 md:pb-30" aria-labelledby="works-heading">
-        <h2 id="works-heading" className="type-section mb-7 md:mb-12">
-          作品
-        </h2>
-        <WorkList works={WORKS.slice(0, 4)} heading="h3" mobileLimit={3} featured />
-        <ButtonLink href="/projects" variant="secondary" className="mt-7 md:mt-12">
-          看全部作品
-        </ButtonLink>
+      <section className="services-band" aria-labelledby="services-heading">
+        <div className="wrap">
+          <SectionLabel id="services-heading" className="mb-20">
+            能幫你做什麼
+          </SectionLabel>
+          <ServicesPanel />
+          <p className="mt-8">
+            <Link href="/services" className={quietLink}>
+              看合作方式
+            </Link>
+          </p>
+        </div>
       </section>
 
-      <section className="wrap pt-2 pb-16 md:pt-6 md:pb-30" aria-labelledby="articles-heading">
-        <h2 id="articles-heading" className="type-section mb-6 md:mb-9">
-          最近的文章
-        </h2>
-        <ArticleList>
-          {articles.map((article) => (
-            <ArticleRow
-              key={article.slug}
-              href={`/articles/${article.slug}`}
-              title={article.title}
-              summary={article.summary}
-              date={article.date}
-              topic={article.topic}
-            />
+      <section className="pt-24 md:pt-32" aria-labelledby="works-heading">
+        <div className="wrap">
+          <SectionLabel id="works-heading">作品</SectionLabel>
+        </div>
+        <WorkStage works={WORKS} />
+        <ShotWall works={WORKS} />
+        <p className="wrap pt-4">
+          <Link href="/projects" className={quietLink}>
+            看全部作品和畫面
+          </Link>
+        </p>
+      </section>
+
+      <section className="wrap py-28 text-center md:py-44" aria-label="我怎麼看 AI 和做產品">
+        <p className="mx-auto max-w-[30em] text-[clamp(21px,2.4vw,30px)] leading-[2]">
+          我一直在研究怎麼<strong>把 AI 用進真正的產品</strong>
+          。現在用在每天有人在用的搜尋和問答上。我在意的是結果：網站開得夠快、搜尋找得到答案、後面接手的人看得懂。
+        </p>
+      </section>
+
+      <section className="wrap pb-24 md:pb-36" aria-labelledby="articles-heading">
+        <SectionLabel id="articles-heading">最近的文章</SectionLabel>
+        <div className="mt-10 grid gap-12 md:grid-cols-2 md:gap-8">
+          {articles.slice(0, 2).map((article, i) => (
+            <ArticleCard key={article.slug} article={article} index={i} />
           ))}
-        </ArticleList>
-        <ButtonLink href="/articles" variant="secondary" className="mt-6 md:mt-9">
-          看全部文章
-        </ButtonLink>
+        </div>
+        <div className="mt-20 space-y-16 md:mt-32 md:space-y-24">
+          {articles.slice(2).map((article, i) => (
+            <div key={article.slug} className={i % 2 ? 'md:ml-[10%]' : 'md:mr-[10%]'}>
+              <ArticleCard article={article} index={i + 2} side />
+            </div>
+          ))}
+        </div>
+        <p className="mt-10">
+          <Link href="/articles" className={quietLink}>
+            看全部文章
+          </Link>
+        </p>
       </section>
     </>
   )

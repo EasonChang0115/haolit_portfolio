@@ -62,15 +62,9 @@
 }
 
 .points {
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--sheet);
-}
-
-@media (min-width: 768px) {
-  .points {
-    padding: 26px 28px;
-  }
+  padding-block: 4px;
+  padding-left: 20px;
+  border-left: 3px solid var(--accent);
 }
 
 .prose {
@@ -88,8 +82,8 @@
 }
 
 .prose h2 {
-  margin: 40px 0 28px;
-  font-size: 34px;
+  margin: 56px 0 24px;
+  font-size: clamp(28px, 3.4vw, 36px);
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
@@ -106,7 +100,7 @@
 }
 
 .prose :where(h2, h3, h4, h5, h6) {
-  font-weight: 700;
+  font-weight: 800;
   scroll-margin-top: 24px;
 }
 

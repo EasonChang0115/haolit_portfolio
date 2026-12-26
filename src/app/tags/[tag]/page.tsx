@@ -35,7 +35,7 @@ export default async function TagPage(props: Props) {
           { name: tag.name, path: `/tags/${tag.slug}` },
         ])}
       />
-      <ArticleIndex title={`標籤：${tag.name}`} articles={tag.articles} />
+      <ArticleIndex thin="標籤：" bold={tag.name} articles={tag.articles} />
     </>
   )
 }

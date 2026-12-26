@@ -36,7 +36,7 @@ export default async function TopicPage(props: Props) {
         ])}
       />
       <ArticleIndex
-        title={`${topic.name}文章`}
+        thin={topic.name} bold="文章"
         topic={topic.slug}
         articles={getArticlesByTopic(topic.slug)}
       />

@@ -3,6 +3,7 @@ import { ArticleList, ArticleRow } from '@/components/ui/ArticleRow'
 import { getArticles } from '@/lib/articles'
 import { breadcrumbJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
+import PageTitle from '@/components/ui/PageTitle'
 
 export const metadata = pageMetadata({
   title: '時間軸',
@@ -23,7 +24,7 @@ export default function ArchivePage() {
           { name: '時間軸', path: '/archive' },
         ])}
       />
-      <h1 className="type-page">時間軸</h1>
+      <PageTitle thin="時間" bold="軸" />
       <p className="type-body text-soft mt-5 md:mt-7">
         全部 {articles.length} 篇文章，依發佈年份排列。
       </p>
@@ -32,9 +33,12 @@ export default function ArchivePage() {
         <section
           key={year}
           aria-labelledby={`year-${year}`}
-          className="mt-12 grid gap-5 md:mt-19 lg:grid-cols-[280px_minmax(0,848px)] lg:gap-30"
+          className="mt-16 md:mt-28"
         >
-          <h2 id={`year-${year}`} className="type-section lg:pt-4">
+          <h2
+            id={`year-${year}`}
+            className="section-label mb-4"
+          >
             {year} 年
           </h2>
           <ArticleList>
