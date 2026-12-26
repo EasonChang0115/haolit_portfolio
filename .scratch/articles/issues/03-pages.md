@@ -4,6 +4,6 @@
 
 **Blocked by:** 01
 
-**Status:** needs-info
+**Status:** ready-for-human
 
 - [ ] 正式版可打開，搜尋可用

@@ -5,6 +5,7 @@ const entry = (slug: string, over: Partial<SearchEntry> = {}): SearchEntry => ({
   slug,
   title: slug,
   date: '2020-01-01',
+  topic: '前端',
   tags: [],
   summary: '',
   text: '',

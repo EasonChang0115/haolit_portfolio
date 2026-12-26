@@ -4,6 +4,6 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [ ] 單元測試通過

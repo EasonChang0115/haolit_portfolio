@@ -4,6 +4,6 @@
 
 **Blocked by:** 03
 
-**Status:** needs-info
+**Status:** ready-for-human
 
 - [ ] 測試通過

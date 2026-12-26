@@ -4,6 +4,6 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [ ] 內容測試通過，逐篇看過差異

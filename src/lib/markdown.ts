@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import rehypeShikiFromHighlighter from '@shikijs/rehype/core'
 import { transformerMetaHighlight } from '@shikijs/transformers'
 import type { Element, Root as HastRoot } from 'hast'
 import { toString } from 'hast-util-to-string'
+import { imageSize } from 'image-size'
 import type { Root as MdastRoot } from 'mdast'
 import rehypeRaw from 'rehype-raw'
 import rehypeSlug from 'rehype-slug'
@@ -63,15 +66,39 @@ function remarkKeepCodeMeta() {
   }
 }
 
+/** 原文常從 ### 或 #### 起跳；頁面只有一個 h1，內文依巢狀關係重排成 h2 起、不跳級。 */
+function rehypeHeadingLevels() {
+  return (tree: HastRoot) => {
+    const stack: number[] = []
+    visit(tree, 'element', (node: Element) => {
+      const match = /^h([1-6])$/.exec(node.tagName)
+      if (!match) return
+      const depth = Number(match[1])
+      while (stack.length && stack[stack.length - 1] >= depth) stack.pop()
+      stack.push(depth)
+      node.tagName = `h${Math.min(stack.length + 1, 6)}`
+    })
+  }
+}
+
+/** 站內圖片補上寬高，避免載入時版面跳動。 */
+function localImageSize(src: unknown) {
+  if (typeof src !== 'string' || !src.startsWith('/')) return {}
+  const { width, height } = imageSize(readFileSync(path.join(process.cwd(), 'public', src)))
+  return { width, height }
+}
+
 function rehypeEmbedsAndTables() {
   return (tree: HastRoot) => {
+    let images = 0
     visit(tree, 'element', (node: Element, index, parent) => {
       if (node.tagName === 'iframe') {
         node.properties.loading = 'lazy'
         node.properties.title ||= '內嵌範例'
       }
       if (node.tagName === 'img') {
-        node.properties.loading = 'lazy'
+        Object.assign(node.properties, localImageSize(node.properties.src), { decoding: 'async' })
+        if (images++ > 0) node.properties.loading = 'lazy'
       }
       if (node.tagName === 'table') {
         parent!.children[index!] = {
@@ -117,7 +144,7 @@ let highlighterPromise: ReturnType<typeof createHighlighter> | undefined
 
 export async function renderMarkdown(markdown: string): Promise<{ html: string; toc: TocItem[] }> {
   highlighterPromise ??= createHighlighter({
-    themes: ['github-light', 'github-dark'],
+    themes: ['github-light-high-contrast', 'github-dark-high-contrast'],
     langs: LANGUAGES,
   })
   const toc: TocItem[] = []
@@ -130,10 +157,11 @@ export async function renderMarkdown(markdown: string): Promise<{ html: string; 
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
     .use(rehypeSlug)
+    .use(rehypeHeadingLevels)
     .use(rehypeToc(toc))
     .use(rehypeEmbedsAndTables)
     .use(rehypeShikiFromHighlighter, await highlighterPromise, {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
       defaultColor: false,
       transformers: [transformerMetaHighlight()],
       fallbackLanguage: 'text',

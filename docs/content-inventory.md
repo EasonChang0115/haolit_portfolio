@@ -88,7 +88,7 @@
 | 保留 | JavaScript Functional Programming | 2019-05-24 | FrontEnd／javascript | 觀念文章，不會過時 | :::×1 | 分享圖失效 | `/frontEnd/2019/20190524_1` → `js-functional-programming` |
 | 更新 | JavaScript 原型鍊與繼承 | 2019-05-27 | FrontEnd／javascript | 內容好，但缺一張原型鏈圖，要補圖 | :::×6、HTML 標籤×1、行標記{n}×2、大括號×2 | 缺圖 1、分享圖失效、壞連結 1 | `/frontEnd/2019/20190527_1` → `js-prototype-inheritance` |
 | 保留 | JavaScript 建立物件的方式 | 2019-06-03 | FrontEnd／javascript | 觀念仍正確 | :::×3、行標記{n}×2 | 分享圖失效 | `/frontEnd/2019/20190603_1` → `js-creating-objects` |
-| 保留 | 趁機會來了解 ＷebWorker 吧 | 2019-06-09 | FrontEnd／javascript | API 沒變，也被 HTTP 快取那篇引用 | :::×1 | — | `/frontEnd/2019/20190609_1` → `web-worker` |
+| 保留 | 趁機會來了解 WebWorker 吧 | 2019-06-09 | FrontEnd／javascript | API 沒變，也被 HTTP 快取那篇引用 | :::×1 | — | `/frontEnd/2019/20190609_1` → `web-worker` |
 | 更新 | 實現 Vue 雙向綁定(MVVM) | 2019-06-21 | FrontEnd／javascript、vue | 講的是 Vue 2 做法，要註明 Vue 3 已改用 Proxy | :::×3 | — | `/frontEnd/2019/20190621_1` → `vue-two-way-binding` |
 | 保留 | JavaScript CallBack | 2019-07-24 | FrontEnd／javascript | 觀念仍正確，是 Promise 那篇的前篇 | :::×2 | 壞連結 1 | `/frontEnd/2019/20190724_1` → `js-callback` |
 | 保留 | JavaScript 陣列處裡方式 | 2019-07-31 | FrontEnd／javascript | 常用方法整理仍適用；標題「處裡」是錯字 | :::×1、HTML 標籤×2 | — | `/frontEnd/2019/20190731_1` → `js-array-methods` |

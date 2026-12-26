@@ -1,0 +1,8 @@
+/* 沒有 JavaScript 時（html 沒有 data-theme）全部顯示，也不出現按鈕。 */
+:global(html[data-theme]) .collapsed > ul > li:nth-child(n + 9) {
+  display: none;
+}
+
+:global(html:not([data-theme])) .more {
+  display: none;
+}

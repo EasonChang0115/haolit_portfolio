@@ -4,6 +4,6 @@
 
 **Blocked by:** None
 
-**Status:** needs-info
+**Status:** ready-for-human
 
 - [ ] 文字與決定一致

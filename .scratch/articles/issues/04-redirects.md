@@ -4,6 +4,6 @@
 
 **Blocked by:** 02, 03
 
-**Status:** needs-info
+**Status:** ready-for-human
 
 - [ ] 轉址測試涵蓋 67 篇

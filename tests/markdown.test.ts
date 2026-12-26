@@ -46,3 +46,22 @@ describe('renderMarkdown', () => {
     expect(html).toMatch(/<div class="table-scroll"><table>/)
   })
 })
+
+describe('標題層級與圖片', () => {
+  it('內文標題從 h2 開始，不跳級，錨點不變', async () => {
+    const { html, toc } = await renderMarkdown('#### A\n\n###### B\n\n## C\n\n##### D')
+    expect(html.match(/<h\d/g)).toEqual(['<h2', '<h3', '<h2', '<h3'])
+    expect(html).toContain('<h2 id="a">')
+    expect(toc.map((t) => t.text)).toEqual(['A', 'B', 'C', 'D'])
+  })
+
+  it('站內圖片帶寬高，第一張以外延遲載入', async () => {
+    const { html } = await renderMarkdown(
+      '![一](/images/posts/jsdoc/01.png)\n\n![二](/images/posts/jsdoc/03.png)',
+    )
+    const images = html.match(/<img[^>]*>/g)!
+    for (const image of images) expect(image).toMatch(/width="\d+" height="\d+"/)
+    expect(images[0]).not.toContain('loading="lazy"')
+    expect(images[1]).toContain('loading="lazy"')
+  })
+})
