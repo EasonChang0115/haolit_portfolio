@@ -44,7 +44,7 @@ export function ArticleRow({
           {title}
         </Link>
       </Heading>
-      {summary ? <p className="type-ui text-soft mt-2 line-clamp-2">{summary}</p> : null}
+      {summary ? <p className="type-ui text-soft mt-2 line-clamp-2 md:line-clamp-1">{summary}</p> : null}
       <p className="type-meta text-soft mt-2">
         <time dateTime={date}>{formatDate(date)}</time>，{topic}
       </p>

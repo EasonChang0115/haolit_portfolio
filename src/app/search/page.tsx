@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 
 export default function SearchPage() {
   return (
-    <div className="wrap pt-12 pb-24 md:pt-20">
+    <div className="wrap pt-8 pb-16 md:pt-16 md:pb-30">
       <h1 className="type-page">搜尋</h1>
       <noscript>
         <p className="type-body mt-6">

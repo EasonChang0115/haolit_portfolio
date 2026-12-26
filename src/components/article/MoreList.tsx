@@ -14,7 +14,7 @@ export default function MoreList({ count, children }: { count: number; children:
       {!expanded && count > 8 ? (
         <button
           type="button"
-          className={buttonClass('secondary', `mt-6 ${styles.more}`)}
+          className={buttonClass('secondary', `mt-7 min-h-[52px] md:mt-10 ${styles.more}`)}
           onClick={() => setExpanded(true)}
         >
           載入更多

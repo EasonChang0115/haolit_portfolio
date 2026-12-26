@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import styles from '@/components/article/Article.module.css'
@@ -5,6 +6,8 @@ import { articleRows } from '@/components/article/Rows'
 import JsonLd from '@/components/seo/JsonLd'
 import { ArticleList } from '@/components/ui/ArticleRow'
 import { TagLink } from '@/components/ui/Tag'
+import TocSpy from '@/components/article/TocSpy'
+import { PHOTO } from '@/data/profile'
 import { getArticle, getArticles } from '@/lib/articles'
 import { formatDate } from '@/lib/format'
 import { blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/jsonld'
@@ -48,7 +51,7 @@ export default async function ArticlePage(props: Props) {
   ]
 
   return (
-    <article className="wrap pt-10 pb-24 md:pt-16">
+    <article className="wrap pt-6 pb-16 md:pt-14 md:pb-28">
       <JsonLd data={blogPostingJsonLd(article)} />
       <JsonLd
         data={breadcrumbJsonLd([
@@ -65,9 +68,9 @@ export default async function ArticlePage(props: Props) {
           {topic.name}
         </Link>
       </nav>
-      <header className="mt-4 max-w-[900px]">
+      <header className="mt-4 max-w-[1080px] md:mt-5">
         <h1 className="type-page">{article.title}</h1>
-        <p className="type-meta text-soft mt-4">
+        <p className="type-meta text-soft mt-4 md:mt-5">
           {site.author.name}，<time dateTime={article.date}>{formatDate(article.date)}</time>
           {article.updated && article.updated !== article.date ? (
             <>
@@ -80,6 +83,7 @@ export default async function ArticlePage(props: Props) {
       <div className={styles.layout}>
         {sections.length ? (
           <nav aria-labelledby="toc-title" className={`${styles.toc} type-meta`}>
+            <TocSpy ids={sections.map((item) => item.id)} />
             <p id="toc-title" className="mb-2 font-bold">
               這篇文章
             </p>
@@ -100,7 +104,7 @@ export default async function ArticlePage(props: Props) {
             <h2 id="points-title" className="type-title">
               重點
             </h2>
-            <ul className="type-body mt-3">
+            <ul className="type-body mt-2.5 space-y-2.5">
               {article.keyPoints.map((point) => (
                 <li key={point}>{point}</li>
               ))}
@@ -114,20 +118,20 @@ export default async function ArticlePage(props: Props) {
           />
 
           {article.faq ? (
-            <section aria-labelledby="faq" className={`${styles.faq} mt-14`}>
-              <h2 id="faq" className="type-section mb-6 scroll-mt-6">
+            <section aria-labelledby="faq" className={`${styles.faq} mt-7`}>
+              <h2 id="faq" className="type-section mb-5 scroll-mt-6">
                 常見問題
               </h2>
               {article.faq.map((item) => (
                 <div key={item.q}>
                   <h3 className="type-title">{item.q}</h3>
-                  <p className="type-ui text-soft mt-2">{item.a}</p>
+                  <p className="type-body text-soft mt-2">{item.a}</p>
                 </div>
               ))}
             </section>
           ) : null}
 
-          <footer className="border-line mt-12 border-t pt-6">
+          <footer className="mt-12">
             <ul aria-label="標籤" className="flex flex-wrap gap-2">
               {article.tags.map((tag) => (
                 <li key={tag}>
@@ -135,14 +139,27 @@ export default async function ArticlePage(props: Props) {
                 </li>
               ))}
             </ul>
-            <p className="type-ui mt-6 font-bold">{site.author.name}</p>
-            <p className="type-meta text-soft">{site.author.bio}</p>
+            <div className="border-line mt-7 flex items-start gap-4 border-t pt-7">
+              {PHOTO ? (
+                <Image
+                  src={PHOTO.src}
+                  alt=""
+                  width={56}
+                  height={56}
+                  className="size-14 shrink-0 rounded-full object-cover"
+                />
+              ) : null}
+              <div>
+                <p className="type-ui font-bold">{site.author.name}</p>
+                <p className="type-meta text-soft mt-1">{site.author.bio}</p>
+              </div>
+            </div>
           </footer>
         </div>
       </div>
 
       {related.length ? (
-        <section aria-labelledby="related-title" className="mt-20">
+        <section aria-labelledby="related-title" className="mt-14 md:mt-28">
           <h2 id="related-title" className="type-section mb-6">
             接著看
           </h2>

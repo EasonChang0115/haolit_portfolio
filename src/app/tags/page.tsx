@@ -10,9 +10,9 @@ export const metadata = pageMetadata({
 
 export default function TagsPage() {
   return (
-    <div className="wrap pt-12 pb-24 md:pt-20">
+    <div className="wrap pt-8 pb-16 md:pt-16 md:pb-30">
       <h1 className="type-page">標籤</h1>
-      <ul className="mt-10 flex flex-wrap gap-2">
+      <ul className="mt-7 flex flex-wrap gap-2 md:mt-10">
         {getTags().map((tag) => (
           <li key={tag.slug}>
             <TagLink href={`/tags/${tag.slug}`}>

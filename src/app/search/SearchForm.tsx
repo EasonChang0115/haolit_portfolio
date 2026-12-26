@@ -29,7 +29,7 @@ export default function SearchForm() {
       <form
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className="border-line bg-sheet focus-within:border-accent mt-8 flex max-w-[720px] items-center gap-3 rounded-2xl border-2 px-5"
+        className="border-line bg-sheet focus-within:border-accent mt-6 flex items-center md:mt-8 gap-3 rounded-2xl border-2 px-5"
       >
         <label htmlFor="q" className="sr-only">
           搜尋文章
@@ -43,7 +43,7 @@ export default function SearchForm() {
           placeholder="輸入關鍵字"
           value={query}
           onChange={(e) => update(e.target.value)}
-          className="type-body min-h-14 w-full min-w-0 bg-transparent outline-none"
+          className="type-body min-h-[63px] w-full min-w-0 bg-transparent outline-none"
         />
         {query ? (
           <button
@@ -58,7 +58,7 @@ export default function SearchForm() {
           </button>
         ) : null}
       </form>
-      <p role="status" className="type-meta text-soft mt-6">
+      <p role="status" className="type-meta text-soft mt-6 md:mt-8">
         {failed
           ? '搜尋資料載入失敗，請重新整理再試一次。'
           : query.trim() && index
@@ -68,7 +68,7 @@ export default function SearchForm() {
             : ''}
       </p>
       {results.length ? (
-        <ArticleList className="mt-4">
+        <ArticleList className="mt-6 md:mt-8">
           {results.map((a) => (
             <ArticleRow
               key={a.slug}

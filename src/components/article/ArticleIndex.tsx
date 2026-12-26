@@ -21,9 +21,9 @@ export default function ArticleIndex({
   articles: Article[]
 }) {
   return (
-    <div className="wrap pt-12 pb-24 md:pt-20">
+    <div className="wrap pt-8 pb-16 md:pt-16 md:pb-30">
       <h1 className="type-page">{title}</h1>
-      <nav aria-label="文章主題" className="mt-8">
+      <nav aria-label="文章主題" className="mt-7 md:mt-10">
         <ul className="flex flex-wrap gap-2">
           <li>
             <TagLink href="/articles" selected={all}>
@@ -39,7 +39,7 @@ export default function ArticleIndex({
           ))}
         </ul>
       </nav>
-      <div className="mt-10">
+      <div className="mt-7 md:mt-10">
         <MoreList count={articles.length}>{articleRows(articles)}</MoreList>
       </div>
       {all ? (
