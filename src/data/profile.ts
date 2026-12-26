@@ -101,12 +101,18 @@ export const SKILLS = [
   { group: '流程', items: ['Docker', 'GitLab CI/CD', 'Lerna', 'webpack'] },
 ]
 
-/** 首頁「做出的成果」。`from` 有值時顯示成「from → to」。 */
-export const RESULTS: { from?: string; to: string; text: string }[] = [
-  { from: '8 秒', to: '不到 1 秒', text: '重新打包和延後載入，讓線上打版系統一開就能用。' },
-  { to: '把 AI 用進搜尋', text: '在企業知識平台導入 LLM，做智慧搜尋和知識問答。' },
-  { to: '從零做出繪圖軟體', text: '獨立規劃類似 Illustrator 的線上打版系統，並帶領前端團隊完成。' },
+/** 首頁大數字以外的兩項成果。 */
+export const RESULTS = [
+  { title: '把 AI 用進搜尋', text: '在企業知識平台導入 LLM，做智慧搜尋和知識問答。' },
+  { title: '從零做出繪圖軟體', text: '獨立規劃類似 Illustrator 的線上打版系統，並帶領前端團隊完成。' },
 ]
+
+/** 首頁的大數字：線上打版系統的開啟時間。 */
+export const SPEEDUP = {
+  from: '8',
+  to: '1',
+  text: '線上打版系統的開啟時間。重新打包和延後載入之後，一開就能用。',
+}
 
 /** 舊站頁尾公開過的聯絡信箱，只用在寄信連結，不顯示在畫面上。 */
 export const CONTACT_EMAIL = 's8710606@gmail.com'

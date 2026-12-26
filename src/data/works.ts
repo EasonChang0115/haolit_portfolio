@@ -5,6 +5,11 @@
 export interface Work {
   slug: string
   name: string
+  /**
+   * 大標題的排法：細體的前半、粗體的後半，再接名稱剩下的部分。
+   * `thin + bold` 是列表上用的短名稱。
+   */
+  title: { thin: string; bold: string; rest?: string }
   /** 列表上的一句話。 */
   summary: string
   /** 列表上的技術。 */
@@ -18,6 +23,8 @@ export interface Work {
   tech: string
   /** 已結束服務的說明。 */
   ended?: string
+  /** 還在營運或上架的說明。 */
+  status?: string
   link?: { label: string; href: string }
   role: string
   /** 在哪家公司做的。 */
@@ -30,8 +37,8 @@ export interface Work {
     result?: string
     gain?: string
   }
-  /** 產品截圖（public/images/works/）。沒有就用 public/images/art/ 的粒子圖。 */
-  cover?: {
+  /** 產品截圖（public/images/works/）。 */
+  cover: {
     src: string
     alt: string
     width: number
@@ -44,6 +51,7 @@ export interface Work {
 export const WORKS: Work[] = [
   {
     slug: 'pattern-go',
+    title: { thin: 'Pattern ', bold: 'Go', rest: '打版系統' },
     role: '前端主管，整體架構設計',
     company: '版騰信息科技',
     story: {
@@ -70,6 +78,7 @@ export const WORKS: Work[] = [
   },
   {
     slug: 'swise',
+    title: { thin: 'S', bold: 'Wise', rest: '虛擬辦公室' },
     role: '全部前端開發、前端架構、桌面版',
     story: {
       problem:
@@ -87,6 +96,7 @@ export const WORKS: Work[] = [
       height: 680,
     },
     name: 'SWise 虛擬辦公室',
+    status: '目前在日本持續營運',
     summary: '走近就能說話的虛擬辦公室，目前在日本持續營運',
     stack: 'Nuxt、WebRTC、Electron',
     intro: '用瀏覽器就能進入的虛擬辦公室。把頭像移到同事旁邊就能開口說話，不用先約會議。',
@@ -97,6 +107,7 @@ export const WORKS: Work[] = [
   },
   {
     slug: 'jundoupai',
+    title: { thin: '軍鬥', bold: '牌' },
     role: '對戰 AI 實作、自動對戰系統開發',
     story: {
       problem:
@@ -122,6 +133,7 @@ export const WORKS: Work[] = [
   },
   {
     slug: 'homary',
+    title: { thin: 'hom', bold: 'ary', rest: 'AI 食譜 App' },
     role: '前端開發、業者溝通',
     story: {
       problem:
@@ -136,6 +148,7 @@ export const WORKS: Work[] = [
       height: 528,
     },
     name: 'homary AI 食譜 App',
+    status: '在日本 App Store 上架',
     summary: '看冰箱裡有什麼，AI 幫你想今天煮什麼',
     stack: 'React Native、OpenAI',
     intro:
@@ -147,6 +160,7 @@ export const WORKS: Work[] = [
   },
   {
     slug: 'kaumaru',
+    title: { thin: 'Kau', bold: 'maru', rest: '直播募資' },
     role: '前端開發、即時串流串接',
     story: {
       problem:
@@ -174,6 +188,7 @@ export const WORKS: Work[] = [
   },
   {
     slug: 'liangshishu',
+    title: { thin: '良師', bold: '塾', rest: '線上教室' },
     role: '前端開發（前台、後台）',
     about: '我負責前台和後台網站的前端開發。前台讓學生線上測驗，後台讓老師建立題目、編排考卷。',
     cover: {
@@ -192,6 +207,9 @@ export const WORKS: Work[] = [
     link: { label: '線上教室', href: 'https://onlineclassroomdaily.liangshishu.com/' },
   },
 ]
+
+/** 列表上的短名稱。 */
+export const shortName = (work: Work) => work.title.thin + work.title.bold
 
 export const getWork = (slug: string) => WORKS.find((work) => work.slug === slug)
 

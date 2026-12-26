@@ -1,6 +1,9 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import JsonLd from '@/components/seo/JsonLd'
-import WorkList from '@/components/works/WorkList'
-import { WORKS } from '@/data/works'
+import PageTitle from '@/components/ui/PageTitle'
+import ParticleArt from '@/components/ui/ParticleArt'
+import { shortName, WORKS } from '@/data/works'
 import { breadcrumbJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
 
@@ -13,15 +16,57 @@ export const metadata = pageMetadata({
 
 export default function Projects() {
   return (
-    <div className="wrap pt-8 pb-16 md:pt-16 md:pb-30">
+    <div className="pt-10 pb-20 md:pt-20 md:pb-36">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: '首頁', path: '/' },
           { name: '作品', path: '/projects' },
         ])}
       />
-      <h1 className="type-page mb-8 md:mb-14">作品</h1>
-      <WorkList works={WORKS} />
+      <div className="wrap">
+        <PageTitle thin="做過的" bold="作品" />
+      </div>
+
+      {/* 圖片輪流貼左邊和右邊，說明面板疊上圖的一角。 */}
+      <ul className="mt-12 space-y-20 md:mt-20 md:space-y-32">
+        {WORKS.map((work, i) => (
+          <li
+            key={work.slug}
+            data-work={work.slug}
+            className="project-row group"
+            data-side={i % 2 ? 'right' : 'left'}
+          >
+            <div className="project-shot">
+              <Image
+                src={work.cover.src}
+                width={work.cover.width}
+                height={work.cover.height}
+                alt={work.cover.alt}
+                preload={i === 0}
+                sizes="(min-width: 768px) 68vw, 100vw"
+                className="h-auto w-full"
+                style={{ maxWidth: work.cover.maxWidth ?? work.cover.width }}
+              />
+            </div>
+            <div className="project-panel">
+              <ParticleArt name={work.slug} className="mb-3 h-20 w-32" />
+              <h2 className="type-section">
+                <Link
+                  href={`/projects/${work.slug}`}
+                  className="group-hover:text-work after:absolute after:inset-0"
+                >
+                  {shortName(work)}
+                </Link>
+              </h2>
+              <p className="mt-2">{work.summary}</p>
+              <p className="text-soft mt-2 text-[14px]">
+                {work.stack}
+                {work.ended ? `，${work.ended}` : ''}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
