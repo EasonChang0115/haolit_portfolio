@@ -26,9 +26,10 @@ pnpm lint
 | --- | --- |
 | `/` | 首頁 |
 | `/articles`、`/articles/[slug]` | 文章列表、文章 |
-| `/topics/[topic]`、`/tags`、`/tags/[tag]`、`/search` | 主題、標籤、站內搜尋 |
+| `/archive` | 時間軸：文章依年份排列 |
+| `/topics`、`/topics/[topic]`、`/tags`、`/tags/[tag]`、`/search` | 主題、標籤、站內搜尋 |
 | `/projects`、`/projects/[slug]` | 作品列表、作品 |
-| `/about`、`/contact` | 關於我、聯絡 |
+| `/services`、`/about`、`/contact` | 合作、關於我、聯絡 |
 | `/sitemap.xml`、`/robots.txt`、`/rss.xml`、`/llms.txt`、`/articles/[slug].md`、`/search-index.json` | 給搜尋引擎和 AI 讀 |
 
 舊部落格網址的轉址由 `src/lib/redirects.ts` 依 `src/data/legacy.json` 產生。
@@ -36,7 +37,8 @@ pnpm lint
 ## 內容放哪裡
 
 - 文章：`content/articles/*.md`
-- 作品：`src/data/works.ts`（選填欄位有資料才顯示）
-- 個人資料、經歷、聯絡信箱：`src/data/profile.ts`（`PHOTO` 填了照片才顯示）
+- 作品：`src/data/works.ts`（`cover`、`story` 有資料才顯示；截圖放 `public/images/works/`）
+- 個人資料、經歷、照片、聯絡信箱、個人頁面連結：`src/data/profile.ts`
+- 導覽清單：`src/lib/nav.ts`
 - 網站名稱、網址、作者：`src/lib/site.ts`
 - 作品與首頁的粒子形狀：`src/lib/shapes.ts`，改完跑 `scripts/particle-art.mjs` 重新產生 SVG

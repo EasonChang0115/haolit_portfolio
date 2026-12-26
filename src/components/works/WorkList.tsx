@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import ParticleArt from '@/components/ui/ParticleArt'
 import type { Work } from '@/data/works'
@@ -12,23 +13,54 @@ const FRAME = [
   'md:aspect-[464/480]',
 ]
 
+/**
+ * 作品圖框。有截圖就完整放進框裡（不裁切、不超過原圖寬度），沒有才用粒子圖。
+ * `className` 決定框的大小，`fluid` 給手機上讓框跟著截圖高度走。
+ */
 export function WorkFrame({
-  slug,
+  work,
   className = '',
   artClass = 'h-[64%] w-[70%]',
+  sizes,
+  preload = false,
+  fillHeight = false,
 }: {
-  slug: string
+  work: Work
   className?: string
   artClass?: string
+  /** 截圖在版面上的實際寬度。 */
+  sizes: string
+  preload?: boolean
+  /** 桌機的框高度固定且比截圖矮時，讓截圖照框的高度縮，圓角才會留在圖上。 */
+  fillHeight?: boolean
 }) {
+  const motion =
+    'motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]'
   return (
     <div
       className={`bg-tint flex items-center justify-center overflow-hidden rounded-[20px] ${className}`}
     >
-      <ParticleArt
-        name={slug}
-        className={`${artClass} motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]`}
-      />
+      {work.cover ? (
+        <Image
+          src={work.cover.src}
+          width={work.cover.width}
+          height={work.cover.height}
+          alt={work.cover.alt}
+          sizes={sizes}
+          preload={preload}
+          fetchPriority={preload ? 'high' : undefined}
+          className={`h-auto max-h-full w-full rounded-lg object-contain ${fillHeight ? 'md:h-full md:w-auto md:max-w-full' : ''} ${motion}`}
+          style={{
+            maxWidth: work.cover.maxWidth ?? work.cover.width,
+            // 高度上限跟著寬度上限等比換算，元素才不會比圖高。
+            maxHeight: fillHeight
+              ? ((work.cover.maxWidth ?? work.cover.width) * work.cover.height) / work.cover.width
+              : undefined,
+          }}
+        />
+      ) : (
+        <ParticleArt name={work.slug} className={`${artClass} ${motion}`} />
+      )}
     </div>
   )
 }
@@ -86,7 +118,11 @@ export default function WorkList({
           ].join(' ')}
           style={{ '--col-gap': 'clamp(24px, 5vw, 72px)' } as React.CSSProperties}
         >
-          <WorkFrame slug={work.slug} className={`aspect-[342/300] ${FRAME[i % FRAME.length]}`} />
+          <WorkFrame
+            work={work}
+            className={`aspect-[342/300] p-4 md:p-6 ${FRAME[i % FRAME.length]}`}
+            sizes="(min-width: 1440px) 712px, (min-width: 768px) 55vw, 100vw"
+          />
           <WorkCaption work={work} heading={heading} />
         </li>
       ))}

@@ -43,7 +43,10 @@ export default function ArticleIndex({
         <MoreList count={articles.length}>{articleRows(articles)}</MoreList>
       </div>
       {all ? (
-        <p className="type-ui mt-8">
+        <p className="type-ui mt-8 flex gap-6">
+          <Link href="/archive" className="text-accent underline underline-offset-4">
+            依時間軸瀏覽
+          </Link>
           <Link href="/tags" className="text-accent underline underline-offset-4">
             依標籤瀏覽
           </Link>

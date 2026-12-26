@@ -60,7 +60,7 @@ export function buildRedirects(
     permanent('/categories', '/articles'),
     ...tagRules,
     permanent('/tag', '/tags'),
-    permanent('/timeline', '/articles'),
+    permanent('/timeline', '/archive'),
     permanent('/blogs/about.html', '/about'),
     ...['/feed.xml', '/atom.xml', '/rss'].map((source) => permanent(source, '/rss.xml')),
   ]

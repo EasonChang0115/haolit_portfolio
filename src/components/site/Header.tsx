@@ -3,15 +3,10 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { MAIN_LINKS, MENU_PRIMARY, MENU_SECONDARY } from '@/lib/nav'
 import { toggleTheme } from '@/lib/theme'
 import { CloseIcon, MenuIcon, MoonIcon, SearchIcon } from './icons'
 
-const LINKS = [
-  { href: '/articles', label: '文章' },
-  { href: '/projects', label: '作品' },
-  { href: '/about', label: '關於我' },
-]
-const MENU_LINKS = [...LINKS, { href: '/contact', label: '聯絡' }]
 
 const iconButton =
   'text-ink hover:text-accent inline-flex size-10 cursor-pointer items-center justify-center rounded-full md:size-11'
@@ -30,7 +25,7 @@ export default function Header() {
 
   useEffect(() => {
     if (!open) return
-    const outside = document.querySelectorAll<HTMLElement>('main, [data-site-cta]')
+    const outside = document.querySelectorAll<HTMLElement>('main, [data-site-footer]')
     const root = document.documentElement
     const desktop = window.matchMedia('(min-width: 768px)')
     const onKey = (event: KeyboardEvent) => {
@@ -73,7 +68,7 @@ export default function Header() {
               aria-label="主選單"
               className="mr-3 hidden items-center gap-9 md:flex [@media(scripting:none)]:flex [@media(scripting:none)]:gap-6 [@media(scripting:none)]:whitespace-nowrap"
             >
-              {LINKS.map((link) => (
+              {MAIN_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
@@ -113,15 +108,29 @@ export default function Header() {
           id="mobile-menu"
           aria-label="選單"
           hidden={!open}
-          className="wrap flex-1 overflow-y-auto overscroll-contain pt-6"
+          className="wrap flex-1 overflow-y-auto overscroll-contain pt-2 pb-8"
         >
           <ul>
-            {MENU_LINKS.map((link) => (
+            {MENU_PRIMARY.map((link) => (
               <li key={link.href} className="border-line border-b">
                 <Link
                   href={link.href}
                   aria-current={current(link.href)}
-                  className="type-section text-ink aria-[current=page]:text-accent block py-5"
+                  className="type-section text-ink aria-[current=page]:text-accent block py-3.5"
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-4 grid grid-cols-2 gap-x-6">
+            {MENU_SECONDARY.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={current(link.href)}
+                  className="type-title text-ink aria-[current=page]:text-accent block py-3"
                   onClick={() => setOpen(false)}
                 >
                   {link.label}

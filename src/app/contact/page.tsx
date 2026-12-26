@@ -1,6 +1,6 @@
 import JsonLd from '@/components/seo/JsonLd'
 import { buttonClass } from '@/components/ui/Button'
-import { CONTACT_EMAIL } from '@/data/profile'
+import { CONTACT_EMAIL, CONTACT_TOPICS, PROFILE_LINKS } from '@/data/profile'
 import { breadcrumbJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
 
@@ -10,11 +10,9 @@ export const metadata = pageMetadata({
   path: '/contact',
 })
 
-const TOPICS = ['想解決什麼問題，給誰用', '希望什麼時候上線', '大概的預算']
-
 export default function Contact() {
   return (
-    <div data-no-cta className="wrap pt-10 pb-18 md:pt-22 md:pb-40">
+    <div data-no-cta data-has-profiles className="wrap pt-10 pb-18 md:pt-22 md:pb-40">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: '首頁', path: '/' },
@@ -31,9 +29,26 @@ export default function Contact() {
 
       <h2 className="type-title mt-12 md:mt-19">信裡可以先寫</h2>
       <ul className="mt-4">
-        {TOPICS.map((topic) => (
+        {CONTACT_TOPICS.map((topic) => (
           <li key={topic} className="border-line type-body border-t py-[19px]">
             {topic}
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="type-title mt-12 md:mt-19">其他找得到我的地方</h2>
+      <ul className="mt-2 flex flex-wrap gap-x-6">
+        {PROFILE_LINKS.map((profile) => (
+          <li key={profile.href}>
+            <a
+              href={profile.href}
+              target="_blank"
+              rel="noreferrer"
+              className="type-body text-accent inline-block rounded-sm py-2 underline underline-offset-4"
+            >
+              {profile.label}
+              <span className="sr-only">（開新分頁）</span>
+            </a>
           </li>
         ))}
       </ul>

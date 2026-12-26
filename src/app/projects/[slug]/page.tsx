@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import JsonLd from '@/components/seo/JsonLd'
@@ -36,6 +35,11 @@ export default async function WorkPage({ params }: Props) {
     { label: '技術', value: work.tech },
     { label: '狀態', value: work.ended },
   ].filter((fact) => fact.value)
+  const story = [
+    { label: '問題', text: work.story?.problem },
+    { label: '做法', text: work.story?.approach },
+    { label: '結果', text: work.story?.result },
+  ].filter((part) => part.text)
 
   return (
     <>
@@ -45,6 +49,7 @@ export default async function WorkPage({ params }: Props) {
           description: work.intro,
           path,
           url: work.link?.href,
+          image: work.cover?.src,
         })}
       />
       <JsonLd
@@ -67,7 +72,13 @@ export default async function WorkPage({ params }: Props) {
         </header>
 
         <div className="wrap">
-          <WorkFrame slug={work.slug} className="h-80 md:h-[640px]" artClass="size-[220px] md:size-[420px]" />
+          <WorkFrame
+            work={work}
+            className={`p-4 md:h-[640px] md:p-10 ${work.cover ? '' : 'h-80'}`}
+            artClass="size-[220px] md:size-[420px]"
+            sizes="(min-width: 1440px) 1168px, 100vw"
+            preload
+          />
         </div>
 
         <div className="wrap grid gap-9 pt-9 pb-14 md:pt-20 md:pb-28 lg:grid-cols-[280px_minmax(0,848px)] lg:gap-30">
@@ -100,26 +111,17 @@ export default async function WorkPage({ params }: Props) {
             <h2 className="type-section">它能做什麼</h2>
             <p className="type-body mt-5 md:mt-6">{work.features}</p>
 
-            {work.story ? (
+            {story.length ? (
               <>
-                <h2 className="type-section mt-6">我做了什麼</h2>
-                {work.story.map((paragraph) => (
-                  <p key={paragraph} className="type-body mt-6">
-                    {paragraph}
-                  </p>
+                <h2 className="type-section mt-10">我做了什麼</h2>
+                {story.map(({ label, text }) => (
+                  <div key={label} className="mt-6">
+                    <h3 className="type-title">{label}</h3>
+                    <p className="type-body mt-2">{text}</p>
+                  </div>
                 ))}
               </>
             ) : null}
-
-            {work.screenshots?.map((shot) => (
-              <Image
-                key={shot.src}
-                {...shot}
-                alt={shot.alt}
-                sizes="(min-width: 1024px) 848px, 100vw"
-                className="mt-6 h-auto w-full rounded-[20px]"
-              />
-            ))}
           </div>
         </div>
       </article>
@@ -129,7 +131,13 @@ export default async function WorkPage({ params }: Props) {
           下一個作品
         </h2>
         <div className="group relative">
-          <WorkFrame slug={next.slug} className="h-[300px] md:h-[420px]" artClass="size-[192px] md:size-[269px]" />
+          <WorkFrame
+            work={next}
+            className={`p-4 md:h-[420px] md:p-8 ${next.cover ? '' : 'h-[300px]'}`}
+            artClass="size-[192px] md:size-[269px]"
+            sizes="(min-width: 1440px) 860px, 100vw"
+            fillHeight
+          />
           <WorkCaption work={next} heading="h3" />
         </div>
       </section>

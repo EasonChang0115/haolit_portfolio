@@ -187,8 +187,13 @@
   line-height: 1.6;
 }
 
-/* 找不到頁面與聯絡頁沒有頁尾的邀請區塊。 */
+/* 找不到頁面、聯絡頁與合作頁沒有頁尾的邀請區塊。 */
 body:has([data-no-cta]) [data-site-cta] {
+  display: none;
+}
+
+/* 內文已經列出個人頁面時，頁尾不重複。 */
+body:has([data-has-profiles]) [data-footer-profiles] {
   display: none;
 }
 

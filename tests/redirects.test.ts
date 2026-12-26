@@ -49,7 +49,7 @@ describe('舊網址轉址', () => {
     expect(rule('/tag/hex')?.destination).toBe('/tags/hexschool')
     expect(rule('/tag/security')).toMatchObject({ destination: '/tags', permanent: false })
     expect(rule('/tag')?.destination).toBe('/tags')
-    expect(rule('/timeline')?.destination).toBe('/articles')
+    expect(rule('/timeline')).toMatchObject({ destination: '/archive', permanent: true })
     expect(rule('/blogs/about.html')?.destination).toBe('/about')
     expect(rule('/feed.xml')?.destination).toBe('/rss.xml')
   })

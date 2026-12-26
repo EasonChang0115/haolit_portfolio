@@ -1,3 +1,4 @@
+import { PROFILE_LINKS } from '@/data/profile'
 import { absoluteUrl, site } from './site'
 
 const person = {
@@ -24,7 +25,7 @@ export const personJsonLd = () => ({
   ...person,
   alternateName: site.author.fullName,
   jobTitle: site.author.jobTitle,
-  sameAs: [site.author.github],
+  sameAs: PROFILE_LINKS.map((link) => link.href),
 })
 
 export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({
@@ -65,6 +66,7 @@ export const creativeWorkJsonLd = (work: {
   description: string
   path: string
   url?: string
+  image?: string
 }) => ({
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -72,5 +74,6 @@ export const creativeWorkJsonLd = (work: {
   description: work.description,
   url: absoluteUrl(work.path),
   ...(work.url ? { sameAs: [work.url] } : {}),
+  ...(work.image ? { image: absoluteUrl(work.image) } : {}),
   author: person,
 })

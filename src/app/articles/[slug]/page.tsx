@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import styles from '@/components/article/Article.module.css'
@@ -7,7 +6,6 @@ import JsonLd from '@/components/seo/JsonLd'
 import { ArticleList } from '@/components/ui/ArticleRow'
 import { TagLink } from '@/components/ui/Tag'
 import TocSpy from '@/components/article/TocSpy'
-import { PHOTO } from '@/data/profile'
 import { getArticle, getArticles } from '@/lib/articles'
 import { formatDate } from '@/lib/format'
 import { blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/jsonld'
@@ -139,20 +137,9 @@ export default async function ArticlePage(props: Props) {
                 </li>
               ))}
             </ul>
-            <div className="border-line mt-7 flex items-start gap-4 border-t pt-7">
-              {PHOTO ? (
-                <Image
-                  src={PHOTO.src}
-                  alt=""
-                  width={56}
-                  height={56}
-                  className="size-14 shrink-0 rounded-full object-cover"
-                />
-              ) : null}
-              <div>
-                <p className="type-ui font-bold">{site.author.name}</p>
-                <p className="type-meta text-soft mt-1">{site.author.bio}</p>
-              </div>
+            <div className="border-line mt-7 border-t pt-7">
+              <p className="type-ui font-bold">{site.author.name}</p>
+              <p className="type-meta text-soft mt-1">{site.author.bio}</p>
             </div>
           </footer>
         </div>

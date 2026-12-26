@@ -38,15 +38,13 @@ export default function About() {
             <p>不寫程式的時候，我聽音樂、玩 LOL，也喜歡旅行，看古蹟和風景。</p>
           </div>
         </div>
-        {PHOTO ? (
-          <Image
-            {...PHOTO}
-            alt={PHOTO.alt}
-            priority
-            sizes="(min-width: 768px) 440px, 100vw"
-            className="aspect-[342/380] md:aspect-[440/540] w-full rounded-[20px] object-cover md:w-[min(440px,35vw)]"
-          />
-        ) : null}
+        <Image
+          {...PHOTO}
+          alt={PHOTO.alt}
+          preload
+          sizes="(min-width: 768px) 540px, 100vw"
+          className="aspect-[342/380] w-full rounded-[20px] object-cover md:aspect-[440/540] md:w-[min(440px,35vw)]"
+        />
       </div>
 
       <section className="wrap pb-14 md:pb-26" aria-labelledby="experience-heading">
