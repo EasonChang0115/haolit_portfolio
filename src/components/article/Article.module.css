@@ -190,6 +190,8 @@
 
 .prose pre :global(.line) {
   padding-inline: 24px;
+  /* 空行沒有內容，不給高度會消失 */
+  min-height: 1lh;
 }
 
 .prose pre :global(.highlighted) {
