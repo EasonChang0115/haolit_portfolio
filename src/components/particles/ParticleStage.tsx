@@ -2,6 +2,9 @@
 
 import { useEffect, useRef } from 'react'
 import ParticleArt from '@/components/ui/ParticleArt'
+import type { CloudSource, ShapeName } from '@/lib/shapes'
+import type { ParticleHandle, Pose } from './engine'
+import MotionToggle from './MotionToggle'
 
 /** 開場聚合每次造訪只播一次。 */
 const INTRO_KEY = 'hao-intro'
@@ -23,9 +26,34 @@ function playIntroOnce() {
   return true
 }
 
-export default function HeroParticles() {
+/**
+ * 一塊粒子舞台。外層容器要是 `relative`：canvas 鋪滿它，形狀落在 `className` 指定的區域。
+ * 沒有 JavaScript、沒有 WebGL 或要求減少動態時顯示靜態圖。
+ */
+export default function ParticleStage({
+  shape,
+  source,
+  label,
+  className,
+  pose = 'sway',
+  intro = false,
+  fallback = true,
+}: {
+  shape: ShapeName
+  /** 自訂形狀（可拖曳的版型）；`shape` 仍用來挑靜態圖。 */
+  source?: CloudSource
+  label: string
+  className: string
+  pose?: Pose
+  /** 首次造訪播放開場聚合。 */
+  intro?: boolean
+  /** 頁面自己有靜態畫面時關掉靜態圖。 */
+  fallback?: boolean
+}) {
   const hostRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const handle = useRef<ParticleHandle>(undefined)
+  const current = useRef({ shape, source })
 
   useEffect(() => {
     const host = hostRef.current
@@ -34,17 +62,29 @@ export default function HeroParticles() {
     if (!host || !stage || !surface) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let dispose: (() => void) | undefined
     let generation = 0
     let timer: number | undefined
     let idle: number | undefined
+    const off = () => {
+      handle.current?.dispose()
+      handle.current = undefined
+      surface.dataset.particles = 'off'
+    }
 
     const load = async () => {
-      const current = ++generation
+      const mine = ++generation
       try {
-        const { mountParticles } = await import('./particles')
-        if (current !== generation) return
-        dispose = mountParticles({ host, stage, surface, intro: playIntroOnce() })
+        const { mountParticles } = await import('./engine')
+        if (mine !== generation) return
+        handle.current = mountParticles({
+          host,
+          stage,
+          surface,
+          pose,
+          source: current.current.source ?? current.current.shape,
+          intro: intro && playIntroOnce(),
+          onLost: off,
+        })
       } catch (error) {
         // 建立失敗（或下載失敗）就顯示靜態圖。
         console.warn('無法顯示 3D 粒子，改用靜態圖。', error)
@@ -56,18 +96,15 @@ export default function HeroParticles() {
       generation++
       window.clearTimeout(timer)
       if (idle !== undefined) window.cancelIdleCallback?.(idle)
-      dispose?.()
-      dispose = undefined
+      handle.current?.dispose()
+      handle.current = undefined
     }
 
     // 等標題先畫出來、瀏覽器有空了才下載 three.js。
     const start = () => {
       stop()
       if (reduced.matches) return
-      if (!hasWebGL()) {
-        surface.dataset.particles = 'off'
-        return
-      }
+      if (!hasWebGL()) return off()
       if (window.requestIdleCallback) {
         idle = window.requestIdleCallback(() => void load(), { timeout: 2000 })
       } else {
@@ -81,21 +118,29 @@ export default function HeroParticles() {
       reduced.removeEventListener('change', start)
       stop()
     }
-  }, [])
+  }, [pose, intro])
+
+  useEffect(() => {
+    const burst = current.current.shape !== shape
+    if (!burst && current.current.source === source) return
+    current.current = { shape, source }
+    handle.current?.morph(source ?? shape, burst)
+  }, [shape, source])
 
   return (
     <>
-      {/* canvas 鋪滿首屏，粒子散開時不會被裁掉。 */}
+      {/* canvas 鋪滿整個容器，粒子散開時不會被裁掉。 */}
       <div ref={hostRef} aria-hidden="true" className="absolute inset-0 [&>canvas]:block" />
-      {/* 字樣的位置和大小：版面先留好，載入前後不會跳動。 */}
+      {/* 形狀的位置和大小：版面先留好，載入前後不會跳動。 */}
       <div
         ref={stageRef}
         role="img"
-        aria-label="粒子組成的立體 HAO"
-        className="pointer-events-none absolute bottom-11 left-1/2 aspect-[2.96] w-[min(330px,84.6vw)] -translate-x-1/2 md:w-[min(1030px,71.5vw)]"
+        aria-label={label}
+        className={`pointer-events-none ${className}`}
       >
-        <ParticleArt name="hao" className="hero-static size-full" />
+        {fallback ? <ParticleArt name={shape} className="hero-static size-full" /> : null}
       </div>
+      <MotionToggle />
     </>
   )
 }

@@ -1,73 +1,44 @@
 /**
  * 由 src/lib/shapes.ts 產生粒子靜態圖（public/images/art/）。
+ * 沒有 JavaScript、沒有 WebGL 或要求減少動態時顯示。
  * 圖檔只帶透明度，顏色由 CSS 漸層套上，深淺色共用一份。
  * 形狀有改才需要重跑：node scripts/particle-art.mjs
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { hao, HAO_ASPECT, workShapes } from '../src/lib/shapes.ts'
+import { shape, SHAPE_NAMES } from '../src/lib/shapes.ts'
 
 const outDir = path.resolve(import.meta.dirname, '../public/images/art')
 
-// 固定種子，重跑結果一致。
-let seed = 7
-const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-
-/** 在圖形內撒點，分三層：後層較淡並錯開，做出立體感。 */
-function particles(shape, { width, height, count, spread, size, depth, pad }) {
-  const layer = (points, dx, dy) => {
-    let d = ''
-    for (let i = 0, tries = 0; i < points && tries < points * 40; tries++) {
-      const u = random()
-      const v = random()
-      if (!shape(u, v)) continue
-      // 少數點飄得比較遠。
-      const far = random() < 0.06 ? 7 : 1
-      const jitter = () => (random() + random() + random() - 1.5) * spread * far
-      d += `M${(u * width + dx + jitter()).toFixed(1)} ${(v * height + dy + jitter()).toFixed(1)}h.1`
-      i++
-    }
-    return d
+function svg(name) {
+  const { points, width, height } = shape(name)(name === 'hao' ? 7000 : 3600)
+  const scale = 600 / Math.max(width, height)
+  const W = Math.round(width * scale)
+  const H = Math.round(height * scale)
+  // 稍微側轉，靜態圖也看得出厚度。
+  const c = Math.cos(-0.16)
+  const s = Math.sin(-0.16)
+  const layers = ['', '', '']
+  for (let i = 0; i < points.length; i += 3) {
+    const x = points[i] * c + points[i + 2] * s
+    const z = -points[i] * s + points[i + 2] * c
+    // 用轉動前的深度分層，側轉後左右兩邊才不會一邊深一邊淡。
+    const layer = points[i + 2] < -0.05 ? 0 : points[i + 2] > 0.25 ? 2 : 1
+    layers[layer] += `M${(W / 2 + x * scale).toFixed(1)} ${(H / 2 - points[i + 1] * scale).toFixed(1)}h.1`
   }
-  const stroke = (d, opacity, w) =>
-    `<path d="${d}" stroke="#000" stroke-opacity="${opacity}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`
-  const W = width + pad * 2
-  const H = height + pad * 2
+  const size = name === 'hao' ? 1.6 : 3.6
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-pad} ${-pad} ${W} ${H}">` +
-    stroke(layer((count * 0.35) | 0, depth, -depth * 0.6), 0.4, (size * 0.8).toFixed(2)) +
-    stroke(layer((count * 0.45) | 0, 0, 0), 0.8, size) +
-    stroke(layer((count * 0.2) | 0, 0, 0), 1, (size * 1.5).toFixed(2)) +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+    layers
+      .map(
+        (d, k) =>
+          `<path d="${d}" stroke="#000" stroke-opacity="${[0.45, 0.8, 1][k]}" stroke-width="${(size * [0.85, 1, 1.35][k]).toFixed(2)}" stroke-linecap="round" fill="none"/>`,
+      )
+      .join('') +
     '</svg>'
   )
 }
 
 await mkdir(outDir, { recursive: true })
-
-for (const [slug, shape] of Object.entries(workShapes)) {
-  const svg = particles(shape, {
-    width: 300,
-    height: 300,
-    count: 2600,
-    spread: 2.2,
-    size: 1.7,
-    depth: 7,
-    pad: 0,
-  })
-  await writeFile(path.join(outDir, `${slug}.svg`), svg)
-}
-
-const width = 1030
-await writeFile(
-  path.join(outDir, 'hao.svg'),
-  particles(hao, {
-    width,
-    height: Math.round(width / HAO_ASPECT),
-    count: 7000,
-    spread: 2.4,
-    size: 2.1,
-    depth: 12,
-    pad: 0,
-  }),
-)
+for (const name of SHAPE_NAMES) await writeFile(path.join(outDir, `${name}.svg`), svg(name))
 console.log('粒子靜態圖已產生')
