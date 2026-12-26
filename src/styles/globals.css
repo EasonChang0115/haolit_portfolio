@@ -332,50 +332,14 @@ body:has([data-has-profiles]) [data-footer-profiles] {
   display: none;
 }
 
-.motion-toggle {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  right: var(--gutter);
-  min-height: 44px;
-  padding-inline: 12px;
-  border-radius: 99px;
-  color: var(--soft);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-/* 滿版主視覺的上緣是浮動選單，按鈕放在它下面。 */
-[data-hero] > .motion-toggle {
-  top: 68px;
-}
-
-@media (min-width: 768px) {
-  [data-hero] > .motion-toggle {
-    top: 92px;
-  }
-}
-
-.motion-toggle:hover {
-  color: var(--ink);
-}
-
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .hero-static {
     display: block;
-  }
-
-  .motion-toggle {
-    display: none;
   }
 }
 
 [data-particles='off'] .hero-static {
   display: block;
-}
-
-[data-particles='off'] .motion-toggle {
-  display: none;
 }
 
 /* 高對比模式會拿掉背景色，改用系統文字色畫出圖形。 */
@@ -573,10 +537,6 @@ body:has([data-has-profiles]) [data-footer-profiles] {
   to {
     stroke-dashoffset: -3.6;
   }
-}
-
-[data-motion='paused'] .voice-line {
-  animation-play-state: paused;
 }
 
 .live-room {

@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react'
 import ParticleArt from '@/components/ui/ParticleArt'
 import type { CloudSource, ShapeName } from '@/lib/shapes'
 import type { ParticleHandle, Pose } from './engine'
-import MotionToggle from './MotionToggle'
 
 /** 開場聚合每次造訪只播一次。 */
 const INTRO_KEY = 'hao-intro'
@@ -140,7 +139,6 @@ export default function ParticleStage({
       >
         {fallback ? <ParticleArt name={shape} className="hero-static size-full" /> : null}
       </div>
-      <MotionToggle />
     </>
   )
 }

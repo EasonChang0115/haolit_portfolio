@@ -130,7 +130,6 @@ export function mountParticles(options: Options): ParticleHandle {
   // 指標離開或換形狀後，物理運算還要跑一段時間讓粒子回到家。
   let settle = 0
 
-  const paused = () => document.documentElement.dataset.motion === 'paused'
   const request = () => {
     if (!frame && !disposed && inView && !document.hidden)
       frame = requestAnimationFrame(render)
@@ -172,36 +171,25 @@ export function mountParticles(options: Options): ParticleHandle {
 
   function render(now: number) {
     frame = 0
-    const still = paused()
     const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000))
     last = now
-    const ease = still ? 1 : 1 - Math.exp(-dt * 4)
+    const ease = 1 - Math.exp(-dt * 4)
     colors.forEach((color, i) => [uniforms.A, uniforms.B, uniforms.C][i].value.lerp(color, ease))
-    if (still) {
-      // 暫停時直接到定位，畫一張就停。
-      positions.set(home)
-      velocity.fill(0)
-      position.needsUpdate = true
-      uniforms.n.value = 1
-      uniforms.ptr.value.set(1e6, 1e6, 0)
-      settle = 0
-    } else {
-      uniforms.t.value += dt
-      uniforms.n.value = Math.min(1, uniforms.n.value + dt / 1.7)
-      tiltX += (targetX - tiltX) * ease
-      tiltY += (targetY - tiltY) * ease
-      if (active) settle = Math.max(settle, 2)
-      if (settle > 0) {
-        settle -= dt
-        step(dt)
-      }
-      uniforms.ptr.value.copy(pointer)
+    uniforms.t.value += dt
+    uniforms.n.value = Math.min(1, uniforms.n.value + dt / 1.7)
+    tiltX += (targetX - tiltX) * ease
+    tiltY += (targetY - tiltY) * ease
+    if (active) settle = Math.max(settle, 2)
+    if (settle > 0) {
+      settle -= dt
+      step(dt)
     }
+    uniforms.ptr.value.copy(pointer)
     if (pose === 'hero') cloud.rotation.set(tiltX * 0.14 + 0.05, tiltY * 0.26 - 0.2, 0)
     else if (pose === 'sway')
       cloud.rotation.set(tiltX * 0.14, tiltY * 0.3 + Math.sin(uniforms.t.value / 2.6) * 0.14, 0)
     renderer.render(scene, camera)
-    if (!still) request()
+    request()
   }
 
   const resize = () => {
@@ -245,7 +233,6 @@ export function mountParticles(options: Options): ParticleHandle {
   }
 
   const move = (event: PointerEvent) => {
-    if (paused()) return
     const box = host.getBoundingClientRect()
     const x = ((event.clientX - box.left) / box.width) * 2 - 1
     const y = 1 - ((event.clientY - box.top) / box.height) * 2
@@ -295,11 +282,8 @@ export function mountParticles(options: Options): ParticleHandle {
   const sizing = new ResizeObserver(resize)
   sizing.observe(host)
   sizing.observe(stage)
-  const attributes = new MutationObserver((records) => {
-    if (records.some((r) => r.attributeName === 'data-theme')) paint()
-    else resume()
-  })
-  attributes.observe(document.documentElement, { attributeFilter: ['data-theme', 'data-motion'] })
+  const attributes = new MutationObserver(paint)
+  attributes.observe(document.documentElement, { attributeFilter: ['data-theme'] })
 
   paint()
   resize()
@@ -308,7 +292,7 @@ export function mountParticles(options: Options): ParticleHandle {
     morph(source, burst) {
       target = resolve(source)
       home.set(target.points)
-      if (burst && !paused()) {
+      if (burst) {
         const force = Math.max(target.width, target.height) * 0.9
         for (let i = 0; i < count * 3; i++) velocity[i] += directions[i] * force * seeds[(i / 3) | 0]
       }
