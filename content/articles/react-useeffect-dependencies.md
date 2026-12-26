@@ -152,7 +152,7 @@ effect 裡沒有用到任何會變的值，空陣列就是誠實的寫法。想�
 
 所以 dependencies 要照著 effect 裡面實際用到的值來寫，而不是照著你希望它執行幾次來寫。props、state、還有元件裡宣告的變數和函式，只要 effect 用到了就要列。裝上 [`eslint-plugin-react-hooks`](https://react.dev/reference/eslint-plugin-react-hooks) 讓 `exhaustive-deps` 幫你抓，看到警告不要直接關掉，通常是 effect 該改寫了（[官方的解法整理](https://react.dev/learn/removing-effect-dependencies)）。
 
-## 幾個我覺得容易踩的坑
+## 幾個容易踩的坑
 
 ### 物件和函式放進陣列
 
