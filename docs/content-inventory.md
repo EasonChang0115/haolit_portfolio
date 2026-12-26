@@ -2,6 +2,8 @@
 
 盤點日期：2026-12-26。來源：`EasonChang0115/new-haolit` 的 `blogs/`（commit `3de983e`，只讀）。這一步沒有搬文章，也沒有改寫內容。
 
+**2026-12-26 更新**：舊站網域是 haolit.net（原先寫成 haolit.cc 是錯的）。缺圖與失效連結已用線上舊站重新確認。31 篇「保留」文章已搬到 `content/articles/`。
+
 ## 摘要
 
 | 建議 | 篇數 | 意思 |
@@ -11,7 +13,8 @@
 | 下架 | 6 | 建議不搬到新站；原始檔仍留在舊 repo |
 
 - 共 67 篇，2019-05 到 2024-02。`index.md`、`about.md`、`api-examples.md` 不是文章，不計入。
-- **haolit.cc 網域已無註冊紀錄**（whois 顯示 No match），舊站目前打不開；頁尾連到的 hoalit.cc（拼法不同）也一樣。
+- 舊站 <https://www.haolit.net> 目前在線上（VuePress 1.7.1，S3＋CloudFront），67 篇都打得開。<https://haolit.net> 會 302 到 www。
+- 舊站任何路徑（含不存在的頁面、`rss.xml`、`sitemap.xml`）都回 200 和首頁 HTML，內容由瀏覽器端載入，所以舊站實際上沒有 RSS 和 sitemap。
 - 建議依據是標題結構、程式碼關鍵字、圖片與連結檢查，沒有逐句校對技術內容。最後由 Eason 決定。
 
 ## 分類與標籤
@@ -44,9 +47,11 @@
 ## 圖片與連結
 
 - 內文圖片共 207 張，**沒有一張存在 repo 裡**；178 張放在 Imgur，其餘直接連到別人的網站。建議保留的文章都把圖下載進新 repo，別人的圖要確認能否使用，或重畫。
-- 內文缺圖：14 篇。分享圖（og:image）失效：22 篇。
-- 有確定失效連結：25 篇（含指向 haolit.cc 的站內連結）。
-- 另有 51 個網址擋掉自動檢查（如 Medium、CodePen、npm）或暫時無回應，沒有判定為失效，需要用瀏覽器看。
+- 內文缺圖：14 篇，和線上舊站一致，全部屬於「更新」；31 篇「保留」沒有缺圖。分享圖（og:image）改用 haolit.net 檢查後，失效從 22 篇降為 14 篇。
+- 指向 haolit.cc 的站內連結原先算成失效，其實對應的文章在 haolit.net 都在。
+- 「保留」文章中確定失效的外部連結：csie.ntnu.edu.tw 的 Algorithm.html（404）、isjs.cn（404）、twmht.github.io 的 bridge（404）、dofactory.com 的 bridge（憑證過期）、john-dugan.com（逾時）、rongli.gitbooks.io 第 6、7、9 章與 skyyen999.gitbooks.io（GitBook 舊版已關）。連結保留原樣。
+- Medium、CodePen、npm、openprocessing 等擋掉自動檢查，沒有判定。
+- 原先說 `20190603_1` 有格式壞掉的連結，實際上原始檔和線上都正常。
 - 五張 Imgur 圖的網址尾端多了 `https://`（20190514_1、20190516_1、20190518_1），目前還能顯示，搬家時要修。
 - `20190514_1` 連到不存在的 `/articles/javascript/20190518_1.html`；`20210707_1`、`20220125_1`、`20190603_1` 各有一個格式壞掉的連結。
 
@@ -54,25 +59,19 @@
 
 | 時期 | 網址格式 | 證據 |
 | --- | --- | --- |
-| 舊站（VuePress，曾公開） | `https://www.haolit.cc/blogs/<分類>/<年>/<檔名>.html` | 文章的 og:url 與站內連結 |
-| VitePress 版 | `/<分類>/<年>/<檔名>.html` | `srcDir: "blogs"`，沒有開 cleanUrls；沒找到曾公開的證據 |
-| 新站（提案） | `/articles/<slug>` | 下表的 slug，待確認 |
+| 舊站（VuePress，線上） | `https://www.haolit.net/blogs/<分類>/<年>/<檔名>.html` | 線上 67 篇都打得開 |
+| VitePress 版 | `/<分類>/<年>/<檔名>.html` | 沒有公開過，不加轉址 |
+| 新站 | `https://haolit.net/articles/<slug>` | 下表的 slug |
 
-- 兩種舊格式都用永久轉址指到新網址，寫在 `next.config.ts` 的 `redirects()`。Next.js 的 `permanent: true` 回應 308，搜尋引擎視同 301。
-- 下架文章轉到最相關的文章；沒有合適對象就回 404，不要全部導到首頁。
-- 轉址要生效，必須先拿回 haolit.cc 並指到新站。拿不回來，舊連結就救不回來。
-- 下列文章的 og:url 和實際路徑不同，也一併轉址：
-  - `/blogs/frontEnd/2019/20190603.html` → `/articles/js-creating-objects`
-  - `/blogs/frontEnd/2021/20210701.html` → `/articles/react-hooks-vs-class`
-  - `/blogs/frontEnd/2021/20210707.html` → `/articles/react-reselect`
-  - `/blogs/frontEnd/2021/20210726.html` → `/articles/react-virtual-dom`
-  - `/blogs/frontEnd/2021/20210826.html` → `/articles/react-synthetic-event`
-  - `/blogs/frontEnd/2021/20211022_1.html` → `/articles/optimize-critical-rendering-path`
-  - `/other/theF2E/2021/20210520_2.html` → `/articles/bootstrap5-grid`
+- 67 篇舊網址的唯一資料來源是 `src/data/legacy.json`，轉址規則由 `src/lib/redirects.ts` 產生。
+- 已搬的文章永久轉址（308）到新網址；還沒搬的暫時轉址（307）到主題頁，主題沒有任何文章時轉到文章列表。文章檔案放進 `content/articles/` 就自動改成永久。
+- 舊的分類、標籤、時間軸、關於與 RSS 網址也有轉址。
+- 部署時要讓 `www.haolit.net` 轉到 `haolit.net`（新站的正式網址不帶 www）。
+- 下列文章的 og:url 和實際路徑不同，一併轉址：`20190603`、`20210701`、`20210707`、`20210726`、`20210826`、`20211022_1`（指到 20211122_1）、`/other/theF2E/2021/20210520_2`。
 
 ## 逐篇清單
 
-「舊路徑」前面加 `/blogs` 就是舊站網址，結尾加 `.html`。語法欄不列每篇都有的 `<!-- more -->`。
+「舊路徑」前面加 `/blogs`、結尾加 `.html` 就是舊站路徑。語法欄不列每篇都有的 `<!-- more -->`。
 
 ### frontEnd
 
@@ -88,7 +87,7 @@
 | 下架 | VuePress 基本建置流程 | 2019-05-13 | FrontEnd／javascript、vue | 教的是 VuePress 1.x 未正式版，工具已換代，自己的站也不再用 | :::×2 | 分享圖失效、壞連結 1 | `/frontEnd/2019/20190523_1` → `vuepress-setup` |
 | 保留 | JavaScript Functional Programming | 2019-05-24 | FrontEnd／javascript | 觀念文章，不會過時 | :::×1 | 分享圖失效 | `/frontEnd/2019/20190524_1` → `js-functional-programming` |
 | 更新 | JavaScript 原型鍊與繼承 | 2019-05-27 | FrontEnd／javascript | 內容好，但缺一張原型鏈圖，要補圖 | :::×6、HTML 標籤×1、行標記{n}×2、大括號×2 | 缺圖 1、分享圖失效、壞連結 1 | `/frontEnd/2019/20190527_1` → `js-prototype-inheritance` |
-| 保留 | JavaScript 建立物件的方式 | 2019-06-03 | FrontEnd／javascript | 觀念仍正確；只需修一個格式錯誤的連結 | :::×3、行標記{n}×2 | 分享圖失效、壞連結 1 | `/frontEnd/2019/20190603_1` → `js-creating-objects` |
+| 保留 | JavaScript 建立物件的方式 | 2019-06-03 | FrontEnd／javascript | 觀念仍正確 | :::×3、行標記{n}×2 | 分享圖失效 | `/frontEnd/2019/20190603_1` → `js-creating-objects` |
 | 保留 | 趁機會來了解 ＷebWorker 吧 | 2019-06-09 | FrontEnd／javascript | API 沒變，也被 HTTP 快取那篇引用 | :::×1 | — | `/frontEnd/2019/20190609_1` → `web-worker` |
 | 更新 | 實現 Vue 雙向綁定(MVVM) | 2019-06-21 | FrontEnd／javascript、vue | 講的是 Vue 2 做法，要註明 Vue 3 已改用 Proxy | :::×3 | — | `/frontEnd/2019/20190621_1` → `vue-two-way-binding` |
 | 保留 | JavaScript CallBack | 2019-07-24 | FrontEnd／javascript | 觀念仍正確，是 Promise 那篇的前篇 | :::×2 | 壞連結 1 | `/frontEnd/2019/20190724_1` → `js-callback` |
@@ -174,8 +173,6 @@
 - **JavaScript 原型鍊與繼承**
   - 圖片：<https://mdn.mozillademos.org/files/13891/MDN-Graphics-person-person-object-2.png>
   - 連結：<https://developer.mozilla.org/zh-TW/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperties>
-- **JavaScript 建立物件的方式**
-  - 連結：<https://cythilya.github.io/2018/10/28/es6-class/](https://cythilya.github.io/2018/10/28/es6-class/>
 - **JavaScript CallBack**
   - 連結：<http://www.isjs.cn/?p=1066>
 - **Nuxt.js 部署在 Docker 的步驟與大坑**
@@ -208,28 +205,19 @@
   - 連結：<https://deltamarketing.com.tw/%E5%81%9A%E5%A5%BD-h-%E6%A8%99%E7%B1%A4%E9%85%8D%E7%BD%AE%EF%BC%8C%E5%BE%9E%E5%B0%8F%E7%B4%B0%E7%AF%80%E6%8F%90%E5%8D%87-seo-%E6%8E%92%E5%90%8D%EF%BC%81/>
   - 連結：<https://www.gushiciku.cn/pl/gyfT/zh-tw>
   - 連結：<https://www.gushiciku.cn/pl/a0wl/zh-tw>
-- **略懂非懂的 HTTP 快取**
-  - 連結：<https://www.haolit.cc/blogs/frontEnd/2019/20190609_1.html>
-- **輸入網址後，瀏覽器經歷了什麼？**
-  - 連結：<https://www.haolit.cc/blogs/frontEnd/2023/20230106_1.html>
-  - 連結：<https://www.haolit.cc/blogs/frontEnd/2021/20211031_1.html#html-%E8%BD%89%E5%8C%96%E6%88%90-dom>
-  - 連結：<https://www.haolit.cc/blogs/frontEnd/2021/20211031_1.html#%E8%BC%89%E5%85%A5%E7%B6%B2%E7%AB%99%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%A9%9F>
 - **5 個 CSS 需要知道的功能**
   - 圖片：<https://udemy.benesse.co.jp/wp-content/uploads/iStock-1286889744-detail.jpg>
 - **未來的 CSS：Anchor Position**
   - 圖片：<https://wd.imgix.net/image/Dyx9FwYgMyNqy1kMGx8Orz6q0qC3/Z0GuV0LnyJ029Mxjw0AE.jpg?auto=format&w=1600>
-  - 連結：<https://www.haolit.cc/blogs/frontEnd/2023/20230918_1.html>
 - **TheF2E Week1 番茄鐘**
   - 連結：<https://www.youtube.com/audiolibrary/soundeffects?ar=3>
-  - 連結：<https://www.haolit.cc/TheF2E_Week1_Pomodoro/dist/#/>
-  - 連結：<https://www.haolit.cc/TheF2E_Week1_Pomodoro/>
+  - 連結：<https://www.haolit.net/TheF2E_Week1_Pomodoro/dist/#/>（回的是舊站首頁，作品已不在）
+  - 連結：<https://www.haolit.net/TheF2E_Week1_Pomodoro/>（回的是舊站首頁，作品已不在）
 - **TheF2E Week2 新接龍**
   - 連結：<https://zh.wikipedia.org/wiki/%E6%96%B0%E6%8E%A5%E9%BE%8D>
-  - 連結：<https://www.haolit.cc/TheF2E_Week2_FreeCell/dist/>
+  - 連結：<https://www.haolit.net/TheF2E_Week2_FreeCell/dist/>（回的是舊站首頁，作品已不在）
 - **Bootstrap 5 與 RWD**
   - 連結：<https://github.com/EasonChang0115/hex-bootstrap5-course/blob/main/cdn-install-demo/index.html>
-- **Design Pattern ＆ Facade**
-  - 連結：<https://www.haolit.cc/blogs/other/2021/20210427_1.html#solid>
 - **Design Pattern - Bridge**
   - 連結：<https://www.dofactory.com/javascript/design-patterns/bridge>
   - 連結：<http://twmht.github.io/blog/posts/design-pattern/bridge.html>
