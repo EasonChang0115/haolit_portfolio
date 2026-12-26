@@ -1,0 +1,4 @@
+# pnpm 11+ 會擋下未核准的安裝腳本；這兩個套件用預先編譯好的檔案即可，不需要執行腳本。
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
