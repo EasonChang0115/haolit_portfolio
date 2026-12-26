@@ -22,7 +22,7 @@ faq:
 
 上一篇寫到[團隊用 AI 寫程式，怎麼確定它是對的](/articles/team-ai-coding-verification)，裡面有一句「規格要寫到可以驗收」。那要寫到什麼程度才算？
 
-最近在看水球軟體學院的 [AI x BDD 課程](https://world.waterballsa.tw/journeys/ai-bdd)，剛好在談這件事。這篇不照課程講，我用自己的例子串一次。
+這篇就用一個會議室預約的例子，從頭走一次。
 
 ![從需求到程式的五個步驟：一句需求、找出洞、寫成例子由人決定，變成測試、寫程式由 AI 動手](/images/posts/ai-bdd-tdd-spec-first/01.svg)
 
