@@ -1,66 +1,76 @@
-import type { Metadata } from 'next'
-import AnimatedText from '@/components/AnimatedText'
-import { HireMe } from '@/components/HireMe'
-import { LinkArrow } from '@/components/Icons'
-import Layout from '@/components/Layout'
-import Image from 'next/image'
-import Link from 'next/link'
-import TransitionEffect from '@/components/TransitionEffect'
+import HeroParticles from '@/components/home/HeroParticles'
+import JsonLd from '@/components/seo/JsonLd'
+import { ArticleList, ArticleRow } from '@/components/ui/ArticleRow'
+import { ButtonLink } from '@/components/ui/Button'
+import WorkList from '@/components/works/WorkList'
+import { WORKS } from '@/data/works'
+import { getArticles } from '@/lib/articles'
+import { personJsonLd, websiteJsonLd } from '@/lib/jsonld'
+import { pageMetadata } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'HAO Lit | Portfolio',
+export const metadata = pageMetadata({
+  title: 'HAO Lit｜Eason 的作品與技術文章',
   description:
-    'HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。',
-}
+    '我是 Eason，資深軟體工程師，一直在研究怎麼把 AI 用進真正的產品。這裡有我做過的作品和技術文章。',
+  path: '/',
+})
 
 export default function Home() {
+  const articles = getArticles().slice(0, 4)
+
   return (
     <>
-      <TransitionEffect />
-      <article className="text-dark dark:text-light flex min-h-screen w-screen items-center sm:items-start">
-        <Layout className="mx-auto max-w-450 pt-0! sm:pt-16! md:pt-16!">
-          <div className="flex w-full items-start justify-between md:flex-col">
-            <div className="flex w-1/2 items-center justify-center md:flex md:w-full lg:hidden">
-              <Image
-                src="/images/profile/developer-pic-3.png"
-                className="h-auto max-h-153.75 w-full rounded-2xl object-contain"
-                alt="CodeBucks"
-                width={100}
-                height={100}
-                unoptimized
-              />
-            </div>
-            <div className="flex w-1/2 flex-col items-center self-center lg:w-full lg:text-center">
-              <AnimatedText
-                text="透過程式及前端技術，將願景變成現實"
-                className="text-left! text-6xl! sm:text-3xl! md:text-5xl! lg:text-center! lg:text-6xl! xl:text-5xl!"
-              />
-              <p className="my-4 text-base font-medium sm:text-xs! md:text-sm">
-                身為一位前端工程師，我致力於將想像的藍圖轉換為創新的網頁應用.透過我最近的專案或是文章，可以了解到我對於前端技術的熱情。
-              </p>
-              <div className="mt-2 flex items-center self-start lg:self-center">
-                <Link
-                  href="https://www.cakeresume.com/pdf/s--U6uhiSquaeQ6lApniwhZpA--/BmQjb.pdf"
-                  target="_blank"
-                  className="bg-dark text-light hover:border-dark hover:text-dark dark:bg-light dark:text-dark dark:hover:border-light dark:hover:bg-dark dark:hover:text-light flex items-center rounded-lg border-2 border-solid p-2.5 px-6 text-lg font-semibold capitalize hover:bg-transparent md:p-2 md:px-4 md:text-base"
-                  download
-                >
-                  Resume <LinkArrow className="ml-1 w-6! md:w-4!" />
-                </Link>
+      <JsonLd data={websiteJsonLd()} />
+      <JsonLd data={personJsonLd()} />
 
-                <Link
-                  href="mailto:s8710606@gmail.com"
-                  className="text-dark dark:text-light ml-4 text-lg font-medium capitalize underline md:text-base"
-                >
-                  Contact
-                </Link>
-              </div>
-            </div>
-          </div>
-        </Layout>
+      {/* 首屏：標題是真文字、先出現；3D 粒子之後才載入。touch-pan-y 讓手指仍可捲動頁面。 */}
+      <section className="relative flex min-h-[560px] touch-pan-y flex-col overflow-hidden md:min-h-[800px]">
+        <HeroParticles />
+        <div className="wrap pointer-events-none relative flex flex-col items-start gap-4 pt-8 md:gap-5 md:pt-9">
+          <h1 className="type-hero">
+            放心交給我，
+            <br />
+            我把它做出來。
+          </h1>
+          <p className="type-body text-soft max-w-[560px]">
+            我是 Eason，資深軟體工程師，一直在研究怎麼把 AI 用進真正的產品。
+          </p>
+          <ButtonLink href="/contact" className="pointer-events-auto">
+            聊聊你的案子
+          </ButtonLink>
+        </div>
+      </section>
 
-        <HireMe />
-      </article>
+      <section className="wrap pt-14 pb-14 md:pt-24 md:pb-30" aria-labelledby="works-heading">
+        <h2 id="works-heading" className="type-section mb-7 md:mb-12">
+          作品
+        </h2>
+        <WorkList works={WORKS.slice(0, 4)} heading="h3" mobileLimit={3} />
+        <ButtonLink href="/projects" variant="secondary" className="mt-7 md:mt-12">
+          看全部作品
+        </ButtonLink>
+      </section>
+
+      <section className="wrap pt-2 pb-16 md:pt-6 md:pb-30" aria-labelledby="articles-heading">
+        <h2 id="articles-heading" className="type-section mb-6 md:mb-9">
+          最近的文章
+        </h2>
+        <ArticleList>
+          {articles.map((article) => (
+            <ArticleRow
+              key={article.slug}
+              href={`/articles/${article.slug}`}
+              title={article.title}
+              summary={article.summary}
+              date={article.date}
+              topic={article.topic}
+            />
+          ))}
+        </ArticleList>
+        <ButtonLink href="/articles" variant="secondary" className="mt-6 md:mt-9">
+          看全部文章
+        </ButtonLink>
+      </section>
     </>
   )
 }

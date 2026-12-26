@@ -191,3 +191,35 @@
 body:has([data-no-cta]) [data-site-cta] {
   display: none;
 }
+
+/* ── 粒子圖 ───────────────────────────────────────────── */
+
+/* 圖檔只帶透明度，顏色跟著主題的漸層走。 */
+.particle-art {
+  display: block;
+  background: linear-gradient(90deg, var(--grad-a), var(--grad-b), var(--grad-c));
+  mask: var(--art) center / contain no-repeat;
+}
+
+/* 首屏的靜態圖：只有減少動態、沒有 JavaScript 或沒有 WebGL 時顯示。 */
+.hero-static {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .hero-static {
+    display: block;
+  }
+}
+
+[data-particles='off'] .hero-static {
+  display: block;
+}
+
+/* 高對比模式會拿掉背景色，改用系統文字色畫出圖形。 */
+@media (forced-colors: active) {
+  .particle-art {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

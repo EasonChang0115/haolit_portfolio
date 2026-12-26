@@ -1,97 +1,78 @@
-import type { Metadata } from 'next'
-import Layout from '@/components/Layout'
 import Image from 'next/image'
-import Skills from '@/components/Skills'
-import Experience from '@/components/Experience'
-import Education from '@/components/Education'
-import AnimatedNumber from '@/components/AnimatedNumber'
-import AnimatedText from '@/components/AnimatedText'
-import TransitionEffect from '@/components/TransitionEffect'
+import JsonLd from '@/components/seo/JsonLd'
+import { EDUCATION, EXPERIENCE, PHOTO } from '@/data/profile'
+import { breadcrumbJsonLd, personJsonLd } from '@/lib/jsonld'
+import { pageMetadata } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'HAO Lit | About',
+export const metadata = pageMetadata({
+  title: '關於我',
   description:
-    'HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。',
-}
+    '我是 Eason，資深軟體工程師，做前端開發，也帶過團隊、設計過整個系統的架構，現在一直在研究怎麼把 AI 用進真正的產品。',
+  path: '/about',
+})
 
 export default function About() {
   return (
     <>
-      <TransitionEffect />
-      <main className="dark:text-light flex w-full flex-col items-center justify-center">
-        <Layout className="pt-16">
-          <AnimatedText
-            text="Be what you wanna be!"
-            className="xs:text-4xl! mb-16 text-8xl! leading-tight! sm:mb-8 sm:text-6xl! lg:text-7xl!"
-          />
+      <JsonLd data={personJsonLd()} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: '首頁', path: '/' },
+          { name: '關於我', path: '/about' },
+        ])}
+      />
 
-          <div className="grid w-full grid-cols-8 gap-16 sm:gap-8">
-            <div className="col-span-3 flex flex-col items-start justify-start md:order-2 md:col-span-8 xl:col-span-4">
-              <h2 className="text-dark/75 dark:text-light/75 mb-4 text-lg font-bold uppercase">
-                BIOGRAPHY
-              </h2>
-              <p className="font-medium">
-                大家好, 我是<strong>Eason</strong>,
-                一位全端工程師，熱衷於將想像的藍圖實現於網頁應用或是 APP
-                上，並創造美觀、實用以及絕佳的用戶體驗。擁有五年以上的前端開發經驗，我一直在探索新的技術以及未來發展的可能，以實現每個專案的目標。
-              </p>
-              <p className="my-4 font-medium">
-                我相信透過前端技術，可以讓使用者有更好的體驗，並且解決使用者的問題。
-              </p>
-              <p className="font-medium">
-                無論是在開發網站、應用程式，我都會將設計理念灌輸到每個專案中，並且致力於提供最佳的用戶體驗。我期待著有機會將我的技能和熱情帶到您的下一個項目中。
-              </p>
-            </div>
-            <div className="border-dark bg-light dark:border-light dark:bg-dark relative col-span-3 h-max rounded-2xl border-2 border-solid p-8 md:order-1 md:col-span-8 xl:col-span-4">
-              <div className="bg-dark dark:bg-light absolute top-0 -right-3 -z-10 h-[103%] w-[102%] rounded-4xl rounded-br-3xl" />
-              <Image
-                className="h-auto w-full rounded-2xl"
-                src="/images/profile/developer-pic-2.jpeg"
-                alt="Codebucks"
-                width={100}
-                height={100}
-                sizes="(max-width: 768px) 100vw,
-              (max-width: 1200px) 50vw,
-              33vw"
-                unoptimized
-                priority
-              />
-            </div>
-            <div className="col-span-2 flex flex-col items-end justify-between md:order-3 xl:col-span-8 xl:flex-row xl:items-center">
-              <div className="flex flex-col items-end justify-center xl:items-center">
-                <span className="xs:text-4xl inline-block text-7xl font-bold sm:text-5xl md:text-6xl">
-                  <AnimatedNumber value={20} />+
-                </span>
-                <h2 className="text-dark/75 dark:text-light/75 xs:text-sm mb-4 text-xl font-medium capitalize sm:text-base md:text-lg xl:text-center">
-                  satisfied clients
-                </h2>
-              </div>
-
-              <div className="flex flex-col items-end justify-center xl:items-center">
-                <span className="xs:text-4xl inline-block text-7xl font-bold sm:text-5xl md:text-6xl">
-                  <AnimatedNumber value={50} />+
-                </span>
-                <h2 className="text-dark/75 dark:text-light/75 xs:text-sm mb-4 text-xl font-medium capitalize sm:text-base md:text-lg xl:text-center">
-                  projects completed
-                </h2>
-              </div>
-
-              <div className="flex flex-col items-end justify-center xl:items-center">
-                <span className="xs:text-4xl inline-block text-7xl font-bold sm:text-5xl md:text-6xl">
-                  <AnimatedNumber value={5} />+
-                </span>
-                <h2 className="text-dark/75 dark:text-light/75 xs:text-sm mb-4 text-xl font-medium capitalize sm:text-base md:text-lg xl:text-center">
-                  Years of experience
-                </h2>
-              </div>
-            </div>
+      <div className="wrap flex flex-col gap-16 pt-8 pb-14 md:flex-row md:items-start md:justify-between md:gap-16 md:pt-16 md:pb-26">
+        <div className="max-w-[712px]">
+          <h1 className="type-page">
+            我是 Eason，
+            <br />
+            把想法做成產品的人。
+          </h1>
+          <div className="type-body mt-4.5 space-y-4.5 md:mt-6 md:space-y-6">
+            <p>
+              我是資深軟體工程師，做前端開發，也帶過團隊、設計過整個系統的架構。現在一直在研究怎麼把
+              AI 用進真正的產品。
+            </p>
+            <p>HAO 是我名字的最後一個字，Lit 是「很厲害」的意思。</p>
+            <p>不寫程式的時候，我聽音樂、玩 LOL，也喜歡旅行，看古蹟和風景。</p>
           </div>
+        </div>
+        {PHOTO ? (
+          <Image
+            {...PHOTO}
+            alt={PHOTO.alt}
+            priority
+            sizes="(min-width: 768px) 440px, 100vw"
+            className="aspect-[342/380] md:aspect-[440/540] w-full rounded-[20px] object-cover md:w-[min(440px,35vw)]"
+          />
+        ) : null}
+      </div>
 
-          <Skills />
-          <Experience />
-          <Education />
-        </Layout>
-      </main>
+      <section className="wrap pb-14 md:pb-26" aria-labelledby="experience-heading">
+        <h2 id="experience-heading" className="type-section mb-6 md:mb-8">
+          經歷
+        </h2>
+        <ul>
+          {EXPERIENCE.map((job) => (
+            <li
+              key={job.company}
+              className="border-line grid gap-2 border-t py-5 md:grid-cols-[300px_1fr_auto] md:items-baseline md:gap-8 md:py-[23px]"
+            >
+              <h3 className="type-title">{job.company}</h3>
+              <p className="type-body">{job.role}</p>
+              <p className="type-meta text-soft md:type-ui md:text-right">{job.period}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap pb-16 md:pb-30" aria-labelledby="education-heading">
+        <h2 id="education-heading" className="type-section mb-3">
+          學歷
+        </h2>
+        <p className="type-body">{EDUCATION}</p>
+      </section>
     </>
   )
 }

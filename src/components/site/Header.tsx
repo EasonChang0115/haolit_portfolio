@@ -57,9 +57,9 @@ export default function Header() {
     pathname === href || pathname.startsWith(`${href}/`) ? ('page' as const) : undefined
 
   return (
-    <header className="h-[61px] md:h-[85px]">
+    <header className="h-[61px] md:h-[85px] [@media(scripting:none)]:h-auto">
       <div className={open ? 'bg-paper fixed inset-x-0 top-0 z-50 flex h-dvh flex-col' : ''}>
-        <div className="wrap flex h-[61px] shrink-0 items-center justify-between md:h-[85px]">
+        <div className="wrap flex h-[61px] shrink-0 items-center justify-between md:h-[85px] [@media(scripting:none)]:h-auto [@media(scripting:none)]:flex-wrap [@media(scripting:none)]:py-4">
           <Link
             href="/"
             className="text-ink rounded-sm text-[24px] leading-tight font-bold tracking-[-0.02em]"
@@ -68,10 +68,10 @@ export default function Header() {
             HAO Lit
           </Link>
 
-          <div className="-mr-2 flex items-center md:-mr-2.5 md:gap-3">
+          <div className="-mr-2 flex items-center md:-mr-2.5 md:gap-3 [@media(scripting:none)]:flex-wrap">
             <nav
               aria-label="主選單"
-              className="mr-3 hidden items-center gap-9 md:flex [@media(scripting:none)]:flex"
+              className="mr-3 hidden items-center gap-9 md:flex [@media(scripting:none)]:flex [@media(scripting:none)]:gap-6 [@media(scripting:none)]:whitespace-nowrap"
             >
               {LINKS.map((link) => (
                 <Link
@@ -87,7 +87,12 @@ export default function Header() {
             <Link href="/search" aria-label="搜尋文章" className={iconButton}>
               <SearchIcon />
             </Link>
-            <button type="button" aria-label="切換深淺色" className={iconButton} onClick={toggleTheme}>
+            <button
+              type="button"
+              aria-label="切換深淺色"
+              className={`${iconButton} [@media(scripting:none)]:hidden`}
+              onClick={toggleTheme}
+            >
               <MoonIcon />
             </button>
             <button

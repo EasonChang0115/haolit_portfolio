@@ -1,33 +1,23 @@
 import type { Metadata } from 'next'
-import AnimatedText from '@/components/AnimatedText'
-import Layout from '@/components/Layout'
-import TransitionEffect from '@/components/TransitionEffect'
-import Link from 'next/link'
+import { ButtonLink } from '@/components/ui/Button'
 
 export const metadata: Metadata = {
-  title: 'HAO Lit 前端 Portfolio Website | 404 Page',
-  description:
-    'HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。',
+  title: '找不到這個頁面 | HAO Lit',
 }
 
-const NotFound = () => {
+export default function NotFound() {
   return (
-    <>
-      <TransitionEffect />
-      <main className="dark:bg-dark h-[75vh] w-full">
-        <Layout className="relative flex flex-col items-center justify-center bg-transparent! pt-16!">
-          <AnimatedText text="404" className=" " />
-          <AnimatedText text="Page Not Found." className="text-7xl!" />
-          <Link
-            href="/"
-            className="bg-dark text-light hover:border-dark hover:bg-light hover:text-dark dark:bg-light dark:text-dark hover:dark:bg-dark hover:dark:text-light hover:dark:border-light mt-4! inline-block self-center rounded-lg border-2 border-solid px-4 py-2 font-semibold"
-          >
-            Go To Home
-          </Link>
-        </Layout>
-      </main>
-    </>
+    <div data-no-cta className="wrap pt-30 pb-40 md:pt-50 md:pb-60">
+      <h1 className="type-page">找不到這個頁面</h1>
+      <p className="type-body text-soft mt-4.5 max-w-[560px] md:mt-6">
+        網址可能改了，或這篇文章已經移走。可以搜尋看看，或回到首頁。
+      </p>
+      <div className="mt-4.5 flex flex-wrap gap-3 md:mt-6">
+        <ButtonLink href="/">回首頁</ButtonLink>
+        <ButtonLink href="/search" variant="secondary">
+          搜尋文章
+        </ButtonLink>
+      </div>
+    </div>
   )
 }
-
-export default NotFound
