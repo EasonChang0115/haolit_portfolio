@@ -7,9 +7,9 @@ tags:
   - performance
 summary: 面試常考題。從解析網址、快取、DNS、TCP 與 TLS、HTTP 回應，一路到畫面渲染，每一段可以優化什麼。
 keyPoints:
-  - "HTML 解析完會變成 DOM Tree"
-  - "版面配置 Layout 決定出每個元素在頁面上的位置"
-  - "最後經過 Paint 將計算結果轉為實際的像素，繪製在畫面上"
+  - "HTML 解析完會變成 DOM Tree。"
+  - "版面配置 Layout 決定出每個元素在頁面上的位置。"
+  - "最後經過 Paint 將計算結果轉為實際的像素，繪製在畫面上。"
 faq:
   - q: "快取命中時還會送請求嗎？"
     a: "還新鮮的快取直接拿來用，連請求都不送。"

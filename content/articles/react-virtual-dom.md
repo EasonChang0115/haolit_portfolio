@@ -8,11 +8,11 @@ tags:
   - react
 summary: Virtual DOM 就是用 JavaScript 物件描述畫面。這篇自己寫一個小的：建立虛擬節點、畫成真實 DOM、比較新舊兩棵樹，再把差異補上去。
 keyPoints:
-  - "簡單來說，就是用 JavaScript 物件去描述 DOM 的結構，它本身不在畫面上。"
+  - "Virtual DOM 就是用 JavaScript 物件去描述 DOM 的結構，它本身不在畫面上。"
   - "比較的是兩棵物件樹，算出差異之後才去動真實 DOM。"
 faq:
   - q: "什麼是 Virtual DOM？"
-    a: "簡單來說，就是用 JavaScript 物件去描述 DOM 的結構，它本身不在畫面上。"
+    a: "Virtual DOM 就是用 JavaScript 物件去描述 DOM 的結構，它本身不在畫面上。"
   - q: "Virtual DOM 一定比直接操作 DOM 快嗎？"
     a: "不一定。手寫的 DOM 操作如果只改該改的地方，不會比較慢。"
 legacyPath: /blogs/frontEnd/2021/20210726_1.html

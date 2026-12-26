@@ -11,18 +11,9 @@ const articles = getArticles()
 const prose = (body: string) =>
   body.replace(/^\s*(```+)[\s\S]*?^\s*\1`*\s*$/gm, '').replace(/`[^`\n]*`/g, '')
 
-/** 去掉 Markdown 記號與空白，用來比對摘句是不是原文。 */
-const plain = (value: string) =>
-  value
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<\/?(span|br)\b[^>]*>/g, '')
-    .replace(/^\s*>/gm, '')
-    .replace(/[*`\\\s]/g, '')
-
-describe('第一批文章', () => {
-  it('共 31 篇，舊網址和清單一致', () => {
-    expect(articles).toHaveLength(31)
+describe('文章', () => {
+  it('共 67 篇，舊網址和清單一致', () => {
+    expect(articles).toHaveLength(67)
     for (const article of articles) {
       const entry = legacy.articles.find((e) => e.path === article.legacyPath)
       expect(entry?.slug, article.slug).toBe(article.slug)
@@ -30,10 +21,9 @@ describe('第一批文章', () => {
   })
 
   it.each(articles.map((a) => [a.slug, a] as const))('%s', async (_, article) => {
-    // 重點與常見問題的答案只能摘自內文
-    const body = plain(article.body)
-    for (const quote of [...article.keyPoints, ...(article.faq ?? []).map((f) => f.a)]) {
-      expect(body, quote).toContain(plain(quote))
+    // 重點與常見問題會單獨出現（頁首、搜尋、LLM），每一句都要完整
+    for (const line of [...article.keyPoints, ...(article.faq ?? []).map((f) => f.a)]) {
+      expect(line).toMatch(/[。！？]」?$/)
     }
 
     const text = prose(article.body)

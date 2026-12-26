@@ -7,11 +7,11 @@ tags:
   - webpack
 summary: Webpack 把 JavaScript、CSS、圖片這些模組打包成瀏覽器用的檔案。從零設定 entry、output、mode、loader、plugin 到開發伺服器。
 keyPoints:
-  - "它幫我們把 js、css、圖片等資源優化，打包（bundle）成一個或多個檔案。"
+  - "webpack 幫我們把 js、css、圖片等資源優化，打包（bundle）成一個或多個檔案。"
   - "webpack 4 以後不寫設定檔也能打包，預設入口是 src/index.js，輸出是 dist/main.js。"
 faq:
   - q: "Webpack 是什麼？"
-    a: "它幫我們把 js、css、圖片等資源優化，打包（bundle）成一個或多個檔案。"
+    a: "webpack 幫我們把 js、css、圖片等資源優化，打包（bundle）成一個或多個檔案。"
 legacyPath: /blogs/other/2021/20211008_1.html
 ---
 

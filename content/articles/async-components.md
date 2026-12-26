@@ -7,9 +7,9 @@ tags:
   - performance
 summary: 畫面上不一定馬上用到的元件，可以等要用時再下載。整理 Vue 的 defineAsyncComponent、路由延遲載入，以及跨專案共用元件的 module federation。
 keyPoints:
-  - "僅在需要時才從伺服器載入相關元件。"
-  - "federation 意思是聯合、聯邦、結盟。"
-  - "讓公用元件更方便管理、降低維運成本。"
+  - "非同步元件在需要時才載入，首頁不用先下載用不到的程式。"
+  - "Module Federation 讓不同專案在執行時共用同一份元件。"
+  - "公用元件集中在一個地方更新，各專案不用重新安裝套件。"
 legacyPath: /blogs/frontEnd/2023/20230810_1.html
 ---
 
