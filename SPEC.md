@@ -1,11 +1,11 @@
 # SPEC — HAO Lit Portfolio
 
-Updated: 2026-03-04 (TypeScript + Next.js 15 + React 19 migration)
+Updated: 2026-12-26 (Next.js 16 + App Router)
 
 ## 專案概述
 
 - 名稱: HAO Lit — Developer Portfolio
-- 技術: **Next.js 15** (Pages Router), **React 19**, **TypeScript 5**, Tailwind CSS 3, Framer Motion 11
+- 技術: **Next.js 16** (App Router), **React 19**, **TypeScript 5**, Tailwind CSS 4, Framer Motion 11
 - 目的: 展示個人簡介、作品、文章、技能與聯絡方式。
 
 ## package.json (scripts & dependencies)
@@ -14,45 +14,46 @@ Updated: 2026-03-04 (TypeScript + Next.js 15 + React 19 migration)
   - `dev`: `next dev -p 3002`
   - `build`: `next build`
   - `start`: `next start`
-  - `lint`: `next lint`
+  - `lint`: `eslint .`
+  - `typecheck`: `tsc --noEmit`
 - dependencies:
-  - `next` ^15.2.1
-  - `react` ^19.2.4P
-  - `react-dom` ^19.2.4
+  - `next` 16.5.3
+  - `react` ^19.3.1
+  - `react-dom` ^19.3.1
   - `framer-motion` ^11.18.2
 - devDependencies:
   - `typescript` ^5.8.2
   - `@types/node` ^22.13.10
-  - `@types/react` ^19.0.10
-  - `@types/react-dom` ^19.0.4
-  - `eslint` ^9.22.0, `eslint-config-next` ^15.2.1
-  - `tailwindcss` ^3.4.17, `postcss` ^8.4.21, `autoprefixer` ^10.4.13
+  - `@types/react` ^19.3.4
+  - `@types/react-dom` ^19.3.0
+  - `eslint` ^9.22.0, `eslint-config-next` 16.5.3
+  - `tailwindcss` ^4.2.1, `postcss` ^8.4.21, `autoprefixer` ^10.4.13
 
 （來源: `package.json`）
 
 ## TypeScript 設定
 
-- `tsconfig.json`: `strict: true`, `moduleResolution: "bundler"`, `jsx: "preserve"`
+- `tsconfig.json`: `strict: true`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`
 - Path alias: `@/*` → `./src/*`（baseUrl: `.`）
 - `src/types/images.d.ts`: 顯式宣告 `*.jpg` / `*.jpeg` / `*.png` / `*.webp` / `*.svg` 為 `StaticImageData`
 
 ## 路由與頁面映射
 
-- `/` — `src/pages/index.tsx` : 首頁，包含 AnimatedText（中文 slogan）、Resume 連結（CakeResume PDF）、HireMe 組件。
-- `/about` — `src/pages/about.tsx` : 關於頁，包含 AnimatedText、AnimatedNumberFramerMotion、Skills、Experience、Education。
-- `/projects` — `src/pages/projects.tsx` : 作品頁，內含 `FeaturedProject` 與 `Project` 元件用來展示作品（6 件）。
-- `/articles` — `src/pages/articles.tsx` : 文章頁，含 `FeaturedArticle`、`Article` 與互動圖片 `MovingImg`（8 篇）。
-- `/404` — `src/pages/404.tsx` : 自訂錯誤頁。
-- `_app` — `src/pages/_app.tsx` : 全站佈局注入 `Navbar`、`Footer`、全域字體（Montserrat）與 `AnimatePresence`。
-- `_document` — `src/pages/_document.tsx` : 預載主題切換 script（pre-hydration theme, `beforeInteractive`）以避免 FOUC。
-- API 範例: `src/pages/api/hello.ts` — `GET /api/hello` → `200 { name: string }`
+- `/` — `src/app/page.tsx` : 首頁，包含 AnimatedText（中文 slogan）、Resume 連結（CakeResume PDF）、HireMe 組件。
+- `/about` — `src/app/about/page.tsx` : 關於頁，包含 AnimatedText、AnimatedNumber、Skills、Experience、Education。
+- `/projects` — `src/app/projects/page.tsx` : 作品頁，內含 `FeaturedProject` 與 `Project` 元件用來展示作品（6 件）。
+- `/articles` — `src/app/articles/page.tsx` : 文章頁，含 `FeaturedArticle`、`Article` 與互動圖片 `MovingImg`（8 篇）。
+- `/404` — `src/app/not-found.tsx` : 自訂錯誤頁。
+- 全站佈局 — `src/app/layout.tsx` : `Navbar`、`Footer`、字體（Montserrat）、主題切換 inline script（避免閃爍）。
+- 換頁進場 — `src/components/PageTransition.tsx` : 第一次載入不播動畫，站內換頁才播。
+- API 範例: `src/app/api/hello/route.ts` — `GET /api/hello` → `200 { name: string }`
 
 ## 主要元件矩陣（責任、props、型別）
 
 - `src/components/Navbar.tsx`
   - 責任: 全站導覽、主題切換按鈕、行動版選單。
   - 內部型別: `CustomLinkProps`, `CustomMobileLinkProps`
-  - props: 無（使用 `useThemeSwitch` hook 與 `next/router`）
+  - props: 無（使用 `useThemeSwitch` hook 與 `next/navigation`）
   - ARIA: menu button 有 `aria-expanded`/`aria-controls`；社群連結有 `aria-label`
 
 - `src/components/Layout.tsx`
@@ -108,21 +109,21 @@ Updated: 2026-03-04 (TypeScript + Next.js 15 + React 19 migration)
 
 ## 頁面內部元件型別（projects / articles）
 
-- `src/pages/projects.tsx`
+- `src/components/ProjectCards.tsx`（圖片與資料在 `src/app/projects/page.tsx`）
   - `FramerImage = motion(Image)`
   - `FeaturedProjectProps`: `type, title, summary: string; img: StaticImageData; link, github: string`
   - `ProjectProps`: `title, type: string; img: StaticImageData; link, github: string`
   - 6 個作品圖片 import（proj1–proj6）
 
-- `src/pages/articles.tsx`
+- `src/components/ArticleCards.tsx`（圖片與資料在 `src/app/articles/page.tsx`）
   - `FramerImage = motion(Image)`
   - `MovingImgProps`: `title: string; img: StaticImageData; link: string`；使用 `useRef<HTMLImageElement>(null)`，null-safe style 存取
   - `ArticleProps`: `img: StaticImageData; title, date, link: string`
   - `FeaturedArticleProps`: `img: StaticImageData; title, time, summary, link: string`
   - 8 個部落格圖片 import（blog1–blog8）
 
-- `src/pages/about.tsx`
-  - `AnimatedNumberFramerMotion({ value: number })`: TS 安全比較 `latest.toFixed(0) <= String(value)`
+- `src/app/about/page.tsx`
+  - `src/components/AnimatedNumber.tsx`: TS 安全比較 `latest.toFixed(0) <= String(value)`
 
 ## 建議的資料結構（本地 JSON 或 CMS）
 
@@ -135,7 +136,7 @@ Updated: 2026-03-04 (TypeScript + Next.js 15 + React 19 migration)
 
 1. 圖片優化: 將 `unoptimized` 改為 Next/Image 最佳實務或在 build 前產生適當解析度圖檔；保留 `priority` 於關鍵圖。
 2. 分離大型元件: 將 `FeaturedProject`/`Project` 抽成 `src/components/ProjectCard.tsx`，方便測試與重用。
-3. API 擴充: 新增 `src/pages/api/contact.ts`（POST）作為聯絡表單端點，加入驗證與 CAPTCHA（若需）。
+3. API 擴充: 新增 `src/app/api/contact/route.ts`（POST）作為聯絡表單端點，加入驗證與 CAPTCHA（若需）。
 4. 測試: 加入 Jest + React Testing Library（元件）與 Playwright/Cypress（E2E）。
 5. CI/CD: 建立 GitHub Actions 自動 lint/typecheck/build，再部署至 Vercel。
 6. CMS/MDX: 若希望非工程師更新內容，加入 Sanity/Contentful 或本地 MDX + frontmatter。
@@ -145,12 +146,12 @@ Updated: 2026-03-04 (TypeScript + Next.js 15 + React 19 migration)
 - 本地啟動:
 
 ```bash
-npm install
-npm run dev   # http://localhost:3002
+pnpm install
+pnpm dev   # http://localhost:3002
 ```
 
 - TypeScript 型別檢查（不輸出檔案）:
 
 ```bash
-npx tsc --noEmit
+pnpm typecheck
 ```
