@@ -29,11 +29,11 @@ describe('RSS', () => {
 
 describe('llms.txt', () => {
   const text = llmsTxt(articles)
-  it('H1、摘要，再依主題列出每篇的 Markdown 版；空主題不列', () => {
+  it('H1、摘要，再依主題列出每篇的 Markdown 版', () => {
     expect(text.startsWith('# HAO Lit\n\n> ')).toBe(true)
-    expect(text.match(/\(https:\/\/haolit\.net\/articles\/[\w-]+\.md\)/g)).toHaveLength(31)
+    expect(text.match(/\(https:\/\/haolit\.net\/articles\/[\w-]+\.md\)/g)).toHaveLength(67)
     expect(text).toContain('## 前端')
-    expect(text).not.toContain('## AI')
+    expect(text).toContain('## AI')
   })
   it('網站頁面（作品、關於我、聯絡）各有絕對網址與說明', () => {
     const withPages = llmsTxt(articles, [{ path: '/about', title: '關於我', summary: '經歷' }])
@@ -64,12 +64,12 @@ describe('文章的 Markdown 版', () => {
 describe('sitemap', () => {
   const entries = buildSitemap(articles, ['/', '/about'])
   const urls = entries.map((e) => e.url)
-  it('含固定頁、31 篇文章、有文章的主題與標籤；不含搜尋頁與空主題', () => {
+  it('含固定頁、67 篇文章、有文章的主題與標籤；不含搜尋頁', () => {
     expect(urls).toContain('https://haolit.net/about')
-    expect(urls.filter((u) => /\/articles\/[\w-]+$/.test(u))).toHaveLength(31)
+    expect(urls.filter((u) => /\/articles\/[\w-]+$/.test(u))).toHaveLength(67)
     expect(urls).toContain('https://haolit.net/topics/backend')
     expect(urls).toContain('https://haolit.net/tags/docker')
-    expect(urls).not.toContain('https://haolit.net/topics/ai')
+    expect(urls).toContain('https://haolit.net/topics/ai')
     expect(urls.some((u) => u.includes('/search'))).toBe(false)
   })
   it('lastmod 是內容的日期：改過的用更新日，沒改過的用發佈日', () => {
