@@ -12,9 +12,10 @@ const prose = (body: string) =>
   body.replace(/^\s*(```+)[\s\S]*?^\s*\1`*\s*$/gm, '').replace(/`[^`\n]*`/g, '')
 
 describe('文章', () => {
-  it('共 67 篇，舊網址和清單一致', () => {
-    expect(articles).toHaveLength(67)
-    for (const article of articles) {
+  it('舊文章共 67 篇，舊網址和清單一致', () => {
+    const migrated = articles.filter((a) => a.legacyPath)
+    expect(migrated).toHaveLength(67)
+    for (const article of migrated) {
       const entry = legacy.articles.find((e) => e.path === article.legacyPath)
       expect(entry?.slug, article.slug).toBe(article.slug)
     }

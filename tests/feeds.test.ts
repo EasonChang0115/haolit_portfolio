@@ -31,7 +31,7 @@ describe('llms.txt', () => {
   const text = llmsTxt(articles)
   it('H1、摘要，再依主題列出每篇的 Markdown 版', () => {
     expect(text.startsWith('# HAO Lit\n\n> ')).toBe(true)
-    expect(text.match(/\(https:\/\/haolit\.net\/articles\/[\w-]+\.md\)/g)).toHaveLength(67)
+    expect(text.match(/\(https:\/\/haolit\.net\/articles\/[\w-]+\.md\)/g)).toHaveLength(articles.length)
     expect(text).toContain('## 前端')
     expect(text).toContain('## AI')
   })
@@ -64,9 +64,9 @@ describe('文章的 Markdown 版', () => {
 describe('sitemap', () => {
   const entries = buildSitemap(articles, ['/', '/about'])
   const urls = entries.map((e) => e.url)
-  it('含固定頁、67 篇文章、有文章的主題與標籤；不含搜尋頁', () => {
+  it('含固定頁、全部文章、有文章的主題與標籤；不含搜尋頁', () => {
     expect(urls).toContain('https://haolit.net/about')
-    expect(urls.filter((u) => /\/articles\/[\w-]+$/.test(u))).toHaveLength(67)
+    expect(urls.filter((u) => /\/articles\/[\w-]+$/.test(u))).toHaveLength(articles.length)
     expect(urls).toContain('https://haolit.net/topics/backend')
     expect(urls).toContain('https://haolit.net/tags/docker')
     expect(urls).toContain('https://haolit.net/topics/ai')
