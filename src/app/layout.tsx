@@ -43,8 +43,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: site.name,
   description: site.description,
-  // 沿用舊站公開的 Google Search Console 驗證碼。
-  verification: { google: 'LRcITAcDzreJqGsLpnduN7qLfxWmuoyeMdAJ7UWfzJg' },
+  // Google Search Console 驗證碼：第一組來自舊站，第二組是目前使用的帳號。
+  verification: {
+    google: [
+      'LRcITAcDzreJqGsLpnduN7qLfxWmuoyeMdAJ7UWfzJg',
+      'KgZxI99u08jfJs1SnLdDa6BR_E6EsnFaUKSIUZ2RJcY',
+    ],
+  },
 }
 
 export const viewport: Viewport = {
