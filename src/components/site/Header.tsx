@@ -1,0 +1,131 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { toggleTheme } from '@/lib/theme'
+import { CloseIcon, MenuIcon, MoonIcon, SearchIcon } from './icons'
+
+const LINKS = [
+  { href: '/articles', label: '文章' },
+  { href: '/projects', label: '作品' },
+  { href: '/about', label: '關於我' },
+]
+const MENU_LINKS = [...LINKS, { href: '/contact', label: '聯絡' }]
+
+const iconButton =
+  'text-ink hover:text-accent inline-flex size-10 cursor-pointer items-center justify-center rounded-full md:size-11'
+
+export default function Header() {
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const [lastPath, setLastPath] = useState(pathname)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  // 換頁（含上一頁）就收起選單。
+  if (lastPath !== pathname) {
+    setLastPath(pathname)
+    setOpen(false)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const outside = document.querySelectorAll<HTMLElement>('main, [data-site-cta]')
+    const root = document.documentElement
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current?.focus()
+    }
+    const onResize = () => desktop.matches && setOpen(false)
+
+    // 選單開著時，背後的內容不能捲動也不能取得焦點。
+    outside.forEach((element) => (element.inert = true))
+    root.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onResize)
+    return () => {
+      outside.forEach((element) => (element.inert = false))
+      root.style.overflow = ''
+      document.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onResize)
+    }
+  }, [open])
+
+  const current = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`) ? ('page' as const) : undefined
+
+  return (
+    <header className="h-[61px] md:h-[85px]">
+      <div className={open ? 'bg-paper fixed inset-x-0 top-0 z-50 flex h-dvh flex-col' : ''}>
+        <div className="wrap flex h-[61px] shrink-0 items-center justify-between md:h-[85px]">
+          <Link
+            href="/"
+            className="text-ink rounded-sm text-[24px] leading-tight font-bold tracking-[-0.02em]"
+            onClick={() => setOpen(false)}
+          >
+            HAO Lit
+          </Link>
+
+          <div className="-mr-2 flex items-center md:-mr-2.5 md:gap-3">
+            <nav
+              aria-label="主選單"
+              className="mr-3 hidden items-center gap-9 md:flex [@media(scripting:none)]:flex"
+            >
+              {LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={current(link.href)}
+                  className="type-ui text-ink hover:text-accent aria-[current=page]:text-accent rounded-sm py-2"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+            <Link href="/search" aria-label="搜尋文章" className={iconButton}>
+              <SearchIcon />
+            </Link>
+            <button type="button" aria-label="切換深淺色" className={iconButton} onClick={toggleTheme}>
+              <MoonIcon />
+            </button>
+            <button
+              ref={toggleRef}
+              type="button"
+              aria-label={open ? '關閉選單' : '打開選單'}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className={`${iconButton} md:hidden [@media(scripting:none)]:hidden`}
+              onClick={() => setOpen(!open)}
+            >
+              {open ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
+        </div>
+
+        <nav
+          id="mobile-menu"
+          aria-label="選單"
+          hidden={!open}
+          className="wrap flex-1 overflow-y-auto overscroll-contain pt-6"
+        >
+          <ul>
+            {MENU_LINKS.map((link) => (
+              <li key={link.href} className="border-line border-b">
+                <Link
+                  href={link.href}
+                  aria-current={current(link.href)}
+                  className="type-section text-ink aria-[current=page]:text-accent block py-5"
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  )
+}

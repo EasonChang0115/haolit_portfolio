@@ -36,3 +36,6 @@ yarn-error.log*
 
 # claude code (本機個人設定)
 .claude/settings.local.json
+
+# 字型子集（dev 與 build 前自動產生）
+/src/fonts/generated/

@@ -1,42 +1,79 @@
-import Footer from '@/components/Footer'
-import Navbar from '@/components/Navbar'
-import PageTransition from '@/components/PageTransition'
-import '@/styles/globals.css'
-import type { Metadata } from 'next'
-import { Montserrat } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { IBM_Plex_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
+import Footer from '@/components/site/Footer'
+import Header from '@/components/site/Header'
+import { site } from '@/lib/site'
+import { themeScript } from '@/lib/theme'
+import '@/styles/globals.css'
 
-const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-mont' })
+// 字型由 scripts/subset-fonts.mjs 產生，dev 與 build 前會自動執行。
+const noto = localFont({
+  src: [
+    { path: '../fonts/generated/noto-core-400.woff2', weight: '400' },
+    { path: '../fonts/generated/noto-core-500.woff2', weight: '500' },
+    { path: '../fonts/generated/noto-core-700.woff2', weight: '700' },
+  ],
+  variable: '--font-noto',
+  display: 'swap',
+})
+
+const notoMore = localFont({
+  src: [
+    { path: '../fonts/generated/noto-more-400.woff2', weight: '400' },
+    { path: '../fonts/generated/noto-more-500.woff2', weight: '500' },
+    { path: '../fonts/generated/noto-more-700.woff2', weight: '700' },
+  ],
+  variable: '--font-noto-more',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+})
+
+const plex = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-plex',
+  display: 'swap',
+  preload: false,
+})
 
 export const metadata: Metadata = {
-  icons: { icon: '/favicon.ico' },
+  metadataBase: new URL(site.url),
+  title: site.name,
+  description: site.description,
 }
 
-// 在第一次繪製前套用深淺色主題，避免畫面閃爍。
-const themeScript = `
-if (
-  localStorage.getItem('theme') === 'dark' ||
-  (!('theme' in localStorage) &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches)
-) {
-  document.documentElement.classList.add('dark');
-} else {
-  document.documentElement.classList.remove('dark');
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f5f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#090b10' },
+  ],
 }
-`
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body>
+    <html
+      lang={site.lang}
+      className={`${noto.variable} ${notoMore.variable} ${plex.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <main
-          className={`${montserrat.variable} font-mont bg-light dark:bg-dark h-full min-h-screen w-full`}
+      </head>
+      <body>
+        <a
+          href="#main"
+          className="bg-ink text-paper type-ui fixed top-2 left-2 z-[60] -translate-y-20 rounded-full px-5 py-2 focus-visible:translate-y-0"
         >
-          <Navbar />
-          <PageTransition>{children}</PageTransition>
-          <Footer />
+          跳到主要內容
+        </a>
+        <Header />
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          {children}
         </main>
+        <Footer />
       </body>
     </html>
   )
