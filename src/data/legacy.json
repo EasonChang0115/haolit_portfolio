@@ -1,0 +1,395 @@
+{
+  "articles": [
+    {
+      "path": "/blogs/frontEnd/2019/20190514_1.html",
+      "slug": "js-execution-context",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190514_2.html",
+      "slug": "js-types-and-operators",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190514_3.html",
+      "slug": "js-objects-and-functions",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190514_4.html",
+      "slug": "css-scroll-boundary",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190516_1.html",
+      "slug": "js-by-value-by-reference",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190518_1.html",
+      "slug": "js-iife-and-closure",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190520_1.html",
+      "slug": "js-this",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190523_1.html",
+      "slug": "vuepress-setup",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190524_1.html",
+      "slug": "js-functional-programming",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190527_1.html",
+      "slug": "js-prototype-inheritance",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190603_1.html",
+      "slug": "js-creating-objects",
+      "topic": "frontend",
+      "aliases": [
+        "/blogs/frontEnd/2019/20190603.html"
+      ]
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190609_1.html",
+      "slug": "web-worker",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190621_1.html",
+      "slug": "vue-two-way-binding",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190724_1.html",
+      "slug": "js-callback",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190731_1.html",
+      "slug": "js-array-methods",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2019/20190808_1.html",
+      "slug": "nuxt-docker-deploy",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2020/20200130_1.html",
+      "slug": "js-promise",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2020/20200323_1.html",
+      "slug": "js-event-loop",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210106_1.html",
+      "slug": "lerna-packages",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210108_1.html",
+      "slug": "lerna-commit-convention",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210625_1.html",
+      "slug": "vue3-i18n",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210701_1.html",
+      "slug": "react-hooks-vs-class",
+      "topic": "frontend",
+      "aliases": [
+        "/blogs/frontEnd/2021/20210701.html"
+      ]
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210707_1.html",
+      "slug": "react-reselect",
+      "topic": "frontend",
+      "aliases": [
+        "/blogs/frontEnd/2021/20210707.html"
+      ]
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210726_1.html",
+      "slug": "react-virtual-dom",
+      "topic": "frontend",
+      "aliases": [
+        "/blogs/frontEnd/2021/20210726.html"
+      ]
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210826_1.html",
+      "slug": "react-synthetic-event",
+      "topic": "frontend",
+      "aliases": [
+        "/blogs/frontEnd/2021/20210826.html"
+      ]
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20210930_1.html",
+      "slug": "tailwind-vs-bootstrap",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20211031_1.html",
+      "slug": "critical-rendering-path",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2021/20211122_1.html",
+      "slug": "optimize-critical-rendering-path",
+      "topic": "frontend",
+      "aliases": [
+        "/blogs/frontEnd/2021/20211022_1.html"
+      ]
+    },
+    {
+      "path": "/blogs/frontEnd/2022/20220125_1.html",
+      "slug": "frontend-seo",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2022/20220418_1.html",
+      "slug": "jsdoc",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230106_1.html",
+      "slug": "http-cache",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230115_1.html",
+      "slug": "what-happens-after-url",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230810_1.html",
+      "slug": "async-components",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230910_1.html",
+      "slug": "five-css-features",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230918_1.html",
+      "slug": "html-popover-api",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230921_1.html",
+      "slug": "css-anchor-position",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230922_1.html",
+      "slug": "react-memo-usage",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2023/20230930_1.html",
+      "slug": "js-memory-leaks",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/frontEnd/2024/20240130_1.html",
+      "slug": "openai-customer-service-bot",
+      "topic": "ai"
+    },
+    {
+      "path": "/blogs/frontEnd/2024/20240223_1.html",
+      "slug": "react-useeffect-dependencies",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/backEnd/2019/20191210_1.html",
+      "slug": "nodejs-intro",
+      "topic": "backend"
+    },
+    {
+      "path": "/blogs/backEnd/2019/20191213_1.html",
+      "slug": "nodejs-modules",
+      "topic": "backend"
+    },
+    {
+      "path": "/blogs/backEnd/2019/20191223_1.html",
+      "slug": "nodejs-http-server",
+      "topic": "backend"
+    },
+    {
+      "path": "/blogs/backEnd/2020/20200317_1.html",
+      "slug": "cookie-and-session",
+      "topic": "backend"
+    },
+    {
+      "path": "/blogs/backEnd/2021/20210425_1.html",
+      "slug": "docker-intro",
+      "topic": "backend"
+    },
+    {
+      "path": "/blogs/backEnd/2021/20210606_1.html",
+      "slug": "docker-basic-commands",
+      "topic": "backend"
+    },
+    {
+      "path": "/blogs/backEnd/2021/20210606_2.html",
+      "slug": "dockerfile-instructions",
+      "topic": "backend"
+    },
+    {
+      "path": "/blogs/algorithm/2020/20200220_1.html",
+      "slug": "bubble-sort-and-complexity",
+      "topic": "algorithm"
+    },
+    {
+      "path": "/blogs/algorithm/2024/20240129_1.html",
+      "slug": "string-search-kmp-bm-aho-corasick",
+      "topic": "algorithm"
+    },
+    {
+      "path": "/blogs/other/2019/20190716_1.html",
+      "slug": "thef2e-pomodoro",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/other/2019/20190722_1.html",
+      "slug": "thef2e-freecell",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/other/2021/20210427_1.html",
+      "slug": "solid-principles",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210511_1.html",
+      "slug": "bootstrap5-rwd",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/other/2021/20210514_1.html",
+      "slug": "design-pattern-facade",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210515_1.html",
+      "slug": "design-pattern-adapter",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210520_1.html",
+      "slug": "design-pattern-strategy",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210520_2.html",
+      "slug": "bootstrap5-grid",
+      "topic": "frontend",
+      "aliases": [
+        "/other/theF2E/2021/20210520_2.html"
+      ]
+    },
+    {
+      "path": "/blogs/other/2021/20210525_1.html",
+      "slug": "design-pattern-bridge",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210530_1.html",
+      "slug": "bootstrap5-customize",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/other/2021/20210605_1.html",
+      "slug": "p5js-intro",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/other/2021/20210607_1.html",
+      "slug": "p5js-drawing-tools",
+      "topic": "frontend"
+    },
+    {
+      "path": "/blogs/other/2021/20210612_1.html",
+      "slug": "design-pattern-factory",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210903_1.html",
+      "slug": "csrf",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210905_1.html",
+      "slug": "ssrf",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210906_1.html",
+      "slug": "security-headers",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20210908_1.html",
+      "slug": "xss",
+      "topic": "other"
+    },
+    {
+      "path": "/blogs/other/2021/20211008_1.html",
+      "slug": "webpack5-config",
+      "topic": "frontend"
+    }
+  ],
+  "categories": {
+    "FrontEnd": "frontend",
+    "BackEnd": "backend",
+    "Algorithm": "algorithm",
+    "DesignPattern": "other",
+    "Other": "other"
+  },
+  "tags": [
+    "Docker",
+    "OpenAI",
+    "React",
+    "SEO",
+    "Vue",
+    "algorithm",
+    "bootstrap5",
+    "cache",
+    "cookie",
+    "css",
+    "hex",
+    "http",
+    "javascript",
+    "lerna",
+    "node",
+    "nuxt",
+    "p5.js",
+    "performance",
+    "preformance",
+    "priciple",
+    "react",
+    "security",
+    "session",
+    "software",
+    "vue",
+    "webpack"
+  ]
+}

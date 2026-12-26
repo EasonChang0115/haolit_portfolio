@@ -1,0 +1,12 @@
+{
+  "name": "haolit",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm exec adapter-nextjs && node scripts/split-amplify-routes.mjs",
+    "output_directory": ".amplify"
+  }
+}

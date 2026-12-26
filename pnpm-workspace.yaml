@@ -1,0 +1,5 @@
+# pnpm 11+ 會擋下未核准的安裝腳本。Amplify 打包工具需要 esbuild 和 sharp 執行安裝腳本。
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: false

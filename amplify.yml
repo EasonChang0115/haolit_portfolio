@@ -1,0 +1,24 @@
+# portfolio.haolit.net（舊的 Amplify 專案）推上 master 時用這份設定建置。
+# 新的 Amplify 專案 haolit 用 amplify.jsonc，不讀這個檔案。
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 24
+        - nvm use 24
+        - npm install -g pnpm@12.29.0
+        # Amplify 打包伺服器檔案時不支援 pnpm 的連結式 node_modules
+        - |
+          echo 'nodeLinker: hoisted' >> pnpm-workspace.yaml
+        - pnpm install --frozen-lockfile
+    build:
+      commands:
+        - pnpm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .next/cache/**/*
