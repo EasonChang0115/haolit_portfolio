@@ -33,6 +33,9 @@ export const EXPERIENCE: {
       '主導搜尋架構和資料處理流程的優化，解決效能瓶頸。',
       '把 LLM 用在智慧搜尋和知識問答，讓使用者更容易找到對的答案。',
       '設計並測試 AI 機器人的回應流程，架構可以持續擴充新功能。',
+      '導入 AI agent 開發流程。',
+      '開發本地端的終端機工具 Delta CLI，提供 agent 服務，並串接地端模型。',
+      '開發輔寫、輔評和 MCP 系統等 AI 應用。',
     ],
   },
   {
@@ -97,7 +100,7 @@ export const SKILLS = [
   },
   { group: '圖形與即時', items: ['Canvas', 'SVG', 'fabric.js', 'WebRTC', 'WebSocket'] },
   { group: '後端', items: ['Node.js', 'Express', 'PHP', 'MySQL'] },
-  { group: 'AI', items: ['LLM 搜尋與問答'] },
+  { group: 'AI', items: ['LLM 搜尋與問答', 'AI agent', 'MCP', '地端模型串接'] },
   { group: '流程', items: ['Docker', 'GitLab CI/CD', 'Lerna', 'webpack'] },
 ]
 
