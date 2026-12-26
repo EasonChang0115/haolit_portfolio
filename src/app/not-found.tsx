@@ -1,19 +1,18 @@
+import type { Metadata } from 'next'
 import AnimatedText from '@/components/AnimatedText'
 import Layout from '@/components/Layout'
 import TransitionEffect from '@/components/TransitionEffect'
-import Head from 'next/head'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: 'HAO Lit 前端 Portfolio Website | 404 Page',
+  description:
+    'HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。',
+}
 
 const NotFound = () => {
   return (
     <>
-      <Head>
-        <title>HAO Lit 前端 Portfolio Website | 404 Page</title>
-        <meta
-          name="description"
-          content="HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。"
-        />
-      </Head>
       <TransitionEffect />
       <main className="dark:bg-dark h-[75vh] w-full">
         <Layout className="relative flex flex-col items-center justify-center bg-transparent! pt-16!">

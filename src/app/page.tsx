@@ -1,23 +1,21 @@
+import type { Metadata } from 'next'
 import AnimatedText from '@/components/AnimatedText'
 import { HireMe } from '@/components/HireMe'
 import { LinkArrow } from '@/components/Icons'
 import Layout from '@/components/Layout'
-import Head from 'next/head'
 import Image from 'next/image'
 import Link from 'next/link'
 import TransitionEffect from '@/components/TransitionEffect'
 
+export const metadata: Metadata = {
+  title: 'HAO Lit | Portfolio',
+  description:
+    'HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。',
+}
+
 export default function Home() {
   return (
     <>
-      <Head>
-        <title>HAO Lit | Portfolio</title>
-        <meta
-          name="description"
-          content="HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。"
-        />
-      </Head>
-
       <TransitionEffect />
       <article className="text-dark dark:text-light flex min-h-screen w-screen items-center sm:items-start">
         <Layout className="mx-auto max-w-450 pt-0! sm:pt-16! md:pt-16!">

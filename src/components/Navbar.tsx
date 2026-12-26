@@ -1,7 +1,9 @@
+'use client'
+
 import Link from 'next/link'
 import { useState } from 'react'
 import Logo from './Logo'
-import { useRouter } from 'next/router'
+import { usePathname, useRouter } from 'next/navigation'
 import { GithubIcon, MoonIcon, SunIcon } from './Icons'
 import { motion } from 'framer-motion'
 import { useThemeSwitch } from './Hooks/useThemeSwitch'
@@ -13,7 +15,7 @@ interface CustomLinkProps {
 }
 
 const CustomLink = ({ href, title, className = '' }: CustomLinkProps) => {
-  const router = useRouter()
+  const pathname = usePathname()
 
   return (
     <Link
@@ -22,7 +24,7 @@ const CustomLink = ({ href, title, className = '' }: CustomLinkProps) => {
     >
       {title}
       <span
-        className={`bg-dark ease dark:bg-light absolute -bottom-0.5 left-0 inline-block h-px transition-[width] duration-300 group-hover:w-full ${router.asPath === href ? 'w-full' : 'w-0'} lg:bg-light lg:dark:bg-dark`}
+        className={`bg-dark ease dark:bg-light absolute -bottom-0.5 left-0 inline-block h-px transition-[width] duration-300 group-hover:w-full ${pathname === href ? 'w-full' : 'w-0'} lg:bg-light lg:dark:bg-dark`}
       >
         &nbsp;
       </span>
@@ -39,6 +41,7 @@ interface CustomMobileLinkProps {
 
 const CustomMobileLink = ({ href, title, className = '', toggle }: CustomMobileLinkProps) => {
   const router = useRouter()
+  const pathname = usePathname()
 
   const handleClick = () => {
     toggle()
@@ -52,7 +55,7 @@ const CustomMobileLink = ({ href, title, className = '', toggle }: CustomMobileL
     >
       {title}
       <span
-        className={`bg-dark ease dark:bg-light absolute -bottom-0.5 left-0 inline-block h-px transition-[width] duration-300 group-hover:w-full ${router.asPath === href ? 'w-full' : 'w-0'} lg:bg-light lg:dark:bg-dark`}
+        className={`bg-dark ease dark:bg-light absolute -bottom-0.5 left-0 inline-block h-px transition-[width] duration-300 group-hover:w-full ${pathname === href ? 'w-full' : 'w-0'} lg:bg-light lg:dark:bg-dark`}
       >
         &nbsp;
       </span>

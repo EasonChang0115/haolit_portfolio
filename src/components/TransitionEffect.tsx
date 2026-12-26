@@ -1,27 +1,40 @@
+'use client'
+
 import { motion } from 'framer-motion'
 
 const TransitionEffect = () => {
   return (
     <>
       <motion.div
-        className="bg-primary fixed top-0 right-full bottom-0 z-30 h-screen w-screen"
-        initial={{ x: '100%', width: '100%' }}
-        animate={{ x: '0%', width: '0%' }}
-        exit={{ x: ['0%', '100%'], width: ['0%', '100%'] }}
-        transition={{ duration: 0.8, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="bg-light dark:bg-dark fixed top-0 right-full bottom-0 z-20 h-screen w-screen"
-        initial={{ x: '100%', width: '100%' }}
-        animate={{ x: '0%', width: '0%' }}
-        transition={{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="bg-dark dark:bg-light fixed top-0 right-full bottom-0 z-10 h-screen w-screen"
-        initial={{ x: '100%', width: '100%' }}
-        animate={{ x: '0%', width: '0%' }}
-        transition={{ delay: 0.4, duration: 0.8, ease: 'easeInOut' }}
-      />
+        id="loader-wrapper"
+        className="fixed top-0 bottom-0 right-full w-screen h-screen z-30 bg-light dark:bg-dark"
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 1.6, ease: 'easeInOut' }}
+      >
+        <div className="loader-main">
+          <div className="animation-container">
+            <div className="lightning-container">
+              <div className="lightning white"></div>
+              <div className="lightning red"></div>
+            </div>
+            <div className="boom-container">
+              <div className="shape circle big white"></div>
+              <div className="shape circle white"></div>
+              <div className="shape triangle big yellow"></div>
+              <div className="shape disc white"></div>
+              <div className="shape triangle blue"></div>
+            </div>
+            <div className="boom-container second">
+              <div className="shape circle big white"></div>
+              <div className="shape circle white"></div>
+              <div className="shape disc white"></div>
+              <div className="shape triangle blue"></div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
     </>
   )
 }

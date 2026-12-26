@@ -1,53 +1,22 @@
+import type { Metadata } from 'next'
 import Layout from '@/components/Layout'
-import Head from 'next/head'
 import Image from 'next/image'
-import { useInView, useMotionValue, useSpring } from 'framer-motion'
-import { useEffect, useRef } from 'react'
 import Skills from '@/components/Skills'
 import Experience from '@/components/Experience'
 import Education from '@/components/Education'
+import AnimatedNumber from '@/components/AnimatedNumber'
 import AnimatedText from '@/components/AnimatedText'
 import TransitionEffect from '@/components/TransitionEffect'
 
-interface AnimatedNumberProps {
-  value: number
-}
-
-function AnimatedNumberFramerMotion({ value }: AnimatedNumberProps) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const motionValue = useMotionValue(0)
-  const springValue = useSpring(motionValue, { duration: 3000 })
-  const isInView = useInView(ref, { once: true })
-
-  useEffect(() => {
-    if (isInView) {
-      motionValue.set(value)
-    }
-  }, [motionValue, value, isInView])
-
-  useEffect(
-    () =>
-      springValue.on('change', (latest) => {
-        if (ref.current && latest.toFixed(0) <= String(value)) {
-          ref.current.textContent = latest.toFixed(0)
-        }
-      }),
-    [springValue, value],
-  )
-
-  return <span ref={ref} />
+export const metadata: Metadata = {
+  title: 'HAO Lit | About',
+  description:
+    'HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。',
 }
 
 export default function About() {
   return (
     <>
-      <Head>
-        <title>HAO Lit | About</title>
-        <meta
-          name="description"
-          content="HAO Lit 是位於台灣的全端網站開發工程師，熱衷於構建優秀的應用程式或網頁來改善周圍人的生活。為個人和小型企業、大型企業公司等客戶創造價值。"
-        />
-      </Head>
       <TransitionEffect />
       <main className="dark:text-light flex w-full flex-col items-center justify-center">
         <Layout className="pt-16">
@@ -91,7 +60,7 @@ export default function About() {
             <div className="col-span-2 flex flex-col items-end justify-between md:order-3 xl:col-span-8 xl:flex-row xl:items-center">
               <div className="flex flex-col items-end justify-center xl:items-center">
                 <span className="xs:text-4xl inline-block text-7xl font-bold sm:text-5xl md:text-6xl">
-                  <AnimatedNumberFramerMotion value={20} />+
+                  <AnimatedNumber value={20} />+
                 </span>
                 <h2 className="text-dark/75 dark:text-light/75 xs:text-sm mb-4 text-xl font-medium capitalize sm:text-base md:text-lg xl:text-center">
                   satisfied clients
@@ -100,7 +69,7 @@ export default function About() {
 
               <div className="flex flex-col items-end justify-center xl:items-center">
                 <span className="xs:text-4xl inline-block text-7xl font-bold sm:text-5xl md:text-6xl">
-                  <AnimatedNumberFramerMotion value={50} />+
+                  <AnimatedNumber value={50} />+
                 </span>
                 <h2 className="text-dark/75 dark:text-light/75 xs:text-sm mb-4 text-xl font-medium capitalize sm:text-base md:text-lg xl:text-center">
                   projects completed
@@ -109,7 +78,7 @@ export default function About() {
 
               <div className="flex flex-col items-end justify-center xl:items-center">
                 <span className="xs:text-4xl inline-block text-7xl font-bold sm:text-5xl md:text-6xl">
-                  <AnimatedNumberFramerMotion value={5} />+
+                  <AnimatedNumber value={5} />+
                 </span>
                 <h2 className="text-dark/75 dark:text-light/75 xs:text-sm mb-4 text-xl font-medium capitalize sm:text-base md:text-lg xl:text-center">
                   Years of experience
