@@ -35,6 +35,10 @@ describe('llms.txt', () => {
     expect(text).toContain('## 前端')
     expect(text).not.toContain('## AI')
   })
+  it('網站頁面（作品、關於我、聯絡）各有絕對網址與說明', () => {
+    const withPages = llmsTxt(articles, [{ path: '/about', title: '關於我', summary: '經歷' }])
+    expect(withPages).toContain('## 網站\n\n- [關於我](https://haolit.net/about): 經歷')
+  })
 })
 
 describe('文章的 Markdown 版', () => {

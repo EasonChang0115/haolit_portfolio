@@ -31,7 +31,10 @@ ${items.join('\n')}
 `
 }
 
-export function llmsTxt(articles: Article[]): string {
+export function llmsTxt(
+  articles: Article[],
+  pages: { path: string; title: string; summary: string }[] = [],
+): string {
   const sections = TOPICS.flatMap((topic) => {
     const list = articles.filter((a) => a.topic === topic.name)
     if (list.length === 0) return []
@@ -40,6 +43,10 @@ export function llmsTxt(articles: Article[]): string {
     )
     return [`## ${topic.name}\n\n${lines.join('\n')}`]
   })
+  if (pages.length > 0) {
+    const lines = pages.map((p) => `- [${p.title}](${absoluteUrl(p.path)}): ${p.summary}`)
+    sections.unshift(`## 網站\n\n${lines.join('\n')}`)
+  }
   return `# ${site.name}\n\n> ${site.description}\n\n${sections.join('\n\n')}\n`
 }
 
