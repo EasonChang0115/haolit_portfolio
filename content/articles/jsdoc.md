@@ -1,252 +1,185 @@
 ---
-title: Javascript 的類型標註工具 JSDoc
+title: JavaScript 的型別標註工具 JSDoc
 date: 2022-04-18
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: 最近想優化專案的開發過程，除了用 TypeScript 彌補 Javascript 弱型別的缺點以外，最方便的做法就是使用類型標註語言工具 - JSDoc。
+summary: 不改副檔名，只靠註解就能得到型別提示和檢查。整理 JSDoc 的常用標籤、產生文件、在編輯器開啟型別檢查，以及用在 Vue。
 keyPoints:
-  - "除了用 TypeScript 彌補 Javascript 弱型別的缺點以外，最方便的做法就是使用類型標註語言工具 - JSDoc。"
-  - "可以直接將函數、變數的用法以註解的形式標記在程式碼中，JSDoc 工具將掃描程式碼並生成 HTML 文檔網站。"
+  - "除了用 TypeScript 彌補 JavaScript 弱型別的缺點以外，最方便的做法就是用 JSDoc 做型別標註。"
+  - "可以直接把函式、變數的用法以註解的形式寫在程式碼裡，JSDoc 工具掃描後產生 HTML 文件網站。"
+faq:
+  - q: "用 JSDoc 做型別檢查需要寫 TypeScript 嗎？"
+    a: "不用把檔案改成 .ts，但檢查的工作仍然是 TypeScript 在做。"
 legacyPath: /blogs/frontEnd/2022/20220418_1.html
 ---
 
-最近想優化專案的開發過程，除了用 TypeScript 彌補 Javascript 弱型別的缺點以外，最方便的做法就是使用類型標註語言工具 - JSDoc。
-
+最近想優化專案的開發過程，除了用 TypeScript 彌補 JavaScript 弱型別的缺點以外，最方便的做法就是用 JSDoc 做型別標註。
 
 ![封面圖：JSDoc Documentation 字樣、JavaScript 標誌與程式碼畫面](/images/posts/jsdoc/01.png)
 
+它類似 Javadoc 或 phpDocumentor，可以直接把函式、變數的用法以註解的形式寫在程式碼裡，JSDoc 工具掃描後產生 HTML 文件網站。VS Code 等編輯器也讀得懂這些註解，拿來做提示。
 
-JSDoc 已經出到第三版了，類似於 Javadoc 或 phpDocumentor，可以直接將函數、變數的用法以註解的形式標記在程式碼中，JSDoc 工具將掃描程式碼並生成 HTML 文檔網站。
+## 寫法
 
-## 安裝工具
+註解要用 `/**` 開頭（兩顆星號）。在 VS Code 的函式上面打 `/**` 按 Enter，參數會自動帶進註解：
 
-VS Code 等編輯器都已經支援這樣的寫法，只是要產生對應的靜態文件，就必須安裝 JSDoc 的工具：
-
-```shell
-npm install -g jsdoc
-```
-
-也可以局部安裝
-
-```shell
-npm install --save-dev jsdoc
-```
-
-## 用法
-
-必須以 `/ **` 為開頭，VS code 有對應的 emmet:
-
-![動畫：在編輯器中為函數加上 JSDoc 註解](/images/posts/jsdoc/02.gif)
-
-並會自動幫我們把參數帶到註解中
+![動畫：在編輯器中為函式加上 JSDoc 註解](/images/posts/jsdoc/02.gif)
 
 ### 變數
 
-可以用 `@type` 來定義變數的類型，類型放在`{}` 大括號裡面，包含：string, number, boolean, function, Object, Array 等等
+用 `@type`，型別放在 `{}` 裡：
 
 ```javascript
-/**
- * @type {number}
- */
-var Test = 1;
+/** @type {number} */
+let count = 1;
 
-/**
- * @type {function(number, number): number}
- */
-function sum(a, b) {
-  return a + b;
-}
+/** @type {string[]} */
+const names = [];
 ```
 
-### Function
-
-函數除了可以用上面的方式外，也可以用以下較為詳細的寫法：
+### 函式
 
 ```javascript
 /**
  * 兩個數字相加
- * @param {number} a: number a
- * @param {number} b: number b
- * @return {number} sum result
- * @example test(1, 2)
+ * @param {number} a - 第一個數字
+ * @param {number} b - 第二個數字
+ * @returns {number} 相加結果
+ * @example sum(1, 2) // 3
  */
 function sum(a, b) {
   return a + b;
 }
 ```
 
-:::warning
-關於大括號中 type 寫法，可以參考[文件](https://jsdoc.app/tags-type.html)
-:::
+參數名稱和說明中間用 `-` 分開，不是冒號。型別的寫法可以查[官方文件](https://jsdoc.app/tags-type)。
 
-### 類型定義
+### 自訂型別
 
-JSDoc 與 TypeScript 的 `interface`, `type` 類似的地方，宣告型態。
+跟 TypeScript 的 `type`、`interface` 類似：
 
 ```javascript
 /**
  * @typedef {object} ApiResponse
- * @property {object} data - data of api
- * @property {number} status - status of api
+ * @property {object} data - API 回傳的資料
+ * @property {number} status - HTTP 狀態碼
  */
 
 /** @type {ApiResponse} */
-const res = {
-  status: 200,
-  data: {},
-};
+const res = { status: 200, data: {} };
 ```
 
-也可以這樣寫：
+一行寫法是 `/** @typedef {{ data: object, status: number }} ApiResponse */`。
 
-```javascript
-/**
- * @typedef {{ data: object, status: number }} ApiResponse
- */
+## 產生 HTML 文件
+
+```shell
+npm install --save-dev jsdoc
+npx jsdoc my-file.js
 ```
 
-### 引進寫好的類型
+預設輸出到 `out/` 資料夾。
 
-會想像 TypeScript 一樣，在 `types.ts` 定義好類型，在 `import` 到所需的程式碼中。
+## 讓編輯器真的檢查型別
 
-```javascript
-/** @typedef {import('./api')} */
-```
-
-## 生成 HTML 文檔
-
-預設會在專案下產出一包 out，裡面就是文檔的 html 文件了
-
-```
-jsdoc my-file.js
-```
-
-## VS Code 檢查套件
-
-VS Code Setting 有個 TypeScript 分類，裡面有個 Check JS 設定，勾選後編輯器就能在 .js 檔進行 TS check。他就會依照你寫的 JSDoc 進行型態檢查，甚至可以不用寫 TypeScript 了(撒花)。
-
-也可以在專案目錄下面的 jsconfig.json 或是 tsconfig.json 進行局部設定:
+註解寫了，型別錯了預設不會紅字。在檔案第一行加 `// @ts-check`，或整個專案在 `jsconfig.json` 打開：
 
 ```json
 {
   "compilerOptions": {
     "checkJs": true
-  }
+  },
+  "include": ["src"]
 }
 ```
 
-![編輯器截圖：輸入函數名稱時，提示框顯示 JSDoc 寫的說明與型別](/images/posts/jsdoc/03.png)
-
-## 模組化 Types
-
-前面有提到 import 寫好的 type 到想要的檔案裡，以避免 JSDoc 註解過長不好管理。可以利用回傳空的方式進行：
-
-1. 首先，既然是 types 的定義檔，可以仿照 Typescript 的方式命名檔案：module.d.js
+之後 VS Code 就會照 JSDoc 檢查 `.js` 檔。不用把檔案改成 .ts，但檢查的工作仍然是 TypeScript 在做。想放進 CI，裝 `typescript` 跑 `npx tsc -p jsconfig.json --noEmit` 就行。
 
 ```javascript
-// module.js
+// @ts-check
+/** @param {number} n */
+const double = (n) => n * 2;
 
+double('2'); // 型別錯誤
+```
+
+![編輯器截圖：輸入函式名稱時，提示框顯示 JSDoc 寫的說明與型別](/images/posts/jsdoc/03.png)
+
+## 把型別拆到獨立檔案
+
+型別定義太長，可以集中放：
+
+```javascript
+// color.js
 /**
  * @typedef {object} Color
  * @property {string} name
- * @property {boolean} boo
+ * @property {boolean} dark
  */
-export default {};
+export {};
 ```
 
-export 空物件只是為了讓 VS code 知道說這隻檔案是一個模組。
-
-2. 在主要當案中引入對應的 type
+`export {}` 是讓工具知道這個檔案是模組。要用的地方：
 
 ```javascript
-/**
- * @typedef {import('./Color.d').Color} Color
- */
+/** @typedef {import('./color.js').Color} Color */
+
 /** @type {Color} */
-const Color = [];
+const black = { name: 'black', dark: true };
 ```
 
-可以在不使用 Node.js，不安裝 TypeScript 的情況，來做到型態檢查。其他更進階的用法，可以[參考](https://medium.com/codememo/%E8%99%9B%E6%93%AC%E5%8A%A0%E8%BC%89-typescript-jsdoc-%E5%AE%9A%E7%BE%A9%E6%AA%94%E8%87%B3-javascript-b01f87acf3e0)
+要注意一件事：`import('./color.js').Color` 是 TypeScript 看得懂的寫法，`jsdoc` 這個產生文件的工具讀不懂，會報型別表達式錯誤。箭頭函式型別 `(a: number) => number` 也一樣。兩邊都要用的專案，型別寫法保守一點。
 
-## Vue3 JSDoc
+## 用在 Vue
 
-想當然，我們也會想把這個方便的東西用在 Vue 裡面，網路上也蠻多人寫 Vue2 的用法，這邊就紀錄一下 Vue3。
-可以利用套件 [jsdoc-vuejs](https://www.npmjs.com/package/jsdoc-vuejs) 幫我們達成這樣的目的：
+網路上很多 Vue 2 的寫法。Vue 3 要產生文件，可以裝 [jsdoc-vuejs](https://www.npmjs.com/package/jsdoc-vuejs)（這個套件從 2022 年後沒有更新，用之前先試一下）：
 
 ```shell
-npm install --save-dev jsdoc jsdoc-vuejs
+npm install --save-dev jsdoc jsdoc-vuejs @vue/compiler-sfc
 ```
 
-安裝 Vue 版本編譯器：
-
-```shell
-npm install --save-dev @vue/compiler-sfc
-```
-
-### 設定檔
-
-在專案下新增 `/path/to/conf.json`
+設定檔 `jsdoc.json`，用 `npx jsdoc -c jsdoc.json` 執行：
 
 ```json
 {
   "plugins": ["node_modules/jsdoc-vuejs"],
   "source": {
+    "include": ["src"],
     "includePattern": "\\.(vue|js)$"
   }
 }
 ```
 
-### .vue 檔案 JSDoc 寫法
+元件裡這樣標：
 
-```javascript
+```html
+<script>
 /**
- * @vue-prop {Number} initialCounter - Initial counter's value
- * @vue-prop {Number} [step=1] - Step
- * @vue-data {Number} counter - Current counter's value
- * @vue-computed {String} message
- * @vue-event {Number} increment - Emit counter's value after increment
- * @vue-event {Number} decrement - Emit counter's value after decrement
+ * 計數器
+ * @vue-prop {Number} [step=1] - 每次加多少
+ * @vue-data {Number} counter - 目前的值
+ * @vue-event {Number} increment - 加完後送出目前的值
  */
 export default {
-  props: {
-    initialCounter: {
-      type: Number,
-      required: true,
-    },
-    step: {
-      type: Number,
-      default: 1,
-    },
-  },
+  props: { step: { type: Number, default: 1 } },
   data() {
-    return {
-      counter: 0,
-    };
-  },
-  computed: {
-    message() {
-      return `Current value is ${this.counter}`;
-    },
+    return { counter: 0 };
   },
   methods: {
     increment() {
-      this.counter += 1;
+      this.counter += this.step;
       this.$emit('increment', this.counter);
-    },
-    decrement() {
-      this.counter -= 1;
-      this.$emit('decrement', this.counter);
     },
   },
 };
+</script>
 ```
 
-## 結論
+如果目的是型別安全而不是文件網站，Vue 3 直接用 `<script setup lang="ts">` 比較實在。JSDoc 這招適合不想引入 TypeScript 建置流程的小專案或個人專案。
 
-這樣的寫法，其實對於 type 的型別有初步的檢測，雖然沒辦法像 TypeScript 在編譯時就會發現錯誤，但是這無疑是另一種方式來體驗 TypeScript 的好處，適合用在小型專案或個人專案下面。
+參考資料
 
-#### 參考
-
-- [JSDoc 介绍](http://shouce.jb51.net/jsdoc/index.html)
-- [@use JSDoc](https://jsdoc.app/index.html)
+- [JSDoc 官方文件](https://jsdoc.app/)
+- [TypeScript：JSDoc Reference](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html)

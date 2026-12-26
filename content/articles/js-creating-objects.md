@@ -1,417 +1,232 @@
 ---
 title: JavaScript 建立物件的方式
 date: 2019-06-03
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: JavaScript 是一種物件導向的語言，可以用 OOP 的概念來撰寫程式。但真正的類別概念卻與其他物件導向的語言有所差別，這也跟我前一篇所講 JavaScript 繼承與其他程式語言不同有異曲同工之妙。前一篇講到了原型物件、繼承的關係及建構函數等等觀念。這篇就來講如何在 JavaScript 如何創造物件原型，而這些物件原型都可以用 New 運算子來建立一個新物件信，新物件的\_\_proro\_\_指向物件原型。
+summary: 物件字面值、工廠函式、建構函式、原型，到 ES6 class。每一種解決了前一種的什麼問題，以及 class 底下其實還是原型。
 keyPoints:
-  - "JavaScript 是一種物件導向的語言，可以用 OOP 的概念來撰寫程式。"
-  - "在專案中，大概最常用到的就是建構函數加原型鍊這個方式了"
+  - "把方法掛在原型上，所有實例共用同一個函式。"
+  - "class 不是改用類別為基礎的物件導向，底下仍然是原型。"
+faq:
+  - q: "class 一定要寫 constructor 嗎？"
+    a: "`constructor` 不寫也可以，會有預設的。"
 legacyPath: /blogs/frontEnd/2019/20190603_1.html
 ---
 
-JavaScript 是一種物件導向的語言，可以用 OOP 的概念來撰寫程式。但真正的類別概念卻與其他物件導向的語言有所差別，這也跟我前一篇所講 JavaScript 繼承與其他程式語言不同有異曲同工之妙。前一篇講到了原型物件、繼承的關係及建構函數等等觀念。這篇就來講如何在 JavaScript 如何創造物件原型，而這些物件原型都可以用 New 運算子來建立一個新物件信，新物件的\_\_proro\_\_指向物件原型。
+JavaScript 可以用 OOP 的概念寫程式，但它的「類別」和其他語言不太一樣，底下是原型鏈。這篇整理幾種常見的建立物件方式。
 
+## 物件字面值
 
-## 前言
-
-我們都可以使用 new 運算子來建立新物件，而物件原型在 JavaScript 有很多不同的建立方式，用基本函數建立或到現在比較常用的 class (語法糖)等，都是原型鍊的概念來實現繼承等等。漸漸的 javacript 也可以像是其他語言的開發模式般使用 OOP 的方式來實現物件的繼承、建構等等，這邊整理幾個常見的建立物件原型的方式。
-
-## 直接用大括號對建立物件
-
-優點：這種方式其實是最直覺的方式，可以知道該物件有什麼可以用的屬性及方法。
-
-缺點：我不們可能用這樣的方式大量的建立物件，這樣不僅不好維護也不好去重複利用。
-
-```js
-let person = {
+```javascript
+const person = {
   name: 'Eason',
-  sayHi: function () {
+  sayHi() {
     console.log('Hi! I am ' + this.name);
-  }
-}
-
-console.log(person.name);  // Eason
-person.sayHi(); // Hi! I am Eason 
+  },
+};
+person.sayHi(); // Hi! I am Eason
 ```
 
-## 函數回傳新的物件
+最直覺，有什麼屬性一眼看完。要大量建立就不行了。
 
-也有人說是工廠模式，函數就像工廠一樣，送進去需要的變數，回傳所需的新物件，可以重複利用。
+## 工廠函式
 
-優點：很好的利用函數來實現封裝，可以無數次調用該函數來建立新物件。
-
-缺點：該方式有點不直覺，而且產生的新物件原型都指向 Object，無法再進一步做判斷該物件的類別。(無法通過 constructor 或者 instanceof 來判斷物件的原型)
-
-```js
+```javascript
 function createPerson(name, job) {
-  let o = new Object()
-  o.name = name;
-  o.job = job;
-  o.sayHi = function() {
-    console.log('Hi! I am ' + this.name);
-  };
-  return o;
-}
-let person1 = createPerson('Amber', 'Nurse');
-let person2 = createPerson('Eason', 'Engineer');
-```
-
-:::tip
-以上兩種方式建立的物件，他們的 \_\_proto\_\_ 都指向最原始的物件 Object，所以我們沒有辦法透過建構函數去判斷該物件是屬於那一個原型建立的。
-:::
-
-## 建構函數
-
-函數為一等公民，可以指定給另一個變數、當作參數、作為回傳值等，也可以把函數當做建構子來使用並用 New 運算子來產生新的物件。
-
-1. 創造一個新物件 Object。
-2. 執行建構函數，並把裡面的 this 指向新的物件。
-3. 新物件的 \_\_proto\_\_ 指向 Person 來繼承 Person 的 prototype。
-4. 回傳新物件。
-
-優點：從第三步就可以知道，我們可以用 constructor 或者 instanceof 來判斷物件的原型。
-
-缺點：有一個小小的缺點就是原型的方法會再建立新物件(實例)時，不斷的重新創立，比較浪費記憶體空間。
-
-```js {13}
-function Person(name, job) {
-  this.name = name;
-  this.job = job;
-  this.sayHi = function() {
-    console.log('Hi! I am ' + this.name);
+  return {
+    name,
+    job,
+    sayHi() {
+      console.log('Hi! I am ' + this.name);
+    },
   };
 }
-let Amber = new Person('Amber', 'Nurse');
-Amber.sayHi();
-let Eason = new Person('Eason', 'Engineer');
-Eason.sayHi();
-
-console.log(Amber.sayHi === Eason.sayHi); // false
+const amber = createPerson('Amber', 'Nurse');
+amber.sayHi(); // Hi! I am Amber
+console.log(Object.getPrototypeOf(amber) === Object.prototype); // true
 ```
 
-## 建構函數加原型鍊
+送參數進去、拿新物件出來。缺點是原型都是 `Object.prototype`，沒辦法用 `instanceof` 判斷它是哪一種。
 
-這是目前比較常見的方式。在前一個方式，會造成原型的方法不斷的被創立，造成記憶體空間的浪費。所以利用原型鍊的概念，我們把方法掛在 Person 的原型上，這樣就可以避免每次創立物件就要再一次宣告新的方法了。
+## 建構函式
 
-```js {15}
-function Person(name, job) {
-  this.name = name;
-  this.job = job;
-}
+用 `new` 呼叫一個函式時，會發生四件事：
 
-Person.prototype.sayHi = function() {
-  console.log('Hi! I am ' + this.name);
-};
+1. 建立一個新物件。
+2. 這個新物件的原型指向函式的 `prototype`。
+3. 執行函式，`this` 是新物件。
+4. 回傳新物件（除非函式自己回傳了另一個物件）。
 
-let Amber = new Person('Amber', 'Nurse');
-Amber.sayHi();
-let Eason = new Person('Eason', 'Engineer');
-Eason.sayHi();
-
-console.log(Amber.sayHi === Eason.sayHi); // true
-```
-優點：解決了方法會不斷地被宣告的問題。
-
-缺點：程式碼一龐大起來，其實並不好維護，方法可能會散落在各地，一不小心就會覆蓋到其他方法。
-
-* 依照這個可以在原型上新增方法的概念，我們同時可以在內建的原型物件上寫上客製化的函數。
-
-```js
-Array.prototype.consoleAllItem = function () {
-  this.forEach(function (item) {
-    console.log(item);
-  });
-}
-
-let newArray = ['Eason', 'Amber', 'Jason'];
-
-newArray.consoleAllItem();
-
-// Eason
-// Amber
-// Jason
-```
-但不建議這樣做，有時候會怕覆蓋到原本的方法。
-
-## ES6 Class
-
-在 ES6 中，新增了新的語法糖 Class，實現了個體封裝與繼承的特性並讓我們可以如同其他語言( C++、JAVA )般的撰寫類別。不過還是要強調，Class 並不是真的是以類別為基礎( class-based )的物件導向，仍然是以原型為基礎( prototype-based )的物件導向。
-
-先來個基本用法：
-
-```js
-class Person {
-  constructor(name, job) {
-    this.name = name;
-    this.job = job;
-  }
-  sayHi() {
-    console.log('Hi! I am ' + this.name);
-  };
-}
-
-let Amber = new Person('Amber', 'Nurse');
-Amber.sayHi();
-```
-![主控台截圖：展開 Person 實例，可看到 __proto__ 上的建構函數與方法](/images/posts/js-creating-objects/01.png)
-
-用 class 創造出來的物件，Amber 繼承了 Person 這個物件原型，並且同時擁有自己的屬性跟方法。
-
-### 觀察一下
-
-```js
-console.log(typeof Person);
-// function
-
-console.log(Person === Person.prototype.constructor);
-// true
-```
-原來 class 本身就是一個 function，而且就是建構函數。那不就跟上面用建構函數建立物件的方法一樣了嗎? 看來 class 真的只是包裝。
-
-所以當使用 new 運算子產生物件時，他創立的順序依然是
-
-1. 創造一個新物件 Object。
-2. 執行建構函數，並把裡面的 this 指向新的物件。
-3. 新物件的 \_\_proto\_\_ 指向 Person 來繼承 Person 的 prototype。
-4. 回傳新物件。(當建構是**沒有**指定回傳其他物件時，就會回傳新物件)
-
-### Constructor 建構子
-
-constructor 是 class 的默認的函數，new 產生新物件时，會自動調用建構子。每個 class 都一定要定義建構子的內容，如果沒有定義，他會自動添加。
-
-```js
-class Person {
-}
-// 等於
-class Person {
-  constructor() {}
-}
-```
-
-用 class 宣告的物件原型並不能像是建構函數宣告的物件原型一樣，可以直接執行，必須搭配 New 運算子。
-
-```js
-class Person {
-}
-Person(); // Error: Class constructor Person cannot be invoked without 'new'
-```
-
-我們同時也可以驗證，由 Class 產生的物件是否仍為 prototype，如果是由 Constructor 建立的物件，應該會有相同的 prototype。
-
-```js
-console.log(Object.getPrototypeOf(Amber) === Person.prototype);
-// true
-```
-
-### this 的指向
-
-Constructor 裡的 this 會指向產生的新物件本身，若有方法使用到 this 也會指向該物件，但是若方法直接使用，this 可能會是 undefined。
-
-```js
-const { sayHi } = Amber;
-sayHi();
-
-// Uncaught TypeError: Cannot read property 'name' of undefined
-```
-
-可以在建構子裡面綁定 this，或是使用箭頭函數都可以綁定當下的 this。
-
-1. 建構子中，方法綁定 this :
-
-```js
-class Person {
-  constructor(name, job) {
-    this.name = name;
-    this.job = job;
-    this.sayHi = this.sayHi.bind(this);
-  }
-  sayHi() {
-    console.log('Hi! I am ' + this.name);
-  };
-}
-```
-
-2. 使用箭頭函數
-
-```js
-class Person {
-  constructor(name, job) {
-    this.name = name;
-    this.job = job;
-  }
-  sayHi = () => {
-    console.log('Hi! I am ' + this.name);
-  };
-}
-```
-:::tip
-這邊有沒有很像 react 在寫 component 的方法了，因為 react 就是直接使用 ES6 class 的特性來開發的。
-:::
-
-### Get/Set
-
-在 ES6 中，Class 也加入了存取器的 Get/Set ，用法是一模一樣的。Get 當作資料讀出，所以最後必須 return 一個值，Set 當作資料寫入，所以只能傳入一個參數。而大致上的用法如下
-
-#### 當最新的屬性來存取
-
-```js
-class Person {
-  constructor(name, job) {
-    this.name = name;
-    this.job = job;
-  }
-  get color() {
-    console.log('執行 color 的 get');
-    return this._color;
-  }
-  set color(value) {
-    console.log('執行 color 的 set');
-    this._color = value;
-  }
-  sayHi() {
-    console.log('Hi! I am ' + this.name);
-  };
-}
-
-let Amber = new Person('Amber', 'Nurse');
-console.log(Amber.color);
-Amber.color = 'white';
-console.log(Amber.color);
-
-// 執行 color 的 get
-// undefined
-// 執行 color 的 set
-// 執行 color 的 get
-// white
-```
-
-:::tip
-有時候會把 Class 設計上會把私有屬性前面加上底線( _ )，然後透過 get/set 來限制存取或額外經過其他運算。
-:::
-
-#### 當作計算屬性來使用
-
-```js
-class Person {
-  constructor(firstName, lastName) {
-    this.firstName = firstName;
-    this.lastName = LastName;
-  }
-  get fullName() {
-    return this.firstName + ' ' + this.lastName;
-  }
-  sayHi() {
-    console.log('Hi! I am ' + this.fullName);
-  };
-}
-
-let Amber = new Person('Amber', 'Chu');
-console.log(Amber.fullName);
-
-// Amber Chu
-```
-
-若只有一個 get 的時候(只能讀)，可以理解為一個計算屬性，幫助減少記憶體空間。
-
-### static 靜態方法
-
-靜態方法屬於原型專屬的方法，它並不會繼承到物件上。像是陣列原型中有一個 of() 的方法，但一般陣列是無法使用專屬於原型的陣列方法。
-
-```js
-class Person {
-  // 定義基本屬性
-  constructor(firstName, lastName) {
-    this.firstName = firstName;
-    this.lastName = LastName;
-  }
-  // 靜態方法
-  static info() {
-    console.log('這是原型裡的靜態方法');
-  }
-};
-
-var Amber = new Person('Amber', 'Chu');
-Amber.info();
-// Amber.info is not a function
-
-Amber.info();
-// 這是原型裡的靜態方法
-```
-
-### Inheritance 繼承
-
-原型鍊來實現繼承，所有原型鍊上的屬性及方法都是共享的。在 ES5 以前，用建構函數的方式來實現，封裝性不好也不好維護。
-
-#### ES5 用建構函數來繼承
-
-```js
+```javascript
 function Person(name) {
   this.name = name;
   this.sayHi = function () {
     console.log('Hi! I am ' + this.name);
   };
+}
+const amber = new Person('Amber');
+const eason = new Person('Eason');
+
+console.log(amber instanceof Person); // true
+console.log(amber.sayHi === eason.sayHi); // false
+```
+
+可以辨認型別了，但每個實例都拿到一份新的 `sayHi`，浪費記憶體。
+
+## 建構函式加原型
+
+```javascript
+function Person(name) {
+  this.name = name;
+}
+Person.prototype.sayHi = function () {
+  console.log('Hi! I am ' + this.name);
 };
 
-function Employee(name, position) {
-  // 使用 call 把 Employee 的建構函數的 this 傳給 想要繼承的建構函數，並執行。
-  Person.call(this, name);
-  this.position = position;
-  this.getPosition = function () {
-    console.log(`${this.name}'s position is the ${this.position}.`);
-  }
-}
-// 最後利用 Object.create 來指定  Employee.prototype 為 Person.prototype
-Employee.prototype = Object.create(Person.prototype);
-
-let Amber = new Employee('Amber', 'manager');
-
-console.log(Amber);
+const amber = new Person('Amber');
+const eason = new Person('Eason');
+console.log(amber.sayHi === eason.sayHi); // true
 ```
-![主控台截圖：Employee 實例的 __proto__ 指向 Person](/images/posts/js-creating-objects/02.png)
 
-使用 Function call 的方法執行想叫繼承的建構函數(傳遞 this)，再利用 Object.create 來指定繼承的物件。 
+把方法掛在原型上，所有實例共用同一個函式。
 
-#### ES6 extends/super
+既然原型可以加東西，內建的 `Array.prototype` 當然也可以，但不要這樣做：你加的名字哪天變成標準方法，或跟別的函式庫撞名，會很難查。
 
-在 ES6 中，Class 新增了這兩個特殊字來使用繼承，也近似於其他程式語言的方式。
+## ES6 class
 
-* **extends**: 指定繼承的物件原型，類似於利用 Object.create。
-
-* **super**: 執行繼承物件原型的建構函數，可以傳遞值，類似於上面的 call 方法。
-
-```js
+```javascript
 class Person {
   constructor(name) {
-    console.log('Person 建構函數');
     this.name = name;
   }
   sayHi() {
     console.log('Hi! I am ' + this.name);
-  };
-};
-
-class Employee extends Person{
-  constructor(name, position) {
-    super(name); // 執行 Person 的建構函數
-    this.position = position;
-  }
-  getPosition() {
-    console.log(`${this.name}'s position is the ${this.position}.`);
   }
 }
 
-let Amber = new Employee('Amber', 'manager');
-console.log(Amber);
+console.log(typeof Person); // function
+console.log(Person === Person.prototype.constructor); // true
+console.log(Object.getPrototypeOf(new Person('Amber')) === Person.prototype); // true
 ```
-![主控台截圖：Employee 實例沿原型鏈繼承 Person 的 sayHi 方法](/images/posts/js-creating-objects/03.png)
 
-## 結論
-在專案中，大概最常用到的就是**建構函數加原型鍊**這個方式了，ES6 之後我們也很常會用到 Class 這個語法糖，原理都是藉由原型的方式來實現物件的創立、繼承由原型練的概念來實現等。這篇大概就是平常最常使用到建立物件原型的方式，其他想要知道的方法請參考底下的來源，畢竟在實務中很少用到。可以看上一篇文章，再來看這篇也會比較容易知道為什麼。
+看吧，`class` 不是改用類別為基礎的物件導向，底下仍然是原型。`sayHi` 一樣掛在 `Person.prototype` 上。
 
-##### 來源：
-1. [克服javascript](https://www.udemy.com/javascriptjs/learn/v4/content)
-2. [JavaScript建立物件的七種方式全面總結](https://codertw.com/%E5%89%8D%E7%AB%AF%E9%96%8B%E7%99%BC/231599/)
-3. [ES6篇 - Class(類別)](https://ithelp.ithome.com.tw/articles/10185583)
-4. [https://cythilya.github.io/2018/10/28/es6-class/](https://cythilya.github.io/2018/10/28/es6-class/)
+差別是它比較嚴格：少了 `new` 會直接丟 `TypeError`。`constructor` 不寫也可以，會有預設的。
+
+### 方法拿出來就沒有 this 了
+
+```javascript
+class Person {
+  name = 'Amber';
+  sayHi() {
+    console.log('Hi! I am ' + this.name);
+  }
+  sayHiArrow = () => {
+    console.log('Hi! I am ' + this.name);
+  };
+}
+
+const amber = new Person();
+const { sayHiArrow, sayHi } = amber;
+sayHiArrow(); // Hi! I am Amber
+sayHi(); // TypeError: Cannot read properties of undefined (reading 'name')
+```
+
+要嘛在 `constructor` 裡 `bind`，要嘛用箭頭函式的類別欄位。後者每個實例又是一份新函式，回到前面的取捨了。寫過 React class component 的人應該很有感。
+
+### getter、setter、static 和私有欄位
+
+```javascript
+class Person {
+  #age = 0;
+
+  constructor(firstName, lastName) {
+    this.firstName = firstName;
+    this.lastName = lastName;
+  }
+  get fullName() {
+    return `${this.firstName} ${this.lastName}`;
+  }
+  set age(value) {
+    if (value < 0) throw new RangeError('年齡不能是負的');
+    this.#age = value;
+  }
+  get age() {
+    return this.#age;
+  }
+  static info() {
+    console.log('這是 static 方法');
+  }
+}
+
+const amber = new Person('Amber', 'Chu');
+console.log(amber.fullName); // Amber Chu
+amber.age = 20;
+console.log(amber.age); // 20
+Person.info(); // 這是 static 方法
+console.log(typeof amber.info); // undefined
+```
+
+`static` 方法掛在類別本身，實例拿不到。以前用 `_age` 這種底線命名表示「請不要碰」，現在有 `#` 是真的碰不到。
+
+## 繼承
+
+ES5 的寫法要分兩步，借建構函式、再接原型鏈：
+
+```javascript
+function Person(name) {
+  this.name = name;
+}
+Person.prototype.sayHi = function () {
+  console.log('Hi! I am ' + this.name);
+};
+
+function Employee(name, position) {
+  Person.call(this, name);
+  this.position = position;
+}
+Employee.prototype = Object.create(Person.prototype);
+Employee.prototype.constructor = Employee; // 這行常漏掉
+
+new Employee('Amber', 'manager').sayHi(); // Hi! I am Amber
+```
+
+ES6 用 `extends` 和 `super` 一次做完：
+
+```javascript
+class Person {
+  constructor(name) {
+    this.name = name;
+  }
+  sayHi() {
+    console.log('Hi! I am ' + this.name);
+  }
+}
+class Employee extends Person {
+  constructor(name, position) {
+    super(name); // 要在使用 this 之前
+    this.position = position;
+  }
+}
+
+const amber = new Employee('Amber', 'manager');
+amber.sayHi(); // Hi! I am Amber
+console.log(amber instanceof Person); // true
+```
+
+![主控台截圖：展開 Employee 實例，沿原型鏈可以看到 Person 的 sayHi](/images/posts/js-creating-objects/01.png)
+
+我當時的結論是專案裡最常碰到建構函式加原型，以及 `class` 這層語法糖。現在寫的話，多半就是物件字面值、一般函式，需要很多實例加行為時才用 `class`。
+
+---
+
+訂正：`class` 不一定要寫 `constructor`；ES5 繼承的範例漏了重設 `constructor`，`lastName` 大小寫打錯。
+
+參考資料
+
+- Udemy 課程[〈克服 JavaScript〉](https://www.udemy.com/javascriptjs/learn/v4/content)
+- [JavaScript 建立物件的七種方式全面總結](https://codertw.com/%E5%89%8D%E7%AB%AF%E9%96%8B%E7%99%BC/231599/)
+- [ES6 篇 - Class（類別）](https://ithelp.ithome.com.tw/articles/10185583)
+- [cythilya：ES6 Class](https://cythilya.github.io/2018/10/28/es6-class/)

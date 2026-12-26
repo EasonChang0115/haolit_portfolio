@@ -1,127 +1,116 @@
 ---
-title: Cookie、Session 扮演什麼腳色
+title: Cookie、Session 扮演什麼角色
 date: 2020-03-17
+updated: 2026-12-26
 topic: 後端
 tags:
   - cookie
   - session
   - node
-summary: Cookie 和 Session 用來傳遞比較小的資料於 Client 與 Server 兩端進行溝通，彌補 http 無法記錄狀態的缺點。當網頁需要紀錄狀態或從伺服器端驗證資料時，可以使用 Cookie 和 Session 作為資料傳遞的橋樑。
+summary: HTTP 不記得你是誰，Cookie 和 Session 補上這一塊。兩者的差別、Cookie 的安全屬性，以及 Express 怎麼寫。
 keyPoints:
-  - "Cookie 和 Session 用來傳遞比較小的資料於 Client 與 Server 兩端進行溝通，彌補 http 無法記錄狀態的缺點。"
-  - "Session 負責紀錄在 Server 端上的使用者訊息，可以暫存在記憶體或資料庫上。"
+  - "Cookie 和 Session 讓 Client 與 Server 能記住彼此的狀態，彌補 HTTP 無法記錄狀態的缺點。"
+  - "Session 的資料放在伺服器上，瀏覽器只拿到一個 ID。"
+faq:
+  - q: "設了 HttpOnly，使用者就改不了 Cookie 嗎？"
+    a: "HttpOnly 只是讓 JavaScript 讀不到，使用者自己打開開發者工具照樣能改。"
 legacyPath: /blogs/backEnd/2020/20200317_1.html
 ---
 
-Cookie 和 Session 用來傳遞比較小的資料於 Client 與 Server 兩端進行溝通，彌補 http 無法記錄狀態的缺點。當網頁需要紀錄狀態或從伺服器端驗證資料時，可以使用 Cookie 和 Session 作為資料傳遞的橋樑。
-
-## 無狀態的 HTTP
-
-無狀態是指對於連線處理沒有記憶能力，伺服器不知道客戶端是什麼狀態。即我們給伺服器發送 HTTP 請求之後，伺服器根據請求，會給我們發送數據過來，但是，發送完，不會記錄任何資料，以達到快速、簡單、靈活的特性。但也因為這樣，HTTP 協議無法提供我們 Client 用戶的訊息。
+HTTP 是無狀態的：伺服器回完這個請求就忘了，下一個請求進來，它不知道是同一個人。設計簡單、快，但「登入之後記得我」這種事就做不到。Cookie 和 Session 讓 Client 與 Server 能記住彼此的狀態，彌補 HTTP 無法記錄狀態的缺點。
 
 ## Cookie
 
-每次 Client 發送請求時，都會把當下網域的 Cookie 傳到後端。抑或是當 Server 發送回應時，也可以傳送相對的 Cookie 到 Client 端來儲存，來達成讓「Client」自動與「Server」保持聯繫和溝通的狀態。<span class="emphasis">Cookie 資料只會存在該網域的 Client 端</span>。
+Cookie 是存在瀏覽器裡的小資料，單一個大約 4KB，以 key=value 組成。伺服器在回應裡用 `Set-Cookie` 標頭叫瀏覽器記下來，之後瀏覽器對符合網域和路徑的請求，會自動用 `Cookie` 標頭帶回去。
 
-1. 儲存在 Client 端的小型資料(4K)。
-2. Client、Server 皆可以讀取跟寫入。
-3. 由 key/Value 的方式組成。
-4. 可以設定 Cookie 失效時間。
+在開發者工具的 Application 面板可以看到每個網站存了哪些 Cookie。
 
-### Client 的 Cookie
-
-當 Server 發送回應到 Client 時，Server 透過 Header 的屬性 Set-Cookie，把使用者的狀態紀錄成儲存在Client 的 Cookie，而瀏覽器在每一次發送請求時，都在 Header 中設定 Cookie 屬性，把 Cookie 帶上，Server 就能藉由查看 Cookie 的內容，得知 Client 的狀態。
-
-> 我們可以在瀏覽器的開發人員工具上面找到該網域儲存的 Cookie 內容。
-
-![開發者工具截圖：Application 面板列出網站的 Cookie 與各欄位](/images/posts/cookie-and-session/01.png)
-
-###### 其中 httpOnly 被打勾的部分，是指該 Cookie 的值在 Client 是無法透過 Javascript 來讀取的。
-
-#### Client 如何讀寫 Cookie
+### 瀏覽器端讀寫
 
 ```javascript
-// 讀取
-const cookies = document.cookie;
 // 寫入
-document.cookie = "myName=Jason";
-// 加入有效時間
-document.cookie="username=bob; expires=Mon, 04 Dec 2017 08:18:32 GMT; path=/";
-// 加入時間區間 10 秒內有效
-document.cookie="username=bob; max-age=10; path=/";
+document.cookie = 'myName=Jason';
+document.cookie = 'username=bob; max-age=10; path=/'; // 10 秒後過期
+document.cookie = 'theme=dark; expires=Fri, 01 Jan 2100 00:00:00 GMT; path=/';
 
+// 讀取：一整串字串
+console.log(document.cookie);
 ```
-###### 有效時間為 GTM 時間格式。
 
-### Server 的 Cookie
+`expires` 用的是 GMT 時間格式。讀出來只有名稱和值，看不到過期時間那些屬性。
 
-Cookie 資料是只能儲存在 Client 的資料，所以當 Client 端發送請求時，才會透過 http header 帶上 cookie 屬性方便 Server 端進行驗證等其他操作。
+### 幾個重要屬性
 
-```javascript
-// node express 使用
+- `HttpOnly`：JavaScript 讀不到，網頁被 XSS 時偷不走它。
+- `Secure`：只在 HTTPS 送出。
+- `SameSite`：控制跨站請求要不要帶，用來擋 [CSRF](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF)。
+- `Max-Age` / `Expires`：多久過期，沒設就是關掉瀏覽器工作階段後失效。
 
-// 使用cookie必須要使用cookie-parser中間件
-var cookieParser = require('cookie-parser');
-app.use(cookieParser());
-
-// 然後就可以在各個請求中讀出 header 帶來的 cookie 資料，在回應中寫入 cookie 資料傳送到 Client 端
-router.get('/', function(request, response) {
-  // 讀取
-  conosle.log(request.cookie);
-  // 寫入
-  response.cookie('key', 'value', {
-    maxAge: 10, // 時間限制
-    httpOnly: true // 是否不可以在瀏覽器中被讀取
-  });
-  response.render('index', { title: 'express' });
-});
-
-```
-cookie 用來記錄用戶的一些資料，如購買歷史、你喜歡、訪問次數等。
-
-### Cookie 缺點
-
-1. 若沒有設置 httpOnly,客戶端可以隨意修改 cookie 內容。
-2. 大小只有 4 K，若太大 http 傳輸會受到影響。
+注意 `HttpOnly` 只是讓 JavaScript 讀不到，使用者自己打開開發者工具照樣能改。所以 Cookie 裡的東西伺服器不能直接相信。另外每個請求都會帶著它，塞太多會拖慢傳輸。
 
 ## Session
 
-Session 負責紀錄在 Server 端上的使用者訊息，可以暫存在記憶體或資料庫上。利用 Session 就可以不用在 Cookie 上保留重要資料，可以利用 ID 驗證其正確性，再 response 給 Client。
+Session 的資料放在伺服器上，瀏覽器只拿到一個 ID。這個 ID 通常就放在 Cookie 裡。伺服器收到 ID，查出對應的資料。使用者看不到也改不了內容。
 
-### Server 的 Session
+## Express 實作
 
-以 node 為例，node 伺服器會在每個瀏覽器(Client)，提供一組 ID，每一組 ID 都會對應到伺服器的一組 Session 資料。透過 Cookie 存取對應的 ID，讀取對應的資料。
+```shell
+npm install express cookie-parser express-session
+```
 
 ```javascript
-// node express 使用
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const session = require('express-session');
 
-// 使用 session 必須要使用  express-session 中間件
-var session = require('express-session');
-// 相關 API 設定，可以參考 https://github.com/expressjs/session
-app.use(session({
-  secret: 'keyboard cat',
-  resave: false,
-  saveUninitialized: true,
-  cookie: { secure: true }
-}));
+const app = express();
+app.use(cookieParser());
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 1000, // 毫秒，這裡是一小時
+    },
+  }),
+);
 
-router.get('/', function(request, response) {
-  // 讀取 Session 第一次訪問是沒有資料的 但 Node 會自動產生一個 ID 丟到前端 Cookie  
-  console.log(req.session);
-  // ----- 一系列的操作   
-  // 寫入
-  session.userName = 'Eason';
-  session.eamil = '2123@gmail.com';
-  // 之後再次重新整理訪問該頁面時，就會顯示 session 裡面的資料 (Node 會自動對應 Cookie 丟過來的 ID)
-  response.render('index', { title: 'express' });
+app.get('/cookie', (req, res) => {
+  res.cookie('key', 'value', { maxAge: 10 * 1000, httpOnly: true });
+  res.json(req.cookies);
 });
 
+app.get('/visit', (req, res) => {
+  req.session.views = (req.session.views ?? 0) + 1;
+  res.send(`你來了 ${req.session.views} 次`);
+});
+
+app.listen(3000);
 ```
-### Session 優缺點
 
-- 優點: 個人隱私透過 ID 存取，資安更安全。
-- 缺點: 會佔用伺服器端的記憶體空間。若同時上萬個客戶端訪問會造成負載過大。(解決方式: JWT 無狀態驗證)。
+幾個容易踩的點：
 
-##### 來源：
-1. [白話 Session 與 Cookie：從經營雜貨店開始](https://medium.com/@hulitw/session-and-cookie-15e47ed838bc)
-2. [Cookie & Session 是什麼？](https://medium.com/schaoss-blog/%E5%89%8D%E7%AB%AF%E4%B8%89%E5%8D%81-27-web-cookie-session-%)
+- Express 的 `maxAge` 單位是毫秒，寫 `10` 就是 0.01 秒。
+- 讀 Cookie 是 `req.cookies`，Session 是 `req.session`。
+- `secure: true` 在沒有 HTTPS 的本機開發環境，Cookie 根本不會送出。
+- `secret` 不要寫死在程式裡。
+- 預設的 MemoryStore 只適合開發，正式環境要換成 Redis 之類的 store，重啟才不會全部登出、多台伺服器也能共用。
+
+## 怎麼選
+
+要放的是主題顏色這種無所謂被看到的偏好，Cookie 就好。身分和權限放 Session。
+
+Session 的缺點是佔伺服器資源，上萬人同時在線就有負擔。常見的替代是 JWT 這類把狀態簽章後交給客戶端的做法，省了查表，但要提前讓某個 token 失效就麻煩了。不是誰比較好，看你在意哪一邊。
+
+---
+
+訂正：舊版 `maxAge` 單位寫錯、讀取用了 `request.cookie`、寫 session 時漏了 `req.`。
+
+參考資料
+
+- [白話 Session 與 Cookie：從經營雜貨店開始](https://medium.com/@hulitw/session-and-cookie-15e47ed838bc)
+- [express-session](https://github.com/expressjs/session)

@@ -1,422 +1,212 @@
 ---
-title: JavaScript 函數重載、IIFE與Closure
+title: JavaScript 函式多載、IIFE 與 Closure
 date: 2019-05-18
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: 函數重載，在其他高階語言，比如Ｃ語言，可以依照不同參數數量、型態等來使用不同函數，但在 JavaScript 中卻似乎不是這麼一回事。許多的 framework 都會採用 IIFE 立即執行函數來撰寫，好處就是可以不會跟其他 framework 互相污染。Closure 的概念也是到處都可以被討論的，這裡就來紀錄一下關於閉包常見的設計方式吧！！
+summary: JavaScript 沒有函式多載，那要怎麼依參數做不同的事？IIFE 為什麼到處都是？閉包又為什麼讓迴圈裡的函式全印出 3？
 keyPoints:
-  - "許多的 framework 都會採用 IIFE 立即執行函數來撰寫，好處就是可以不會跟其他 framework 互相污染。"
-  - "但是在 JavaScript 中，函數即是物件，所以沒有這個處裡函數的功能。"
+  - "JavaScript 沒有函式多載，同名函式後面的會蓋掉前面的。"
+  - "即使外部函式已經執行完，內部建立的函式仍然拿得到它的變數。"
+faq:
+  - q: "迴圈裡用 var 建立函式，為什麼全部印出同一個值？"
+    a: "三個函式記住的是同一個變數 i，不是當下的值，等到呼叫時 i 早就跑到 3 了。"
 legacyPath: /blogs/frontEnd/2019/20190518_1.html
 ---
 
-函數重載，在其他高階語言，比如Ｃ語言，可以依照不同參數數量、型態等來使用不同函數，但在 JavaScript 中卻似乎不是這麼一回事。許多的 framework 都會採用 IIFE 立即執行函數來撰寫，好處就是可以不會跟其他 framework 互相污染。Closure 的概念也是到處都可以被討論的，這裡就來紀錄一下關於閉包常見的設計方式吧！！
+## 函式多載
 
+像 C++、Java 這類語言，可以用同一個函式名稱，依參數數量或型別執行不同版本。JavaScript 沒有函式多載，同名函式後面的會蓋掉前面的。
 
-## Function overloading 函數重載
+但函式是一等公民，繞一下還是做得到。最簡單的是多傳一個參數，再包成兩個好叫的名字：
 
-在其他高階語言中，函數可以依傳入參數的不同數量、型態來使用同一個參數名稱但卻指向不同函數。但是在 JavaScript 中，函數即是物件，所以沒有這個處裡函數的功能。
-但因為 JavaScript 的 function 為一等公民，還是有很多種方式來實現函數重載這個功能。
-
-#### 用參數的方式來呼叫同一支函數。(預設情況)
-
-```js
-var greet = function (first, last, lang) {
-    if(lang === 'en'){
-        console.log('Hello ' + first + ' ' + 'last');
-    }
-    if(lang === 'tw'){
-        console.log('你好 ' + first + ' ' + 'last');
-    }
+```javascript
+function greet(first, last, lang) {
+  const hello = lang === 'tw' ? '你好' : 'Hello';
+  console.log(`${hello} ${first} ${last}`);
 }
-function greetEng(first, last){
-    greet(first, last, 'en');
-}
-function greetTai(first, last){
-    greet(first, last, 'tw');
-}
-greetEng('jason','chang');
-greetTai('jason','chang');
+const greetEng = (first, last) => greet(first, last, 'en');
+const greetTw = (first, last) => greet(first, last, 'tw');
+
+greetEng('Jason', 'Chang'); // Hello Jason Chang
+greetTw('Jason', 'Chang'); // 你好 Jason Chang
 ```
-這裡運用了函數參數值的判斷來，來執行不同的操作，當然也可以用參數的數量(arguments.length)來做依據。
 
-#### 運用 arguments.length 參數的長度決定執行的操作
+也可以看參數有幾個：
 
-```js
-function overloading () {
-  switch (arguments.length === 1) {
-    case 1: 
-      console.log('一個參數的情形');
-      break;
+```javascript
+function overload(...args) {
+  switch (args.length) {
+    case 1:
+      return '一個參數';
     case 2:
-      console.log('兩個參數的情形');
-      break;
+      return '兩個參數';
+    default:
+      return '其他';
   }
 }
-```
-但是這種方式有個很大的缺點，只要參數一多起來，處理的情況就相對複雜很多。
-
-#### 運用了閉包的原理來實現函數重載
-因為比較複雜，這裡舉一個例子來說明。在這組陣列中，我們想要實現一個查找的方式，沒有輸入任何參數的時候，回傳全部人姓名 ; 傳入一個參數的時候，輸出和 first name 相同的人的姓名 ; 輸入兩個參數的時候，輸出 fitst name 和 last name 皆相同的姓名。
-
-```js
-var people = {
-    values: ['jason chang', 'eason chang', 'jason hao', 'amber chu'];
-};
+console.log(overload(1)); // 一個參數
+console.log(overload(1, 2)); // 兩個參數
 ```
 
-然後希望用以下方式來實現為 people 這個物件進行重載
+參數組合一多，這個 `switch` 就會很難看。
 
-```js
-// 不傳任何參數
-addMethod(people, "find", function() {});
+### John Resig 的 `addMethod`
 
-// 傳一個參數 希望能找到 first name 與參數相同的人
-addMethod(people, "find", function(a) {});
+下面這招出自 jQuery 作者 John Resig 的《Secrets of the JavaScript Ninja》，我覺得想得出來的人真的很厲害。
 
-// 傳兩個參數 希望能找到 全名與參數相同的人
-addMethod(people, "find", function(a, b) {});
-```
-其實這個 addMethod 函數真的很難想出來，想出這個方式的人 (John Resig) 真的很厲害，就來看看他怎麼實現的吧！
-第一個參數是綁定了想要實現的對象物件，第二個參數是方法的名稱，第三個參數才是真正要執行的函數。
-
-```js
+```javascript
 function addMethod(object, name, fn) {
-　　var old = object[name];
-　　object[name] = function() { 
-　　　　if(fn.length === arguments.length) { 
-　　　　　　return fn.apply(this, arguments);
-　　　　} else if(typeof old === "function") {
-　　　　　　return old.apply(this, arguments);
-　　　　}
-　　}
+  const old = object[name];
+  object[name] = function (...args) {
+    if (fn.length === args.length) {
+      return fn.apply(this, args);
+    }
+    if (typeof old === 'function') {
+      return old.apply(this, args);
+    }
+  };
 }
-```
-程式碼短短的看起來很簡單，但解釋起來有點複雜，一個一個慢慢來解釋，先來想想執行這個 addMethod會發生什麼事！！
 
-0. 產生新的執行環境
-1. 執行的時候會用一個 old 變數來存目前的 object[name] 的值。
-2. 然後再給予 object[name] 新的值，也就是一個 function。
-以下很重要
-3. 這個給予的 function 做了兩個判斷，第一個判斷也就是當執行這個 function 時，會判斷傳入的參數數量是否等於 fn 的參數數量，若等於則直接執行 fn。<span class="emphasis">注意：這邊產生了閉包讓每次執行 function 時都可以用到 fn 這個函數</span>
-4. 若不相等，則在判斷剛剛存的 old 是否為函數，若是函數的話則執行。<span class="emphasis">注意：這邊產生了閉包讓每次執行 function 時都可以用到 old 這個變數</span>
-5. 執行環境結束，所以每次執行 addMethod 這個方法時，執行環境都會保存著自己的 fn 和 old（產生了 closure），方便 function 被呼叫時可以拿來使用。
+const people = {
+  values: ['jason chang', 'eason chang', 'jason hao', 'amber chu'],
+};
 
-接者我們就可以來試試看 addMethod 來實現函數重載的功能了
-
-```js
-addMethod(people, 'find', function() {
+addMethod(people, 'find', function () {
   return this.values;
 });
-
-addMethod(people, 'find', function(firstName) {
-  return this.values.filter((value) => {
-    return value.indexOf(firstName) !== -1 ? true : false;
-  });
+addMethod(people, 'find', function (firstName) {
+  return this.values.filter((v) => v.startsWith(firstName + ' '));
+});
+addMethod(people, 'find', function (firstName, lastName) {
+  return this.values.filter((v) => v === `${firstName} ${lastName}`);
 });
 
-addMethod(people, 'find', function(firstName, lastName) {
-  return this.values.filter((value) => {
-    var fullName = `${firstName} ${lastName}`;
-    return value.indexOf(fullName) !== -1 ? true : false;
-  });
-});
-
-```
-這邊就利用 addMethod 來給與 people.find() 這個方法函數重載的功能。每次執行的 addMethod 都會創造屬於自己的執行環境跟 closure，所以這邊總共產生了三個執行環境與三個對應的 closure。
-
-```js
-console.log(people.find());
-console.log(people.find('jason'));
-console.log(people.find('amber', 'chu'));
-
-// jason chang, eason chang, jason hao, amber chu
-// jason chang, jason hao
-// amber chu
+console.log(people.find().length); // 4
+console.log(people.find('jason')); // [ 'jason chang', 'jason hao' ]
+console.log(people.find('amber', 'chu')); // [ 'amber chu' ]
 ```
 
-這邊要開始思考了，到底程式是怎麼跑的！！
-:::tip
-目前 people.find() 是接受兩個參數的。因為最後一次執行 addMethod 方法傳入的 callback 是一個兩個參數的 function。
-:::
+每呼叫一次 `addMethod`，就做一個新函式蓋掉 `people.find`，而新函式記得兩樣東西：這次的 `fn`，以及被蓋掉的 `old`。呼叫 `find` 時先問最後加的那個「參數數量對嗎」，不對就交給 `old`，一路往回傳。能記得這兩樣東西，靠的就是下面的閉包。
 
+## IIFE
 
-![流程圖：三次執行 addmethod 時，閉包裡的 old 與 people.find 如何改變](/images/posts/js-iife-and-closure/01.png)
+IIFE（Immediately Invoked Function Expression）就是建立函式後馬上執行：
 
-* 每一個都代表一個執行環境
-* 每次執行 people.find() 會先從最後一個執行環境開始
-* 執行環境的順序不影響最後的結果，最終都會找到對應的 fn 來執行。
+```javascript
+(function (name) {
+  const greeting = 'hello';
+  console.log(greeting + ' ' + name); // hello jason
+})('jason');
 
-
-
-## IIFE 立刻呼叫的函數表示式
-
-IIFE (Immediately invoked function expression)指的就是透過 function expression 的方式來建立函式，並且立即執行它。利用()可以 Invoke function 的特性，我們可以在創造之後直接呼叫他。
-
-如果你有一段程式碼，只被執行一次，或許就該考慮使用立即函式將程式碼包裹起來，這樣做有幾個好處。
-
-1. 全域變數的減少
-2. 全域變數區域化
-
-#### 一般來說我們都會先用函數陳述式或表示式定義函數內容，在需要的用小括號()來執行它。
-
-```js
-//函數陳述式 statesment
-function greet(name){
-    console.log('hello ' + name);
-};
-greet('Jason');
-
-//函數表示式 Expression
-var greetFunc = function(name){
-    console.log('hello ' + name);
-};
-greetFunc('Jason');
+console.log(typeof greeting); // undefined
 ```
 
-#### 利用小括號可以執行函數的特性，在宣告完後立刻執行
+外面那層括號是告訴 JavaScript：這是表達式，不是函式宣告。裡面宣告的變數不會跑到全域。
 
-```js
-// IIFE 1 function expressions 直接執行。
-var IIFEfunc = function(name){
-    console.log('hello ' + name);
-}('jason');
-
-console.log(IIFEfunc);
-```
-我們也可以在執行的小括號中，加入參數。
-
-#### 也可以用小括號保住整個 function 告訴 JavaScript 說這是 expressions 並可以直接執行。
-
-```js
-// IIFE 2 比較常見
-(function(name){
-    console.log('hello ' + name);
-}('jason'));
-```
-
-### IIFE and safe code
-
-```js
-(function(name){
-    var greeting = 'hello';
-    console.log('hello ' + name);        
-}('jason'));
-```
-全域執行環境被創造後，執行到IIFE，他會創造函數物件記憶體(匿名的)，直到程式執行到()後，知道這個函數要被 invoke，因此他創造一個新的執行環境。IIFE裡面的變數(greeting)就會進到該執行環境的變數環境中，不是在全域，<span class="emphasis">任何我宣告在函數內部的變數都不會接觸到全域環境。</span>
-
-:::tip
-我們可以將程式碼包在IIFE裡面，保證他不會和其他東西有衝突。
-我們可以把全域物件當作參數丟到IIFE中，確保它可以使用。
-:::
-
-```js
-var globalValue = 'hi';
-console.log(globalValue); // hi
-
-(function(global,name){
-    var greeting = 'hello';
-                       
-    global.globalValue = 'IIFE changed: hi~hi~'; //影響全物物件
-                       
-    console.log('hello ' + name);        
-}(window, 'jason'));
-
-console.log(globalValue); // IIFE changed: hi~hi~
-console.log(greeting);    // error: not defined 我們不能在外面存取到函數裡面的變數
-```
-:::tip
-很多 libriry 或 frameworks 都會在 ;(function(){}()); 前面加個分號，防止前面的程式碼執行發生錯誤。
-:::
-
+以前沒有模組，一頁載十個 script 全部共用全域，撞名是家常便飯，所以函式庫幾乎都用 IIFE 包起來。常看到開頭多一個 `;`，是怕前一支檔案結尾沒寫分號，兩段黏在一起。現在用 ES modules 或打包工具，自己寫的程式很少需要手動包了。
 
 ## Closures 閉包
-因為 scope chain 的存在，得以實現 Closure 這個機制。
 
-```js
-function greet(whattosay) {
-	return function(name){
-		console.log(whattosay + ' ' + name);
-	};
-};
-
-var sayHi = greet("hi");
-sayHi('Tony');
-```
-程式執行
-1. 創造全域執行環境後，把 greet function、sayHi 放到記憶體中(hoist)等待執行。
-2. 執行到 greet("hi") 會創造一個新的執行環境來跑 greet("hi") 這個 function，回傳一個 function 給變數 sayHi，並銷毀執行環境。
-3. sayHi 就會指到回傳的 function(匿名)位置。
-4. sayHi('Tony'); 創造新的執行環境跑這個 function，可以看到說裡面有 whattosay 的變數，他會依 scope chain 往上找
-5. 即使 greet 函數的執行環境已經沒有了，sayHi 的執行環境仍然可以參照到 whattosay 變數在外部環境記憶體空間。
-
-結論：
-1. 即使外部環境已經執行結束，內部創造的函式仍然可以參照到他的記憶體位置。
-2. JavaScript 要確保函數可以再範圍鍊中找到他想要取得的變數。
-3. 就像是執行環境把他的外部環境(參考的變數)給包住了，這個包住所有可以取用的變數的現象稱為閉包。
-
-![閉包示意圖：sayHi 的執行環境仍能取得外層函數留下的 whattosay](/images/posts/js-iife-and-closure/02.jpg)
-
-```js
-function buildFunctions(){
-	var arr = [];
-	for(var i = 0;i < 3; i++){
-		arr.push(function(){
-				console.log(i)    
-		});
-	};
-	return arr;
-};
-
-var fs = buildFunctions();
-
-fs[0]();
-fs[1]();
-fs[2]();
-
-```
-以上會跑出什麼?......
-
-```js
-// 3
-// 3
-// 3
-```
-1. push 的 function 沒有執行，他只是被宣告並指向 arr 陣列裡的元素。
-2. 當 arr[ 0 ]() 被invoke，他會呼叫並執行。創造執行環境
-3. arr[ 0 ]() 有i這個變數，但是因為 function 裡面沒有，他會往外找 (scope chain)，會找到變數 i。
-4. 但是 i 早已經跑完迴圈了，所以值變成了3。所以每個 arr 陣列裡的 function 都會抓到 i = 3。
-5. 記住，很重要的一點在 push 時，function 並沒有執行。裡面的 i 是沒有被創造的。
-![閉包示意圖：buildFunctions 回傳的函數在迴圈結束後讀到的 i 都是 3](/images/posts/js-iife-and-closure/03.jpg)
-
-
-
-如何讓它如我們想要的輸出1,2,3呢?
-
-* 解法一: ES6 使用 let
-```js
-function buildFunctions(){
-	var arr = [];
-	for(let i = 0;i < 3; i++){
-		arr.push(function(){
-			console.log(i)    
-		});
-	};
-	return arr;
-};
-
-var fs = buildFunctions();
-
-fs[0]();
-fs[1]();
-fs[2]();
-
-```
-使用let，他在每次的for迴圈都會<span class="emphasis">重新指向新的記憶體位置</span>。而 push function 裡面的 i 每次都是不同的位置。因此當呼叫時，就會指向該記憶體位置。(let i每次產生都會指向新的記憶體位置)
-
-* 解法二: 使用IIFE
-```js
-function buildFunctions() {
-	var arr = [];
-	for (var i = 0; i < 3; i++) {
-		arr.push(
-			(function(j) {
-				return function() {
-						console.log(j);
-				};
-			}(i)));
-	};
-	return arr;
-};
-
-var fs = buildFunctions();
-
-fs[0]();
-fs[1]();
-fs[2]();
-
-```
-他會立刻執行並回傳新的 function 給 arr 陣列。當陣列元素被 invoke 的時候，他的執行環境的 scope chain 就會參照當時的IIFE的環境變數。這就是用執行環境去包住他讓他的值固定。
-
-## Closures 閉包應用 function factories
-
-### function factories
-利用閉包產生一個可以永久被使用的參數值。
-```js
-function makeGreeting(lang){
-	return function(first, last){
-		if(lang === 'en'){
-			console.log('hello ' + first + ' ' + last);
-		}
-		if(lang === 'es'){
-			console.log(`hola ${first} ${last}`);
-		}
-  }
+```javascript
+function greet(whatToSay) {
+  return function (name) {
+    console.log(whatToSay + ' ' + name);
+  };
 }
-var greetEnglish = makeGreeting('en');//產生閉包
-var greetSpanish = makeGreeting('es');//產生閉包
 
-greetEnglish('Jason','Chang');// hello Jason Chang
-greetSpanish('Eason','Hao' );// hola Eason Hao
-```
-當回傳的函數被執行，若lang沒有宣告在函數裡面，他會依 scope chain 往外面找，參照的位置為上一層執行過後的變數記憶體位置。
-
-* 回傳的 function 並沒有被執行，直到遇到()才會 invoke。
-* 執行 function 會產生執行環境並產生外部連結的參照，而外部連結的參照為宣告的記憶體位置的外層(詞彙環境)。
-* 即是兩個回傳函數詞彙環境相同，在相同的 makeGreeting() 中，它們還是會指向不同的記憶體位置。因為他們在兩個不同的執行環境中被創造。不論呼叫多少次他都會產生新的記憶體空間，裡面宣告的 function(ex: function(first, last)) 若有被回傳使用都會外部連結到這裡。
-
-![閉包示意圖：greetEnglish 與 greetSpanish 各自保有自己的 language](/images/posts/js-iife-and-closure/04.jpg)
-
-#### callback function
-A function you give to another function.To be run when the other function is finished.
-So the function you call(i.e.invoke),'calls back'by calling the function you gave it when it finishes.
-
-```js
-function tellMeWhenDone(callback){
-    var a = 1000; // do something
-    var b = 2000; // somer work
-    
-    callback(); // the 'callback',it runs the function I gave it.
-};
-
-tellMeWhenDone(function(){
-    console.log('I am done')
-})
-
-tellMeWhenDone(function(){
-    console.log('I am done done')
-})
-
-//I am done
-//I am done done
-
+const sayHi = greet('hi');
+sayHi('Tony'); // hi Tony
 ```
 
-#### 實際應用:
-```js
-function sayHiLater(){
-	var greeting = 'hi';
-	setTimeout(function(){
-		console.log(greeting);
-	}, 3000);
-};
-sayHiLater();
-// 3秒後，印出hi
+`greet('hi')` 早就執行完了，`sayHi` 卻還讀得到 `whatToSay`。即使外部函式已經執行完，內部建立的函式仍然拿得到它的變數。函式像是把寫它的地方的變數一起打包帶走，這就是閉包。
 
-```
-這邊就用到閉包及callback的觀念來處理了。
-1. 在 setTimeout 中，我們使用函數表示式傳入函數當參數。
-2. sayHiLater() 執行完後，會到 Event Queue 看有沒有要執行的事件，發現有個 function 要在3秒後執行。(callback)
-3. 3秒後，執行該 function，創造執行環境並產生外部連結的參照指向已經執行完畢的 sayHiLater() 記憶體位置。
-4. greeting 變數因 scope chain 找到在 sayHiLater() 記憶體中。(閉包)
+### 經典考題
 
-另外
-```js
-// Jquery uses function expression and first-class function
-$('button').click(fucntion(){});
+```javascript
+function buildFunctions() {
+  var arr = [];
+  for (var i = 0; i < 3; i++) {
+    arr.push(function () {
+      console.log(i);
+    });
+  }
+  return arr;
+}
+
+const fs = buildFunctions();
+fs[0]();
+fs[1]();
+fs[2]();
 ```
 
-##### 來源：
-1. [克服javascript](https://www.udemy.com/javascriptjs/learn/v4/content)
-2. [函數重載](https://www.cnblogs.com/yugege/p/5539020.html)
+會印出什麼？……答案是 3、3、3。
+
+`push` 的時候函式沒有執行。三個函式記住的是同一個變數 `i`，不是當下的值，等到呼叫時 `i` 早就跑到 3 了。
+
+![示意圖：用 var 時三個函式指向同一個 i = 3；用 let 時各自指向 0、1、2](/images/posts/js-iife-and-closure/01.svg)
+
+想印出 0、1、2，把 `var` 改成 `let` 就好，`let` 每一圈都是一個新的 `i`。ES6 以前的解法是用 IIFE 把當下的值固定住：
+
+```javascript
+function buildFunctions() {
+  var arr = [];
+  for (var i = 0; i < 3; i++) {
+    arr.push(
+      (function (j) {
+        return function () {
+          console.log(j);
+        };
+      })(i),
+    );
+  }
+  return arr;
+}
+
+buildFunctions().forEach((fn) => fn()); // 0 1 2
+```
+
+### Function factory
+
+利用閉包先把某個設定固定下來，做出一系列函式：
+
+```javascript
+function makeGreeting(lang) {
+  return function (first, last) {
+    const hello = lang === 'es' ? 'hola' : 'hello';
+    console.log(`${hello} ${first} ${last}`);
+  };
+}
+
+const greetEnglish = makeGreeting('en');
+const greetSpanish = makeGreeting('es');
+
+greetEnglish('Jason', 'Chang'); // hello Jason Chang
+greetSpanish('Eason', 'Hao'); // hola Eason Hao
+```
+
+兩次呼叫是兩個執行環境，所以兩個函式各自帶著自己的 `lang`。
+
+### 其實你天天在用
+
+```javascript
+function sayHiLater() {
+  const greeting = 'hi';
+  setTimeout(function () {
+    console.log(greeting);
+  }, 100);
+}
+sayHiLater(); // 稍後印出 hi
+```
+
+傳給 `setTimeout` 的 callback 在 `sayHiLater` 結束後才執行，還是拿得到 `greeting`。事件監聽、React 的 hooks 也都靠這個。反過來說，閉包抓著的東西不會被回收，長住的 listener 抓著大物件就是[記憶體洩漏](/articles/js-memory-leaks)的來源之一。
+
+---
+
+訂正：舊版考題寫成要輸出 1、2、3（應為 0、1、2），`switch (arguments.length === 1)` 的寫法永遠比不到任何 `case`。
+
+參考資料
+
+- Udemy 課程[〈克服 JavaScript〉](https://www.udemy.com/javascriptjs/learn/v4/content)
+- [函数重载](https://www.cnblogs.com/yugege/p/5539020.html)

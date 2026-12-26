@@ -1,392 +1,319 @@
 ---
-title: JavaScript 函數的 this
+title: JavaScript 函式的 this
 date: 2019-05-20
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: JavaScript 在執行 function 時，都會創造屬於該 function 的執行環境(execution contexts)，並會把 this 指向 function 所屬物件。call、apply、bind 三者都是 JavaScript function 的內建函式，他們可以強制修改執行環境的 this 與參數 。箭頭函數中的 this 會綁定為定義時所屬的執行環境的 this。
+summary: this 指向誰，看的是函式怎麼被呼叫，不是它寫在哪裡。箭頭函式例外，它沿用定義時外層的 this。這篇把直接呼叫、方法、DOM 事件、new、bind / call / apply 和 class 裡常掉 this 的情況整理一次。
 keyPoints:
-  - "javascript 在執行 function 時，都會創造屬於該 function 的執行環境(execution contexts)，並會把 this 指向 function 所屬物件。"
-  - "call、apply、bind 三者都是 javascript function 的內建函式，他們可以強制修改執行環境的 this 與參數"
+  - "一般函式的 this 是在呼叫的當下決定的，跟它寫在哪個物件裡面沒有關係。"
+  - "箭頭函式沒有自己的 this，它用的是定義時外層的 this，bind、call、apply 都改不動。"
+  - "把方法拿出來當 callback 傳，this 就掉了。"
+faq:
+  - q: "this 到底指向誰？"
+    a: "一般函式的 this 是在呼叫的當下決定的，跟它寫在哪個物件裡面沒有關係。"
+  - q: "bind、call、apply 差在哪？"
+    a: "call 和 apply 會立刻執行函式，差別只在參數是一個一個傳還是用陣列傳；bind 不執行，而是回傳一個 this 固定好的新函式。"
+  - q: "什麼時候不要用箭頭函式？"
+    a: "物件的方法和需要拿到事件元素的 DOM 監聽函式，不要用箭頭函式。"
 legacyPath: /blogs/frontEnd/2019/20190520_1.html
 ---
 
-javascript 在執行 function 時，都會創造屬於該 function 的執行環境(execution contexts)，並會把 this 指向 function 所屬物件。call、apply、bind 三者都是 javascript function 的內建函式，他們可以強制修改執行環境的 this 與參數 。箭頭函數中的 this 會綁定為定義時所屬的執行環境的 this。
+寫 JavaScript 常常會用到 `this`，越寫越多之後，就會不知道它指到誰了。
 
-## this
+先講結論：一般函式的 this 是在呼叫的當下決定的，跟它寫在哪個物件裡面沒有關係。同一個函式，換一種呼叫方式，`this` 就跟著換。箭頭函式是例外，後面再講。
 
-javascript 常常會用到 this 作為當下執行物件的依據。當每個 function 執行時，他會創造執行環境、外部參照連結、變數環境、關鍵字 arguments 等等。和一個最重要的特殊關鍵字 this，this 在執行環境中，會指向該 function 的所屬物件，大致上分為以下幾種: 
+所以看到 `this` 不要先找函式定義在哪，先找它是在哪一行、用什麼方式被呼叫的。大致上有這幾種：
 
-1. 當作函數直接使用
-2. 當作方法使用
-3. DOM 物件的監聽函數
-4. 建構式使用
+1. 直接呼叫
+2. 當物件的方法呼叫
+3. DOM 事件的監聽函式
+4. 用 `new` 當建構函式
+5. 用 `bind`、`call`、`apply` 指定
 
-### 當作函數直接調用
-
-當作函數直接調用的情況下，函數 this 會指向全域的根物件(所屬物件)，在瀏覽器中，全域的根物件就是 windows。
+## 直接呼叫
 
 ```js
-function test () {
+function show() {
   console.log(this);
 }
-test();
 
-// Window {postMessage: ƒ, blur: ƒ, focus: ƒ, close: ƒ, parent: Window, …}
+show(); // 瀏覽器的非嚴格模式下是 window
 ```
-* 注意，若是在嚴格模式下，基於變數使用前需要先宣告的原則下，this 會是 undefined。
+
+嚴格模式下，直接呼叫的 `this` 是 `undefined`：
+
+```js
+function showStrict() {
+  'use strict';
+  console.log(this);
+}
+
+showStrict(); // undefined
+```
+
 :::tip
-任何情況下(除了嚴格模式)，若函數直接調用，裡面的 this 所指的一定是全域根物件。
+ES module（`<script type="module">`、打包工具處理的 `import` / `export`）和 `class` 的內容本來就是嚴格模式。現在的專案幾乎都是這種，所以直接呼叫拿到 `undefined` 才是比較常遇到的狀況。
 :::
 
-### 當作方法使用
+## 當物件的方法呼叫
 
-當作物件的方法直接使用，<span class="emphasis">這裡面的this就是方法執行時期的所屬物件。</span>
+用 `物件.方法()` 呼叫時，`this` 是點前面那個物件。
 
 ```js
-var father = {
+const father = {
   name: 'Eason',
-  say: function () {
-    console.log('Hi! I am ' + this.name);
-  }
-}
-father.say();
-
-// Hi! I am Eason
-```
-> 相同函數，不同的使用方式，他的 this 指向也會不同。如下:
-```js
-var name = 'global name';
-var sayHi = function () {
-  console.log('Hi! I am ' + this.name);
+  say() {
+    console.log(`Hi! I am ${this.name}`);
+  },
 };
-var father = {
+
+father.say(); // Hi! I am Eason
+```
+
+那把 `say` 拿出來存到變數再呼叫呢？
+
+```js
+'use strict';
+
+const father = {
   name: 'Eason',
-  say: sayHi
+  say() {
+    console.log(this);
+  },
 };
-sayHi();
-father.say();
 
-// Hi! I am global name
-// Hi! I am Eason
+const say = father.say;
+say(); // undefined
+father.say(); // { name: 'Eason', say: [Function] }
 ```
-直接使用 sayHi，this 指向的是全域物件，而當 sayHi 作為某個物件的方法使用時，this 則會指向該物件。 
 
-### DOM 物件的監聽函數
+還是同一個函式，但 `say()` 前面沒有點了，就回到直接呼叫的規則。
 
-作為 Dom 物件的監聽函數，函數所指向的 this 為該 Dom。但是若監聽的不是 Dom 物件，則視物件的定義來決定。
+## DOM 事件的監聽函式
+
+用 `addEventListener` 掛上去的一般函式，`this` 是掛監聽的那個元素，也就是 `event.currentTarget`。
 
 ```js
-var element = document.getElementById('test');
+const element = document.getElementById('test');
 
-function changeDOM() {
-  console.log(this);
+element.addEventListener('click', function (event) {
+  console.log(this === event.currentTarget); // true
   this.style.color = 'red';
-}
-
-element.addEventListener('click', changeDOM, false);  
-
-// id 為 test 的 dom 物件
+});
 ```
 
-### 建構式使用
+注意它不一定是 `event.target`。點到按鈕裡面的 `<span>` 時，`target` 是 `span`，`this` 還是按鈕。
 
-在建構式下，用 New 會產生新物件的 instance，會先把 this 指定給空物件，在裡面給定屬性值後，再把 this 指向該新物件。
+## 用 new 當建構函式
+
+`new` 會先建立一個新物件，把 `this` 指向它，函式跑完後回傳這個物件。
 
 ```js
-function Person(name, age){
-  this.name;
-  this.age;
+function Person(name, age) {
+  this.name = name;
+  this.age = age;
 }
-var jason = new Person('jason', 18);
 
-consloe.log(jason)//{name: 'jason',age: 18}
+const jason = new Person('jason', 18);
+console.log(jason); // Person { name: 'jason', age: 18 }
 ```
-這邊的 this 指的不會是全域根物件，而是指向 new 運算子運算後產生的新物件。
 
-## 巢狀裡的 this
+忘了寫 `new` 就變成直接呼叫：非嚴格模式會偷偷在全域長出 `name` 和 `age`，嚴格模式會直接丟 `TypeError`。用 `class` 的話，沒有 `new` 一定會報錯。
 
-在寫 JavaScript 的常常會用到 this，越寫越多之後，this 都會不知道指到誰了，來看看這很簡單的例子。
+## 巢狀函式裡的 this
 
 ```js
-var object = {
-  func1: function(){
-    console.log( this === object );
-    var func2 = function(){
-      // 這裡的 this 跟上層的是完全不一樣的東西
-      console.log( this === object );
+const object = {
+  func1: function () {
+    console.log(this === object); // true
+
+    const func2 = function () {
+      console.log(this === object); // false
     };
     func2();
-  }
+  },
 };
 
 object.func1();
-
-// true
-// false
-```
-當 func1 被執行後，他創造了屬於他的執行環境，並把 func1 的 this 指向所屬物件，也就是 object，所以第一個 console 會是 true。當執行到 func2 的時候，會同樣的創造屬於 func2 的執行環境，並把 func2 的 this 指向所屬物件，但這邊的 func2 並沒有明確的指出所屬物件是誰，在瀏覽器的環境下，預設指向的 this 就是全域根物件(window)，所以第一個 console 會是 false。
-* 在嚴格模式下，預設的 this 是 undefined。(無法自動指向全域根物件)
-
-### 使用上一層的 this
-
-我們要取父層的this的時候，都會先指定給一個變數(that、self、_this)，再用 scope chain 的方式來找到父層的 this，常用於 ajax 呼叫、Dom 物件監聽函數。
-
-```js
-// ajax 呼叫
-function parent() {
-	data: {},
-	function getData(){
-		var self = this; // 指定為一個變數參考
-		$.get('http://ajax.url', function(res){
-			self.data = JSON.parse(res);
-		});
-	}
-}
-
-// Dom 物件監聽函數
-function parent() {
-	data: {
-		name: 'Eason'
-	},
-	function changeData(){
-		var self = this; // 指定為一個變數參考
-		el.addEventListener("click", function(event) {
-			self.data.name = 'Woo Jason';
-		}, false);
-	}
-}
 ```
 
-## bind、apply and call
+`func1` 是用 `object.func1()` 呼叫的，所以 `this` 是 `object`。`func2` 是直接呼叫，它有自己的 `this`，不會繼承外面那一層。
 
-在 JavaScript 中，只要是 function 都會有這三個方法，讓我們可以控制 this 所指向的物件環境。
-
-:::tip
-> JavaScript function 的特殊性
-1. functions are objects 函數就是物件
-2. first-class 一等公民
-3. name property 名稱屬性，可有可無
-4. code property code 屬性，用小括號對可以 invoke 執行
-5. 內建一些特殊的方法：bind()、apply() and call() 
-:::
+以前的做法是先把外層的 `this` 存成變數（常見名稱是 `self`、`that`、`_this`），再靠 scope chain 拿到它：
 
 ```js
-// 傳入的物件
-var person = {
-	firstName: 'Eason',
-	lastName: 'Chang',
-	getFullName: function () {
-		return this.firstName + ' ' + this.lastName;
-	}
-};
-```
-
-###	bind()
-
-改變 function 執行時期 this 所指向的物件，並且回傳新的函數。第一個參數為「this」指向的物件，第二個參數開始則會依序傳入被呼叫的 function 內當作引數。可以依照需求作參數的傳入，若都不傳入，則會當作普通的函數使用(this 為所屬物件)。
-
-```js
-var logname = function(lang1,　lang2){
-    console.log('Logged: ' + this.getFullName());
-    console.log(this);
-    console.log('args: ' + lang1 + ' ' + lang2);
-}
-var logPersonName = logname.bind(person, 'English', 'Chinese');
-
-logPersonName();
-
-// Logged: Eason Chang
-// {firstName: "Eason", lastName: "Chang", getFullName: ƒ}
-// args: English Chinese
-```
-OR
-```js
-var logname = function(lang1, lang2){
-    console.log('Logged: ' + this.getFullName());
-    console.log(this);
-    console.log('args: ' + lang1 + ' ' + lang2);
-}.bind(person, 'English', 'Chinese'); // 回傳 this 指向 person 的新函數
-
-logname();
-
-// Logged: Eason Chang
-// {firstName: "Eason", lastName: "Chang", getFullName: ƒ}
-// args: English Chinese
-```
-
-### call()
-
-改變 function 執行時期this所指向的物件，並<span class="emphasis">立刻執行該函數</span>。第一個參數為「this」指向的物件，第二個參數開始則會依序傳入被呼叫的 function 內當作引數。可以依照需求作參數的傳入，若都不傳入，則會當作普通的函數使用(this 為所屬物件)。
-
-```js
-var logname = function(lang1, lang2){
-    console.log('Logged: ' + this.getFullName());
-    console.log(this);
-    console.log('args: ' + lang1 + ' ' + lang2);
+const user = {
+  name: 'Eason',
+  greetLater() {
+    const self = this;
+    setTimeout(function () {
+      console.log(self.name);
+    }, 100);
+  },
 };
 
-logname.call(person, 'English', 'Chinese'); // 立刻執行 this 指向 person 的新函數
-
-
-// Logged: Eason Chang
-// {firstName: "Eason", lastName: "Chang", getFullName: ƒ}
-// args: English Chinese
+user.greetLater(); // Eason
 ```
 
-### apply()
+舊專案裡很常看到。現在直接用箭頭函式就好。
 
-改變 function 執行時期this所指向的物件，並<span class="emphasis">立刻執行該函數</span>。第一個參數為「this」指向的物件，第二個為參數陣列，陣列元素會當作參數依序傳入該 function。可以依照需求作參數的傳入，若都不傳入，則會當作普通的函數使用(this 為所屬物件)。
+## bind、call、apply
+
+只要是函式都有這三個方法，讓你自己指定 `this`。call 和 apply 會立刻執行函式，差別只在參數是一個一個傳還是用陣列傳；bind 不執行，而是回傳一個 this 固定好的新函式。
 
 ```js
-var logname = function(lang1, lang2){
-    console.log('Logged: ' + this.getFullName());
-    console.log(this);
-    console.log('args: ' + lang1 + ' ' + lang2);
+const person = {
+  firstName: 'Eason',
+  lastName: 'Chang',
 };
 
-logname.apply(person, ['English', 'Chinese']); 
-
-// Logged: Eason Chang
-// {firstName: "Eason", lastName: "Chang", getFullName: ƒ}
-// args: English Chinese
-``` 
-
-### 使用情境
-
-#### 1. IIFE 運用
-
-```js
-(function(lang1, lang2){
-    console.log('Logged: ' + this.getFullName());
-    console.log(this);
-    console.log('args: ' + lang1 + ' ' + lang2);
-}).apply(person, ['English', 'Chinese']);
-
-
-(function(lang1, lang2){
-    console.log('Logged: ' + this.getFullName());
-    console.log(this);
-    console.log('args: ' + lang1 + ' ' + lang2);
-}).call(person, 'English', 'Chinese');
-
-``` 
-
-#### 2. fucntion borrowing 函數借用
-
-可以用 apply 或 call 改變執行時期 this 指向的物件，來借用別人的function
-
-```js
-var person2 = {
-	firstname: 'Eason',
-	lastname: 'Hao',
+function greet(greeting, mark) {
+  console.log(`${greeting}, ${this.firstName}${mark}`);
 }
 
-var myVal = person.getFullName.apply(person2); //向 person 借用 getFullName 函數
+greet.call(person, 'Hi', '!'); // Hi, Eason!
+greet.apply(person, ['Hello', '?']); // Hello, Eason?
 
-// Eason Hao
+const greetEason = greet.bind(person, 'Yo');
+greetEason('.'); // Yo, Eason.
+greetEason.call({ firstName: 'Amber' }, '~'); // Yo, Eason~
 ```
 
-#### 3. fucntion currying(bind 的應用)
+最後一行值得注意：`bind` 過的函式，之後再用 `call` 或 `apply` 也換不掉 `this`。唯一的例外是拿它去 `new`。
 
-利用 bind() 會回傳新的函數的特性，若有傳入參數，會設定為新的函數的永久參數值(預設參數)，之後呼叫函數傳入的參數就從未設定的參數傳入。
+第一個參數傳 `null` 或 `undefined` 的話，非嚴格模式會換成全域物件，嚴格模式就照原樣。
+
+### 借用別人的方法
 
 ```js
-function mutiply(a, b){
-    return a * b;
-}
+const person = {
+  firstName: 'Eason',
+  lastName: 'Chang',
+  getFullName() {
+    return `${this.firstName} ${this.lastName}`;
+  },
+};
 
-var multipleByTwo = mutiply.bind(this, 2); // 新的函數，第一個a參數永遠是 2
-console.log(multipleByTwo(3)); // 之後呼叫函數傳入的參數就從第二個傳入，因此 b = 3
-// 6
+const person2 = { firstName: 'Amber', lastName: 'Lin' };
 
-var multipleByThree = mutiply.bind(this, 3); // 新的函數，第一個 a 參數永遠是 3
-console.log(multipleByThree(4)); // 之後呼叫函數傳入的參數就從第二個傳入，因此 b=4
-// 12
-
-var multipleByALL = mutiply.bind(this, 3, 3);// 新的函數，第一個 a 參數永遠是 3 第二個 b 參數永遠是 3 
-console.log(multipleByALL(4)); // 之後呼叫函數傳入的參數就從第三個傳入
-// 9 
+console.log(person.getFullName.apply(person2)); // Amber Lin
 ```
 
-> fucntion currying定義
-Creating a copy of a function but with some preset parameters.Very useful in mathematical situations.
-複製一個新的函數，並設定預設參數。對於一些數學運算很有用。
+屬性名稱要對得上。`person2` 如果寫成小寫的 `firstname`，印出來會是 `undefined undefined`，而且不會報錯。
 
-## 箭頭函數的 this
+### 用 bind 預先填參數
 
-在 ES6 之後，出現了箭頭函數的函數表達式，他有更簡短的函數寫法，以及 this 的強制綁定。
-
-#### 更簡短的函數寫法
+`bind` 第二個之後的參數會固定在新函式上，呼叫時傳的值接在後面。
 
 ```js
-let greetingfunc = () => {
-	console.log('Hello');
+function multiply(a, b) {
+  return a * b;
 }
-greetingfunc();
 
-// Hello
+const double = multiply.bind(null, 2);
+console.log(double(3)); // 6
 ```
 
-若只有一個參數，可以省略小括號。(若沒有參數或兩個以上，則不能省略)
-```js
-let greetingfunc = name => {
-	console.log('Hello' + ' ' + name);
-}
-greetingfunc('world');
+這叫 partial application。很多文章（包括我原本這篇）把它叫做 currying，但 currying 指的是把多個參數的函式拆成一連串只吃一個參數的函式，兩件事不一樣。
 
-// Hello world
-```
+## 箭頭函式的 this
 
-若函數主體只有一行，可以直接 return 或執行，並省略大括號。
-```js
-let greetingfunc = name => console.log('Hello' + ' ' + name);
-greetingfunc('world');
-// Hello world
-```
+箭頭函式沒有自己的 this，它用的是定義時外層的 this，bind、call、apply 都改不動。
 
-#### this 的強制綁定
-
-在使用箭頭函數時，this 指向的對象在所函數定義時就固定了，永遠指向定義時執行環境的 this，而不會隨著使用情況而改變，也不能使用 bind、apply、call 來強制修改執行環境的this。
+差別在 `setTimeout` 裡面最明顯：
 
 ```js
-// 原本的 function
-let originFunc = function () {
-	console.log(this.name);  // data name
-	setTimeout(function () {
-		console.log(this.name) // global name
-	}, 100);
+const data = { name: 'data name' };
+
+function originFunc() {
+  setTimeout(function () {
+    console.log(this?.name); // 不是 data name
+  }, 100);
 }
 
-// 箭頭函式 Arrow function
-let arrowFunc = function () {
-	console.log(this.name);  // data name
-	setTimeout(() => {
-		console.log(this.name) // data name
-	}, 100);
+function arrowFunc() {
+  setTimeout(() => {
+    console.log(this.name); // data name
+  }, 100);
 }
 
-let name = 'global name';
-let data = {
-	name: 'data name'
-}
-
-arrowFunc.call(data);
 originFunc.call(data);
-
-// data name
-// data name
-// data name
-// global name
+arrowFunc.call(data);
 ```
 
-1. setTimeout 會等到 JavaScript enginee 執行完所有的程式後，才會從 Queue 中拿出來執行。
-2. 因為用 call 的緣故，我們知道兩個 function 執行時，this 都會指向 data 物件。
-3. 不同的地方在於執行 setTimeout 中的函式，在使用傳統函式的寫法時，因為它執行的時間點是在整個 javascript enginee 執行完後才執行，而環境會變成是 global environment，因此使用傳統函式時，這個 this 指向全域根物件 window 。
-4. 使用新的箭頭函式（arrow function）， this 所指向的對象不會改變，還是 data。
+`originFunc` 裡的 callback 是時間到了才被 `setTimeout` 呼叫，跟當初的 `call(data)` 已經沒有關係。瀏覽器裡它的 `this` 是 `window`（嚴格模式也一樣），Node.js 裡是那個 Timeout 物件。箭頭函式的 callback 沒有自己的 `this`，往外找到的就是 `arrowFunc` 的 `this`。
 
-##### 來源：
-1. [克服javascript](https://www.udemy.com/javascriptjs/learn/v4/content)
-2. [IT 好文](https://ithelp.ithome.com.tw/articles/10193193)
-3. [this-keyword-call-apply-bind](https://tylermcginnis.com/this-keyword-call-apply-bind-javascript/)
-3. [阮一峰 - ECMAScript 6 入門](http://es6.ruanyifeng.com/#docs/function#%E7%AE%AD%E5%A4%B4%E5%87%BD%E6%95%B0)
+### 什麼時候不要用
+
+物件的方法和需要拿到事件元素的 DOM 監聽函式，不要用箭頭函式。
+
+```js
+const counter = {
+  count: 0,
+  add: () => {
+    console.log(this === counter); // false
+  },
+};
+
+counter.add();
+```
+
+物件的 `{}` 不會產生新的 `this`，所以這個箭頭函式拿到的是更外層的 `this`。
+
+## class 裡最常掉 this 的地方
+
+把方法拿出來當 callback 傳，this 就掉了。
+
+```js
+class Counter {
+  count = 0;
+
+  add() {
+    this.count += 1;
+  }
+}
+
+const counter = new Counter();
+const add = counter.add;
+add(); // TypeError: Cannot read properties of undefined (reading 'count')
+```
+
+`button.addEventListener('click', counter.add)` 也是同樣的問題，只是那時 `this` 會是按鈕，不報錯但加錯地方。兩種解法：
+
+```js
+class Counter {
+  count = 0;
+
+  add() {
+    this.count += 1;
+  }
+
+  addArrow = () => {
+    this.count += 1;
+  };
+}
+
+const counter = new Counter();
+
+const bound = counter.add.bind(counter);
+bound();
+
+const arrow = counter.addArrow;
+arrow();
+
+console.log(counter.count); // 2
+```
+
+`bind` 的寫法，方法仍然在 prototype 上。箭頭函式的 class field 寫起來短，代價是每個 instance 都有一份自己的函式。
+
+訂正：修正了建構函式沒有賦值、`apply` 借用方法的屬性大小寫、`setTimeout` 範例的輸出結果，以及把 partial application 稱為 currying 的地方。
+
+參考資料：
+
+1. [MDN：this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this)
+2. [MDN：Function.prototype.bind()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind)
+3. [MDN：箭頭函式](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions)
+4. [克服 JavaScript（Udemy 課程）](https://www.udemy.com/javascriptjs/learn/v4/content)
+5. [Understanding the "this" keyword, call, apply, and bind](https://tylermcginnis.com/this-keyword-call-apply-bind-javascript/)

@@ -1,147 +1,108 @@
 ---
 title: Docker 基本概念與指令
 date: 2021-06-06
+updated: 2026-12-26
 topic: 後端
 tags:
   - Docker
-summary: 透過操作 Docker 指令，可以創造、執行 image 等。已經介紹過 Docker 發展的歷史了，這次就來好好的說明如何使用吧。
+summary: 映像檔、容器、倉庫是什麼，常用的 docker 指令怎麼下，最後跑一個 nginx 練習。
 keyPoints:
-  - "Docker 映像檔是一個模板，是來產生容器實體。"
-  - "容器是用映像檔建立出來的執行實例。它可以被啟動、開始、停止、刪除。"
-  - "倉庫（Repository）是集中存放映像檔檔案的場所"
+  - "Docker 映像檔是一個模板，用來產生容器。"
+  - "容器是用映像檔建立出來的執行實例，可以被建立、啟動、停止、刪除。"
+  - "容器裡的主程序結束，容器就停了，但不會自己消失。"
+faq:
+  - q: "容器執行完為什麼馬上就停了？"
+    a: "容器裡的主程序結束，容器就停了，但不會自己消失。"
 legacyPath: /blogs/backEnd/2021/20210606_1.html
 ---
 
-透過操作 Docker 指令，可以創造、執行 image 等。已經介紹過 Docker 發展的歷史了，這次就來好好的說明如何使用吧。
-
+Docker 的歷史和為什麼要用它，在[上一篇](/articles/docker-intro)講過了，這次來說明怎麼操作。
 
 ![Docker 標誌](/images/posts/docker-intro/01.png)
 
-##  Docker 基本概念
+## 三個名詞
 
-### 映像檔 Image 
+**映像檔（image）**：Docker 映像檔是一個模板，用來產生容器。一個映像檔裡可以是一個完整的網頁服務、MySQL 資料庫或一套 Ubuntu 的使用者空間。想跑 Node.js 程式，直接到 Docker Hub 抓 `node` 映像檔就好，不用自己打包執行環境。也可以寫 [Dockerfile](/articles/dockerfile-instructions) 自己做。
 
-Docker 映像檔是一個模板，是來產生容器實體。例如：一個映像檔裡可以包含一個完整的網頁服務、一個 MYSOL 資料庫服務、或是一個 Ubuntu 作業系統。
-透過 Image，我們可以快速的產生可以執行應用程式的容器。而 Docker 映像檔可以透過撰寫由命令行構成的 Dockerfile 輕鬆建立，或甚至可以從公開的地方下載已經做好的映像檔來使用。
-舉例來說，如果我今天想要一個 node.js 的執行環境跑我寫好的程式，我可以直接到上 DockerHub 找到相對應的 node.js 映像檔 ，而不需要自己想辦法打包一個執行環境。
+**容器（container）**：容器是用映像檔建立出來的執行實例，可以被建立、啟動、停止、刪除。容器之間彼此隔離，可以想成一個程式加上它需要的簡易版 Linux 環境。映像檔是唯讀的，容器啟動時會在最上面疊一層可寫層。隔離不等於絕對安全，來路不明的映像檔不要亂跑。
 
-### 容器 Container
+**倉庫（repository）和 registry**：repository 是同一個映像檔不同版本（tag）的集合，registry 是放很多 repository 的伺服器。最大的公開 registry 是 Docker Hub。用法跟 GitHub 很像，靠 `push`、`pull` 上傳下載。
 
-容器是用映像檔建立出來的執行實例。它可以被啟動、開始、停止、刪除。每個容器都是相互隔離、保證安全的平台。
-可以把容器看做是一個執行的應用程式加上執行它的簡易版 Linux 環境（包括 root 使用者權限、程式空間、使用者空間和網路空間等）。
-另外要注意的是，Docker 映像檔是唯讀（read-only）的，而容器在啟動的時候會建立一層可以被修改的可寫層作為最上層，讓容器的功能可以再擴充。
+## 常用指令
 
-### 倉庫 Repository
-
-倉庫（Repository）是集中存放映像檔檔案的場所，也可以想像成存放蛋糕模具的大本營。倉庫註冊伺服器（Registry）上則存放著多個倉庫。
-最大的公開倉庫註冊伺服器是上面提到過的 Docker Hub，存放了數量龐大的映像檔供使用者下載，我們可以輕鬆在上面找到各式各樣現成實用的映像檔。
-而 Docker 倉庫註冊伺服器的概念就跟 Github 類似，你可以在上面建立多個倉庫，然後透過 push、pull 的方式上傳、存取。
-
-
-
-## Docker 基本指令
-
-#### 列出當下所有 images
-
-```
-docker images
+```bash
+docker images      # 本機有哪些映像檔
+docker ps          # 正在執行的容器（等於 docker container ls）
+docker ps -a       # 所有容器，包含停掉的
 ```
 
-#### 列出當下所有執行的容器
+### 執行一個映像檔
 
-```
-docker container ls
+格式是 `docker run [選項] 映像檔 [指令]`（`docker container run` 的簡寫）。
 
-// 簡寫
-docker ps
-```
-
-#### 列出當下所有容器(無論是否執行)
-
-```
-docker ps -a
+```bash
+docker run --name hello alpine ls /
 ```
 
-#### 執行某支 image 檔案
+這會用 `alpine` 建一個叫 `hello` 的容器，列出根目錄後結束。容器裡的主程序結束，容器就停了，但不會自己消失。用 `docker ps -a` 還看得到它，之後要用同一個名字得先 `docker rm hello`。只想跑完就丟，加 `--rm`：
 
-docker run [options] [image] [command]
-
-```
-docker container run --name <name> <image> ls /
+```bash
+docker run --rm alpine ls /
 ```
 
-1. name: container 執行的名稱
-2. image: 想要執行的 image 名稱
-3. ls /: 列出容器內容的所有檔案
+### 互動模式
 
-* 可以簡化成 `docker run`
-* 如果 container 裡面沒有程序需要一直跑的話，執行完一次就會清空。
-
-#### -it 使用者互動模式
-
-```
-docker run -it --name <name> <image> /bin/sh
+```bash
+docker run -it --rm alpine sh
 ```
 
-1. -i: interactive mode, 讓操作者擁有互動模式
-2. -t: terminal, 讓操作者可以使用終端機操作 intance
-3. `/bin/sh`: 進入 Linux 的終端機指令。
+`-i` 保持標準輸入開著，`-t` 分配一個終端機，合起來就能像進到一台機器一樣操作。`exit` 離開後容器就停了。
 
-* 當離開之後，因為沒有持續在執行的程序，所以 container 又會清空。
+### 背景執行
 
-#### Daemon 模式
-
-Docker 除了支援互動模式外，也可以直接在設計好的 docker 中，以 daemon 方式來執行 daemon mode，讓 container 可以持續在背景程序執行。
-
-```
-docker run -d --name <name> <image> tail -f /dev/null
+```bash
+docker run -d --name idle alpine tail -f /dev/null
 ```
 
-1. -d: 需要搭配帶入的指令或是 dockerfile 中的 CMD 或是 ENTRYPOINT 來啟動 intsance。
-2. `tail -f /dev/null`：Linux 指令，持續監看 /dev/null 的資料夾檔案並輸出到 log。
+`-d` 是丟到背景。`tail -f /dev/null` 是個常見的小招：它永遠等不到東西、也不會結束，容器就一直活著，方便你進去摸。正式的服務（像 nginx）本身就會一直跑，不需要這招。
 
-因為 tail 指令會持續執行間看程序，所以 container 在跑完指令後不會清空，服務會一直存在。
+### 進到執行中的容器、看 log
 
-
-#### 進入到正在執行的 container 環境操作指令
-
-docker exec [container-id] [command]
-
-```
-docker exec -it <container-id> /bin/sh
+```bash
+docker exec -it idle sh
+docker logs idle
 ```
 
-1. exec: 進入到指定的容器執行指令操作
-2. 因為 `/bin/sh` 是持續要跟 container 進行互動，所以要加上 -it，不然跑完一次指令就要在執行一次 exec。
+`exec` 是在已經執行中的容器裡再跑一個指令。服務起不來的時候，第一件事就是看 `docker logs`。
 
-#### 停止 container 執行
+### 停止與刪除
 
-docker stop [container-id]
-
-#### 刪除 container
-
-docker rm [container-id]
-
-#### 刪除 image
-
-docker rmi [image-name]
-
-### 簡單執行 nginx 環境練習
-
-###### 抓取 nginx image
-
-```
-docker pull nginx:latest
+```bash
+docker stop idle       # 停止容器
+docker rm hello idle   # 刪除容器
+docker rmi alpine      # 刪除映像檔
 ```
 
-###### 開啟容器執行 image
+還有容器在用的映像檔刪不掉，要先把容器刪掉。
 
+## 練習：跑一個 nginx
+
+```bash
+docker pull nginx:alpine
+docker run -d -p 8081:80 --name web nginx:alpine
 ```
-docker run -d -p 8081:80 --name tes-name nginx
+
+`-p 8081:80` 是把主機的 8081 接到容器的 80。打開 `http://localhost:8081` 就能看到 nginx 歡迎頁。
+
+想換成自己的網頁，用 `-v` 把主機的資料夾掛進去（主機路徑在前、容器路徑在後）：
+
+```bash
+mkdir site && echo '<h1>hello docker</h1>' > site/index.html
+docker run -d -p 8082:80 -v "$PWD/site:/usr/share/nginx/html:ro" --name web2 nginx:alpine
 ```
 
-1. -p: [external-port]:[internal-port]: 聯繫內部與外部網路的 port number。
-2. -p: [external-port]:[internal-port]/udp: 使用 udp port。
-3. -v: [external-folder-path]:[external-folder-path]: 掛載執行主機的目錄位置給 instance 使用。
+玩完收掉：`docker rm -f web web2`。
 
-這樣就可以在 localhost:8081 網頁開啟 nginx 歡迎頁面囉。
+---
+
+訂正：舊版說容器跑完會自動清掉（要加 `--rm` 才會），`-v` 的格式也寫錯了。

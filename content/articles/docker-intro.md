@@ -1,98 +1,150 @@
 ---
 title: Docker 介紹
 date: 2021-04-25
+updated: 2026-12-26
 topic: 後端
 tags:
   - Docker
-summary: Docker 是一個很偉大的技術，讓應用程式的分配、佈署和管理都得到以前沒有得效率。Docker 專案的目標是實作輕量級的作業系統虛擬化解決方案，基礎是 Linux 容器（LXC）等技術。容器的使用，讓傳統的虛擬機望其項背，一台主機上又可以執行多個 Docker 容器，基本不消耗額外的系統資源，使得應用的效能很高。
+summary: Docker 把程式和它需要的環境打包成 image，再用 container 跑起來。這篇從「一台主機跑多個服務會互相影響」講起，比較實體機、VM、容器，最後用一個十行左右的 Node.js 範例走一次 build 和 run。
 keyPoints:
-  - "一種容器化技術，透過軟體的方式，有效的分配 O.S 的資源，讓每個應用程式可以獨立運作、彼此獨立。"
-  - "Docker 專案的目標是實作輕量級的作業系統虛擬化解決方案，基礎是 Linux 容器（LXC）等技術。"
+  - "container 是一個被隔離起來的 process，跟同一台機器上的其他 container 共用 kernel。"
+  - "image 是打包好的唯讀範本，container 是拿 image 跑起來的實例。"
+  - "在 macOS 和 Windows 上跑 Linux container，Docker Desktop 會在背後開一台 Linux VM。"
 faq:
-  - q: "什麼是 Docker？"
-    a: "一種容器化技術，透過軟體的方式，有效的分配 O.S 的資源，讓每個應用程式可以獨立運作、彼此獨立。"
+  - q: "Docker 和虛擬機差在哪？"
+    a: "VM 每台都有自己的 kernel 和完整的作業系統；container 是一個被隔離起來的 process，跟同一台機器上的其他 container 共用 kernel。"
+  - q: "image 和 container 是什麼關係？"
+    a: "image 是打包好的唯讀範本，container 是拿 image 跑起來的實例。"
+  - q: "同一個 image 是不是到哪裡都能跑？"
+    a: "不一定，image 有分作業系統和 CPU 架構，在 arm64 的 Mac 上建的 image，直接放到 amd64 的伺服器會跑不起來。"
 legacyPath: /blogs/backEnd/2021/20210425_1.html
 ---
 
-Docker 是一個很偉大的技術，讓應用程式的分配、佈署和管理都得到以前沒有得效率。Docker 專案的目標是實作輕量級的作業系統虛擬化解決方案，基礎是 Linux 容器（LXC）等技術。容器的使用，讓傳統的虛擬機望其項背，一台主機上又可以執行多個 Docker 容器，基本不消耗額外的系統資源，使得應用的效能很高。
+程式在我電腦上能跑，換一台機器就壞了。或是同一台主機放了好幾個服務，其中一個出事，其他的跟著遭殃。Docker 要解決的大概就是這類問題：把程式和它需要的環境一起打包，搬到哪裡都用同一包跑起來，彼此又不會互相干擾。
 
 ![Docker 標誌](/images/posts/docker-intro/01.png)
-## 什麼是 Docker
 
-一種容器化技術，透過軟體的方式，有效的分配 O.S 的資源，讓每個應用程式可以獨立運作、彼此獨立。
-## 部署演進史
-### 問題起源：
+## 部署是怎麼演進過來的
 
-在一台主機上的 O.S 佈署多個應用程式，但當一個應用程式壞掉或出問題了，因為是共享 O.S 的關係，導致連帶影響其他正常的應用程式，出現服務中斷或是主機壞掉等問題。
-### 解決方式：
+起點很單純：一台主機、一套作業系統、上面裝好幾個應用程式。大家共用同一份套件和設定，版本會打架，某個程式把記憶體吃光，其他的也一起倒。
 
-1. 傳統主機模式
-2. VM模式
-3. <span class="emphasis">容器模式</span>
-#### 傳統主機模式
+那要怎麼隔開？
 
-透過一台主機一個作業系統一個應用程式的配置，可以有效的阻止當一個應用程式壞掉時，導致其他應用程式也被連帶影響。
+### 一個應用程式配一台主機
 
-> 缺點：耗費資源，浪費錢。
-#### Virtual Machine 模式
+最直接的做法。彼此完全不影響，缺點是貴，機器大部分時間都閒著。
 
-透過 Hypervisor 提供虛擬化的技術，讓一台主機上實現多個 O.S，並每個 O.S 配置一個應用程式，讓各個應用程式彼此獨立運作。
+### 虛擬機（VM）
 
-> 缺點：每一個 application 都要重新啟動一個 VM 並用一個 OS 來作前置動作，也是很耗費資源，通常會導致部署時間長。
-#### <span class="emphasis">容器模式</span>
+用 Hypervisor 在一台實體機上切出好幾台虛擬機，每個應用程式住一台。隔離做得很好，代價是 VM 每台都要開一套完整的作業系統，開機要時間，光是作業系統就吃掉不少記憶體和硬碟。
 
-透過 Docker engine，分配作業系統的資源給需要的容器，例如記憶體、CPU 或是硬體空間等。
+### 容器
 
-> 優點：容器是用軟體製造的虛擬空間，跟<span class="emphasis">一個 OS </span>要資源，而同時每個容器間彼此獨立。
-## 三大功用
-### 簡化佈署流程
+差別在這裡：VM 每台都有自己的 kernel 和完整的作業系統；container 是一個被隔離起來的 process，跟同一台機器上的其他 container 共用 kernel。在 Linux 上，靠 kernel 本身的 namespaces 決定它看得到什麼（自己的檔案系統、網路、process 清單），靠 cgroups 限制它能用多少 CPU 和記憶體。
 
-一般佈署流程是先拿到程式碼，再來建立環境，最後用指令讓程式碼跑起來。
+因為不用開整套作業系統，啟動通常是秒級的事，同一台機器能放的數量也比 VM 多很多。
 
-![示意圖：部署前需要程式碼、環境安裝與安裝指令](/images/posts/docker-intro/02.png)
+那 VM 是不是可以丟了？沒有。共用 kernel 代表隔離沒有 VM 那麼硬，要跑不信任的程式、或需要不同 kernel 的時候，還是得用 VM。實務上很常見的是兩個一起用：雲端開 VM，VM 裡面跑容器。
 
-缺點：
+我原本這篇寫 Docker 是建立在 Linux 容器（LXC）上面。最早期確實是，但 Docker 0.9 之後就改用自己的實作，現在底下是 containerd 和 runc。
 
-1. 安裝環境耗費很多時間。
-2. 安裝指令可能會有很多人為失誤，一次啟動就要好幾十個指令。
+## Dockerfile、image、container
 
-透過 Docker 可以把這三個步驟一次包裝成一個程式佈署包。之後只要一個指令把佈署包的內容跑起來就好，既能避免使用有很又效率。
+這三個東西的關係弄清楚，後面就順了。
 
-![示意圖：簡化部署流程，Docker 把程式碼、環境與指令打包成部署包](/images/posts/docker-intro/03.png)
-### 跨平台佈署
+![流程圖：Dockerfile 經 build 產生 image，再 run 成 container](/images/posts/docker-intro/02.svg)
 
-無論是 Linux、MacOS 或是 Windows 只要透過 Docker engine 建立容器，就可以在容器內產生相同環境來佈署同一個程式佈署包的內容。
+- Dockerfile 是一份文字檔，寫著怎麼把環境做出來。
+- image 是打包好的唯讀範本，container 是拿 image 跑起來的實例。
+- 同一個 image 可以開很多個 container。
 
-而程式佈署包可以上傳到 Docker Hub (雲端空間)，只要下載下來就可以在不同平台上佈署。
+如果要打比方，Dockerfile 是食譜，image 是照食譜做好、冷凍起來的料理，container 是加熱上桌的那一份。
 
-![示意圖：跨平台部署，Docker Hub 上的映像檔可在 Linux、Windows、MacOS 執行](/images/posts/docker-intro/04.png)
-### 建立乾淨測試環境
+## 實際跑一次
 
-同樣我們也可以運用在資料庫的打包方面，測試資料、資料庫安裝以及 SQL 安裝指令，只需要透過 Docker 打包成一個資料庫佈署包。
+光看圖很空，直接來。先裝好 Docker，然後開一個空資料夾放兩個檔案。
 
-現在我們有程式佈署包以及資料庫佈署包，就可以透過容器開啟一個全新的環境進行測試，測試完畢後在清空環境釋放資源。
+`server.js`：
 
-當發布不同版本的應用軟體時，一個指令就可以跑完整個測試流程。
+```javascript
+const http = require('node:http');
 
-![示意圖：用 Docker 建立乾淨的測試環境，測試完就清空](/images/posts/docker-intro/05.png)
-## 不同作業系統安裝 Docker 方式
-### Linux
+http
+  .createServer((req, res) => {
+    res.end(`Hello from Node ${process.version}\n`);
+  })
+  .listen(3000);
+```
 
-安裝完 Docker Engine 後，Linux 可以透過 Linux Container 管理並分配 Docker Container 的資源。
+`Dockerfile`：
 
-因此作業系統如果是 Linux 只需要去安裝 Docker Engine，就可以使用容器化技術了。
-### MacOS & Windows
+```dockerfile
+FROM node:24-alpine
+WORKDIR /app
+COPY server.js .
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
 
-因為 MacOS 和 Windows 的作業系統底層沒有提供像是 Linux Container 來跟 Docker Engine 溝通，但我們可以透過虛擬機的方式，無論是安裝 Virtual Box 或是 MacOS & Windows 原生提供的虛擬機技術，都要在上面建立 Linux 的虛擬環境，透過這個環境就可以使用 Docker Engine。
+建 image，然後跑起來：
 
-![層級圖：Windows 或 MacOS 上經由 Hypervisor、VM、Linux 執行 Docker Engine 與容器](/images/posts/docker-intro/06.png)
-## Dockerfile、Docker image & Docker Container
+```shellscript
+docker build -t hello-node .
+docker run -d --rm -p 3000:3000 --name hello hello-node
+curl http://localhost:3000
+```
 
-最後我們先來簡單了解一下 Dockerfile、Docker image 和 Docker Container，這三者間的關係。
+會看到 `Hello from Node v24...`。電腦上就算沒裝 Node.js 也一樣，因為 Node.js 在 image 裡面。`-p 3000:3000` 是把主機的 3000 port 接到 container 的 3000 port；`EXPOSE` 只是註明用途，沒有 `-p` 外面一樣連不到。用完收掉：
 
-![流程圖：Dockerfile 產生 Docker Image，再執行成 Docker Container](/images/posts/docker-intro/07.png)
+```shellscript
+docker stop hello
+```
 
-我們可以把 Dockerfile 看成一個工廠，而這個工廠需要產生一個產品，需要原料，這些原料包含 source code、base image 以及 other inputs，當 Dockerfile 拿到這些原料之後，會去產出一個叫做 docker image 的產品，當我們拿到了 docker image 之後，實際的部署運用會放到一個叫做 docker container 的虛擬空間中運行，這樣我們就可以去使用這個 docker image 產品所提供的相關功能。以上我們就了解了 dockerfile docker image 以及 docker container 這三者彼此的階層關係。
-##### 來源：
-1. [《Docker —— 從入門到實踐­》正體中文版](https://philipzheng.gitbook.io/docker_practice/)
-2. [Docker 部署入門完全指南-圖片速學攻略](https://hahow.in/courses/5df27f1fa5ee510022a08500/discussions)
+想看它是不是真的共用 kernel，停掉之前可以跑 `docker exec hello uname -r`。在 Mac 上用 Docker Desktop 跑，印出來的是一個結尾為 `linuxkit` 的 Linux 版本號，不是 macOS 的。為什麼？往下看。
+
+## Linux、macOS、Windows 上有什麼差
+
+Linux 上裝 Docker Engine 就能直接用，容器用的是這台機器的 kernel。
+
+Linux container 需要 Linux kernel，所以在 macOS 和 Windows 上跑 Linux container，Docker Desktop 會在背後開一台 Linux VM。Windows 上現在建議走 WSL 2。Windows 另外有原生的 Windows container，不過大部分專案用的是 Linux container。
+
+![層級圖：Windows 或 macOS 上經由 Hypervisor、虛擬機、Linux 執行 Docker Engine 與容器](/images/posts/docker-intro/03.svg)
+
+## 拿來做什麼
+
+### 簡化部署
+
+以前部署是先拿到程式碼，再裝環境，最後下指令讓它跑起來。
+
+裝環境很花時間，指令一多又容易打錯。用 Docker 的話，這三件事在 build image 的時候做完，部署的機器只要把 image 拉下來跑。
+
+### 在不同機器上用同一包
+
+image 可以推到 Docker Hub 或公司自己的 registry，別台機器拉下來就能跑。
+
+![示意圖：build 一次推到 registry，開發、測試、正式機各自拉下來](/images/posts/docker-intro/04.svg)
+
+這裡有個坑。同一個 image 是不是到哪裡都能跑？不一定，image 有分作業系統和 CPU 架構，在 arm64 的 Mac 上建的 image，直接放到 amd64 的伺服器會跑不起來。要在建的時候指定平台，例如 `docker build --platform linux/amd64`，或建一個同時包含兩種架構的 [multi-platform image](https://docs.docker.com/build/building/multi-platform/)。
+
+### 乾淨的測試環境
+
+資料庫也可以這樣處理。把資料庫、初始化的 SQL 和測試資料準備好，要測的時候開一組全新的容器，測完整個丟掉，下次又是一樣的起點。
+
+反過來說，container 裡寫入的資料，刪掉 container 就沒了。要留下來的東西要放 volume。
+
+## 什麼時候不一定需要
+
+一個純靜態網站丟到靜態託管服務就好；一個只有自己在跑的小腳本，也不用特別包一層。服務有好幾個、多人開發、或部署的機器不只一台的時候，Docker 省下的時間才明顯。
+
+下一步可以看 [Dockerfile 指令](/articles/dockerfile-instructions)和 [Docker 基本指令](/articles/docker-basic-commands)。
+
+訂正：更正了「Docker 以 LXC 為基礎」、「同一個映像檔可以跨所有平台」和「幾乎不消耗額外資源」的說法。
+
+參考資料：
+
+1. [Docker 官方文件：Docker overview](https://docs.docker.com/get-started/docker-overview/)
+2. [Docker 官方文件：What is a container?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/)
+3. [《Docker：從入門到實踐》正體中文版](https://philipzheng.gitbook.io/docker_practice/)
+4. [Hahow 課程：Docker 部署入門完全指南](https://hahow.in/courses/5df27f1fa5ee510022a08500/discussions)
+
+第 3、4 項是原文列的來源。

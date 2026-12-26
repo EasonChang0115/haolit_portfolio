@@ -1,104 +1,77 @@
 ---
 title: 輸入網址後，瀏覽器經歷了什麼？
 date: 2023-01-15
+updated: 2026-12-26
 topic: 前端
 tags:
   - performance
-summary: 「輸入網址後，瀏覽器經歷了什麼？」這個問題，從以前到現在，抑或是面試時，時常就會被翻出來討論，這牽扯到的範圍可以深可以淺。了解這塊的前端工程師，可以在開發上，針對效能的優化有大大的幫助，每當問到同樣問題時，你腦海裡的解答會是什麼，當學得越來越多時，這份答案卷可以一張 A4 紙都寫不完。
+summary: 面試常考題。從解析網址、快取、DNS、TCP 與 TLS、HTTP 回應，一路到畫面渲染，每一段可以優化什麼。
 keyPoints:
   - "HTML 解析完會變成 DOM Tree"
   - "版面配置 Layout 決定出每個元素在頁面上的位置"
   - "最後經過 Paint 將計算結果轉為實際的像素，繪製在畫面上"
+faq:
+  - q: "快取命中時還會送請求嗎？"
+    a: "還新鮮的快取直接拿來用，連請求都不送。"
 legacyPath: /blogs/frontEnd/2023/20230115_1.html
 ---
 
-這個問題很開放，面試官常常利用這個問題來理解面試者的程度。那我們到底了解多少，以及在未來可以優化的東西有多少，透過這一篇的討論，希望能讓技能更趨於完整，將來遇到類似的問題，都可以侃侃而談、信手捻來。
+「輸入網址後，瀏覽器經歷了什麼？」這個問題從以前到現在，面試時常常被翻出來問，因為它可深可淺。我們到底了解多少、以後可以優化的地方有多少？學得越多，這份答案卷一張 A4 越寫不完。
 
-![大型架構圖：從客戶端、網路、快取到伺服器與資料庫的網站運作全貌](/images/posts/what-happens-after-url/01.png)
+這裡走一遍主要路線，不追求寫完。
 
-前端做出來的網頁，只是在整個網路應用的一部份。
+![流程圖：解析網址、查快取、DNS 查詢、建立連線、HTTP 請求回應、解析、Layout、Paint](/images/posts/what-happens-after-url/01.svg)
 
-當使用者在瀏覽器網址列輸入網址並按下 Enter 之後，瀏覽器到底做了什麼？可以分為以下幾點做討論，每一點都是可以單獨再討論的，這邊就簡單的列舉並解釋：
+## 一、誰在做事
 
-* 一、瀏覽器內部工作分配
-* 二、網路連線
-* 三、伺服器處理請求並返回 HTTP 回應
-* 四、HTTP 快取
-* 五、瀏覽器解析與渲染頁面
+現在的瀏覽器是多程序（multi-process）架構：Browser process、Renderer process、GPU process、Network service 等等，每個 process 裡又有好幾條 thread。分開的好處是一個分頁掛掉不會拖垮整個瀏覽器。
 
-## 一、瀏覽器內部工作分配
+你在網址列按下 Enter，Browser process 先判斷這是網址還是搜尋字串。是網址就解析出協定、主機、路徑。
 
-### 執行緒
+## 二、先看快取
 
-瀏覽器早期的單一 process，到現在的多程序（multi-process）的架構，因此會由一個以上的 process 來分工完成任務。而每個 process 又會自己的工作分成多個 thread 來協助執行。
+網路請求能省就省。瀏覽器依照之前回應的 `Cache-Control`、`Expires` 判斷手上的副本還能不能用。還新鮮的快取直接拿來用，連請求都不送。過期了但有 `ETag` 或 `Last-Modified`，就帶著去問伺服器，沒變的話回 `304`，不用重新下載內容。如果網站有 Service Worker，它還可以在這之前攔截請求。
 
-不同的 process 負責的功能也不相同，Browser process、Renderer process、Plugin process、GPU process 等。
+順帶一提，不是只有 `200` 能快取，`301`、`404` 這些在某些條件下也可以。
 
-### 解析 URL
+## 三、DNS：問 IP
 
-當使用者輸入網址後，瀏覽器會先解析是否需要下載資源，根據 header 的 expires 和 cache-control 判斷是否命中，如果命中，則直接從緩存獲取資源，不會發送請求。接者看是否可以盡可能地減少請求的數目，讓關鍵渲染次數減少，縮短關鍵路徑長度。
+網址裡是網域名稱，要先換成 IP。瀏覽器和作業系統各有快取，沒有的話問 DNS resolver；resolver 也沒有，才一層一層問：根伺服器、頂級域（例如 `.tw`）、最後是管這個網域的權威伺服器。
 
-## 二、網路連線
+## 四、建立連線
 
-當決定要跟伺服器要資料後，Network Thread 才會進行資料請求，如果說伺服器位置是放置的 Domain 也就是域名非 IP 位址。則就需要向 DNS 做解析，以得到真正的 IP 位址，接者才回進行 TCP/IP 連線，來請求檔案資源。
+`http` 和 `https` 傳統上都跑在 TCP 上。TCP 用三次握手建立連線：
 
-### DNS 解析
+![時序圖：Client 送 SYN，Server 回 SYN＋ACK，Client 再送 ACK](/images/posts/what-happens-after-url/02.svg)
 
-這一步驟其實蠻簡單的，就是向 Domain Server 要這個域名的真實 IP 位址。
+`https` 再加一次 TLS 握手，確認憑證、協商金鑰（現在說 SSL 多半指的是 TLS）。結束連線時是四次揮手。
 
-不過在要求 IP 位址之前，還是會先進行 DNS 快取查詢的動作。
+HTTP/3 則換了一條路，跑在基於 UDP 的 QUIC 上，傳輸和加密的握手合在一起，少了來回次數。
 
-![示意圖：瀏覽器透過 DNS 伺服器逐層查詢 google.com.tw 的 IP 位址](/images/posts/what-happens-after-url/02.jpg)
+## 五、請求與回應
 
-### 建立 TCP/IP
+瀏覽器送出請求，伺服器回應狀態碼、標頭和內容。在開發者工具的 Network 面板可以看到 Request URL、Method、Status Code、Remote Address，以及回應標頭裡的快取策略、`Content-Type`。瀏覽器會依類型決定怎麼處理，也會做安全檢查，例如惡意網站警告、跨來源讀取限制。
 
-TCP/IP 是網路上的一種通訊協定，用於在不同設備或環境間傳送訊息。主要是針對 http 與 https 進行，兩者主要差別在於 https 會先使用 SSL 加密後再進行 TCP 傳送。
+## 六、解析與渲染
 
-TCP/IP 會經由三次握手建立連線，再經由四次揮手斷開連線（[延伸閱讀](https://pjchender.dev/internet/internet-tcp-ip-1/))。
-
-![時序圖：TCP 三次握手，依序傳送 SYN、SYN＋ACK、ACK](/images/posts/what-happens-after-url/03.jpg)
-
-## 三、伺服器處理請求並返回 HTTP 回應
-
-當三次握手成立後，Server 就會對 Client 端傳送要求的檔案。瀏覽器會針對不同類型的資料進行處理。而詳細的回應資訊會在 response header 裏面：
-
-![開發者工具截圖：請求的 General 區塊顯示網址、GET 方法與狀態碼 200](/images/posts/what-happens-after-url/04.png)
-
-這是一個商城請求的回應內容，
-
-* Request URL：請求位置。
-* Request Method：請求方式，例如：GET、POST、OPTIONS、PUT、HEAD、DELETE、CONNECT、TRACE 等。。
-* Status Code：狀態碼，例如：200 成功。
-* Remote Address：請求遠端伺服器位址，會轉為 IP。
-
-這邊同時也會進行安全性檢查，像是惡意網站、跨域讀取等等，以確保這些遠端的程式碼是可靠安全的。
-
-## 四、HTTP 快取
-
-接者就會進行快取的動作了，若是成功的請求(status code 為 200)，就會針對該資源進行快取，讀取回應 header 中 cache-control 的快取策略執行對應動作。
-
-## 五、瀏覽器解析與渲染頁面
-
-主要步驟為：
+Renderer process 接手：
 
 1. HTML 解析完會變成 DOM Tree
-2. CSS 解析完會變 CSSOM Tress
-3. 以上兩者結束會開始計算樣式該如何去套用到 HTML 上，並產生 Render Tree
+2. CSS 解析完會變成 CSSOM Tree
+3. 兩者合起來計算樣式，得到要畫出來的元素（Render Tree）
 4. 版面配置 Layout 決定出每個元素在頁面上的位置
 5. 最後經過 Paint 將計算結果轉為實際的像素，繪製在畫面上
 
-![流程圖：HTML 與 CSS 分別解析成 DOM Tree 與 CSSOM Tree，再經過 Style、Layout、Painting](/images/posts/what-happens-after-url/05.jpg)
+實際上是邊收邊解析，不會等整份 HTML 到齊。遇到沒有 `defer` 或 `async` 的 `<script>` 會停下來等它，CSS 則會擋住渲染。這就是[關鍵渲染路徑優化](https://web.dev/learn/performance/understanding-the-critical-path)在處理的事。
 
-## 結論
+很多東西是「知道」但不「了解」，我希望透過不斷查，至少做到知其所以然。串接 API、優化載入速度的時候，這張地圖很好用：先找出慢在哪一段，再對症下藥。
 
-在前端的世界中，蠻多已知但不了解，似懂非懂的相關問題。我都希望透過不斷的探討、查詢來理解，至少可以做到知其所以然的程度。
+---
 
-網址從輸入到呈現頁面出來到眼前，裏面其實經過很多很多的關卡，文章內容大致上也只是大概的說過一遍，每一個步驟其實都是一個個長片可以說明。
+訂正：舊版說只有狀態碼 200 會快取。
 
-了解這部分的原理，在串接 API 與優化關鍵渲染路徑等工作時，都會有很大很大的幫助。
+參考資料
 
-##### 參考：
-
-1. [從內部來看瀏覽器到底在做什麼？](https://www.cythilya.tw/2018/11/10/inside-look-at-modern-web-browser/)
-2. [瀏覽器學習筆記 ](https://chanchandev.com/Front-End/Browser/inside-browser-2/2715917952/)
-3. [关于浏览器输入一个网址后页面经历的过程总结](https://blog.csdn.net/qq_42415326/article/details/124458182)
+- [從內部來看瀏覽器到底在做什麼？](https://www.cythilya.tw/2018/11/10/inside-look-at-modern-web-browser/)
+- [瀏覽器學習筆記](https://chanchandev.com/Front-End/Browser/inside-browser-2/2715917952/)
+- [MDN：HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching)

@@ -1,298 +1,155 @@
 ---
-title: JavaScript 傳值與傳址、函數參數
+title: JavaScript 傳值與傳址、函式參數
 date: 2019-05-16
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: 這邊會討論到有關call by value 和 call by reference 的概念(所有的primitive types都是by value)。以及函數參數的寫法，加入ES6之後會有什麼改變。
+summary: 為什麼改了 b，a 也跟著變？整理原始型別和物件在指派、傳參數時的差別，順便看 this、arguments 和 rest 參數。
 keyPoints:
-  - "所有的 primitive types 都是 by value，所有的 object 都是 by reference。"
-  - "即使是function傳入參數的部分，物件也都是by reference。"
+  - "原始型別指派時是複製值，物件指派時是兩個變數指向同一個物件。"
+  - "在函式裡改物件的屬性，外面看得到；把參數重新指派成別的物件，外面不受影響。"
+faq:
+  - q: "JavaScript 的物件是傳址（call by reference）嗎？"
+    a: "實際上傳進去的是「指向物件的那個值」的複本，常叫做 call by sharing。"
 legacyPath: /blogs/frontEnd/2019/20190516_1.html
 ---
 
-這邊會討論到有關call by value 和 call by reference 的概念(所有的primitive types都是by value)。以及函數參數的寫法，加入ES6之後會有什麼改變。
+改了 `b`，結果 `a` 也跟著變，第一次遇到一定很傻眼。這跟值是原始型別還是物件有關。
 
-## 關於傳值與傳址
+## 原始型別：複製值
 
-### By value 傳值
-
----
-若是 primitive value 的純值，他會用 by value 的方式作為值得傳遞。
-
-![傳值示意圖：b = a 之後，a 與 b 各自指向不同記憶體位置的原始型別值](/images/posts/js-by-value-by-reference/01.jpg)
-
-1. 我們有個變數a，他指向一個純值的位置。
-2. 當我們把另一個變數b被設定等於a之後，b會指向新的記憶體位置並把a所指的純值複製過來。
-
-```js
-var a = 3;
-var b;
-b = a;
-
-console.log(a); //3
-console.log(b); //3
-
+```javascript
+let a = 3;
+let b = a;
 b = 4;
-console.log(a); //3
-console.log(b); //4 因為 by value，創造新的記憶體位置給b，所以改b並不會影響a
-
+console.log(a, b); // 3 4
 ```
 
-### By reference 傳址
+![示意圖：b = a 之後，a 和 b 各自有一份原始型別的值](/images/posts/js-by-value-by-reference/01.svg)
+
+`b = a` 是把 `a` 的值複製一份給 `b`，之後各走各的。
+
+## 物件：指向同一個
+
+```javascript
+const a = { name: 'jason' };
+const b = a;
+b.name = 'Eason'; // 改物件本身（mutate）
+console.log(a.name); // Eason
+```
+
+![示意圖：b = a 之後，a 和 b 指向同一個物件](/images/posts/js-by-value-by-reference/02.svg)
+
+<span class="emphasis">沒有新的物件被建立</span>，兩個變數指向同一個。原始型別指派時是複製值，物件指派時是兩個變數指向同一個物件。
+
+## 傳進函式呢？
+
+常聽到的說法是「物件是 call by reference」，我以前筆記也這樣寫。但看這個：
+
+```javascript
+function change(obj) {
+  obj.name = 'sherry';
+}
+function replace(obj) {
+  obj = { name: 'jack' };
+}
+
+const a = { name: 'jason' };
+change(a);
+console.log(a.name); // sherry
+replace(a);
+console.log(a.name); // sherry，不是 jack
+```
+
+如果真的是傳址，`replace` 應該要把外面的 `a` 換掉。實際上傳進去的是「指向物件的那個值」的複本，常叫做 call by sharing。所以在函式裡改物件的屬性，外面看得到；把參數重新指派成別的物件，外面不受影響。
+
+不想讓函式改到原本的物件，就傳複本進去：`structuredClone(a)` 是深複製，`{ ...a }` 只複製第一層。
+
+## 順便看 `this`
+
+函式執行時會拿到一個 `this`，它指向誰要看函式**怎麼被呼叫**。這裡有個經典的坑：在物件方法裡又宣告一個函式。
+
+```javascript
+const c = {
+  name: 'jason',
+  log() {
+    this.name = 'Eason';
+
+    const setName = function (newName) {
+      this.name = newName;
+    };
+    setName('my new name');
+    console.log(this.name);
+  },
+};
+c.log(); // Eason
+```
+
+`setName` 是直接呼叫的，前面沒有 `xxx.`，所以它的 `this` 不是 `c`。非嚴格模式下會是全域物件（偷偷多了一個全域變數），嚴格模式下是 `undefined`，直接丟錯。
+
+舊解法是 `const self = this`，現在用箭頭函式就好，它沒有自己的 `this`，會沿用外層的：
+
+```javascript
+const c = {
+  name: 'jason',
+  log() {
+    const setName = (newName) => {
+      this.name = newName;
+    };
+    setName('my new name');
+    console.log(this.name);
+  },
+};
+c.log(); // my new name
+```
+
+`this` 的規則另外寫在 [JavaScript 函式的 this](/articles/js-this)。
+
+## 陣列可以混放
+
+動態型別，所以同一個陣列裡什麼都能放：
+
+```javascript
+const arr = [1, false, { name: 'jason' }, (name) => console.log('hi ' + name)];
+arr[3](arr[2].name); // hi jason
+```
+
+能這樣寫不代表該這樣寫，看的人會想揍你。
+
+## 參數、`arguments` 和 rest 參數
+
+呼叫時少給參數不會報錯，沒給到的是 `undefined`，可以設預設值：
+
+```javascript
+function greet(firstName, lastName, language = 'english') {
+  console.log(firstName, lastName, language);
+}
+greet('jason'); // jason undefined english
+```
+
+一般函式裡還有個特殊的 `arguments`，裝著所有傳進來的參數。它長得像陣列但不是陣列，沒有 `map` 那些方法，箭頭函式裡也沒有它。
+
+```javascript
+function count() {
+  console.log(arguments.length, Array.isArray(arguments));
+}
+count('jason', 'chang', 'Tw'); // 3 false
+```
+
+現在比較好的做法是 rest 參數，用 `...` 把剩下的參數收成真正的陣列：
+
+```javascript
+function greet(firstName, ...others) {
+  console.log(firstName, others);
+}
+greet('jason', 'chang', 'Tw'); // jason [ 'chang', 'Tw' ]
+```
+
+同樣是三個點，寫在參數定義是「收起來」（rest），寫在呼叫端或陣列裡是「展開」（spread）。
 
 ---
-若是object/function的位置，他會用by reference的方式
 
-![傳址示意圖：b = a 之後，a 與 b 指向同一個記憶體位置的物件](/images/posts/js-by-value-by-reference/02.jpg)
+訂正：物件傳參數不是嚴格意義的傳址；舊版把 rest 參數寫成 spread。
 
-1. 我們有個變數a，他指向一個物件的位置。
-2. 當b被設定等於a，但這個變數b不會得到新的記憶體位置，而是指向a的記憶體位置。<span class="emphasis">(沒有新的物件被創造，沒有複製與新增)</span>
-3. 當我們要取用a或b的值時，他們都指向相同的記憶體位置。所以兩者會互相影響。
-4. 很重要的一點，所有的物件都是by reference當用等號設定時。
-5. 即使是function傳入參數的部分，物件也都是by reference。
-
-```js
-var a = {
-    name: 'jason'
-}
-console.log(a.name) // jason
-var b = a;
-console.log(b.name) // jason
-b.name = "Eason";// mutate my object
-console.log(b.name) // Eason
-console.log(a.name) // Eason 因為 by reference，改b並會影響a
-
-
-// even as parameters
-function change(obj){
-    obj.name = 'sherry';
-}
-change(a);
-console.log(b.name) // sherry
-console.log(a.name) // sherry 即使是 function 的參數也是 by reference
-
-
-//equals operator sets up new memory space(new address)
-b = { name: 'jack' };//重新指向新的記憶體位置
-console.log(b.name) // jack
-console.log(a.name) //sherry 這個並不是by reference，他產生新的記憶體位置，所以不會影響到a
-```
-* Mutate(改變)：to change something.
-* Immutable(不可改變)：means it can't be changed.
-
-:::tip
-所有的 primitive types 都是 by value，所有的 object 都是 by reference。
-:::
-
-## 物件、函數 和 'this'
-當執行環境被創造，當函數被執行。Javascript engine會給出一個值指向函數執行時期的所屬物件(環境)，稱為this，某些情況下，this會依據函數如何被呼叫而改變。
-1. 當基本執行環境被創造this會指向當下的物件，而瀏覽器的物件就是window物件。
-```js
-console.log(this); //window 物件 
-```
-
-2. 執行function，創造的執行環境中this所指向的也是window物件(因為這裡的函數所屬的物件就是window物件)
-```js
-function a() {
-    console.log(this);
-    this.newValue = 'hi';//若新增屬性值
-} 
-a(); //window 物件 
-console.log(newValue)//hi //我可以在a被invoke後存取
-var b = function() {
-    console.log(this);
-    console.log(this.newValue);
-} 
-b(); //window 物件  //hi  我可以在a被invoke後存取
-```
-3. 當物件的方法呼叫時，this會指向函數的所屬物件。
-```js
-var c = {
-    name: 'jason',
-    log: function() {
-        console.log(this)
-    }
-}
-c.log(); // c object 
-```
-4. 問題：當在物件的方法裡面宣告新的函數並執行呢?那這個新的函數的this會指向哪裡??
-```js
-var c = {
-    name: 'jason',
-    log: function() {
-        this.name = 'Eason'
-        console.log(this.name)
-        
-        var setname = function(newname){
-            this.name = newname;
-        }
-        setname('my new name');
-        console.log(this.name)  
-    }
-}
-c.log();
-
-// Eason
-// Eason ????  看來setname函數的this並不是指向c object
-```
-記住，this會指向函數的所屬物件。那我們新增的setname function所屬物件就是window物件，因為它並不是屬於c object的方法。那就會歸到window物件下，但是它會隨著執行環境的結束被銷毀(它只存在當下的執行環境中，在哪裡宣告就存在哪裡)。
-
-* 解法:利用物件call reference的特性，在函數執行前新增變數指向this所指向的物件，函數裡使用。
-
-```js
-var c = {
-    name: 'jason',
-    log: function() {
-        this.name = 'Eason'
-        console.log(this.name);
-                     
-        let self = this; //設定新的變數指向c物件
-                     
-        var setname = function(newname){
-            self.name = newname; //scop chain 找到self
-        }
-        setname('my new name');
-        console.log(this.name)  
-    }
-}
-c.log();
-
-// Eason
-// my new name 
-```
-
-## 混和物件的陣列
-
-在javacript中，因為是動態型別的關係。我們可以混合不同型別的東西在同一個陣列中。
-
-```js
-var arr = [
-    1,
-    false,
-    {
-        name: 'jason',
-        address: '1111 Main St.'
-    },
-    function(name){
-        console.log('hi ' + name)
-    },
-    'hello a string'
-]
-console.log(arr)
-//從0開始呼叫
-arr[3](arr[2].name);
-```
-
-## Arguments
-
-當執行環境被創造，javascript engine會幫我們設定一些東西，像是變數環境來包住我們的變數、給Scope chain的外部環境的參考，以及一些關鍵字this，最後他還會設定另一些特殊的關鍵字arguments。
-
-> arguments：The parameters you pass to a function.JavaScript gives you a keyword of the same name which contains them all.
-
-1. JavaScript 可以呼叫函數並不傳入參數。參數會像變數一樣，在執行環境被創造時，會 hositing。
-
-```js
-function greet(firstname, lastname, langauge){
-    console.log(firstname);
-    console.log(lastname);                  
-    console.log(langauge);                              
-}
-greet(); 
-// undefined
-// undefined
-// undefined
-
-greet('jason'); 
-// jason
-// undefined
-// undefined
-
-```
-2. 我們可以給參數預設值
-
-* ES6新的語法
-
-```js
-function greet(firstname, lastname, langauge = "english") {
-    console.log(firstname);
-    console.log(lastname);                  
-    console.log(langauge);                              
-}
-greet(); 
-// undefined
-// undefined
-// english
-```
-
-* 用運算子的概念去設定預設值
-
-```js
-function greet(firstname, lastname, langauge){
-    langauge = langauge || "no pass lang";
-    console.log(firstname);
-    console.log(lastname);                  
-    console.log(langauge);                              
-}
-greet(); 
-// undefined
-// undefined
-// no pass lang
-```
-
-3. 關鍵字 arguments：JavaScript engine 會把傳入的參數，設定到關鍵字 arguments 中。
-
-* 不管有沒有傳入參數，arguments 都會被創造出來。
-* function 即使沒有設定傳入參數對應的變數，參數都會依序丟到 arguments 中。
-* arguments 像是陣列，但它不是陣列，他只有陣列一部份的功能。但大部分的功能都可以用陣列來處理。
-
-```js
-function greet(firstname, lastname, langauge){
-    console.log(arguments)            
-}
-greet('jason'); // ['jason']
-greet('jason','chang'); // ['jason','chang']
-greet('jason','chang','Tw'); // ['jason','chang','Tw'] 
-
-function greet2(){
-    console.log(arguments)            
-}
-greet2('jason', 'chang', 'Tw'); // ['jason','chang','Tw'] 
-```
-
-可以檢查 arguments 長度是否等於 0，可以用陣列表示法取值
-
-```js
-function greet(firstname, lastname, langauge){
-    if(arguments.length === 0){
-        console.log('Missing parameters);
-        return;
-    }
-    console.log(arguments[0]);   
-}
-greet(); // Missing parameters
-
-```
-
-## Spread 展開運算子
-
-但隨著時間過去，arguments會逐漸過時。他還是存在的，但不是最好的方式。在ES6中，出現了spread(展開) parameter，表示如果我有傳入參數，我可以用...增加一個參數。
-那些沒有被寫出來的參數，都會被包在 JavaScript 陣列中。這會是比較好的處裡方式。
-
-> Spread Syntax 是「把一個 Array、Object 或 string 這類具有 iterable 特性的類型在語法層面展開(expand)其內容成為個別數值(Value)；或是在 function call 時對傳入參數、接收參數進行展開」的速寫語法 — MDN doc 。
-
-```js
-function greet(firstname,lastname,langauge,...other){
-    console.log(firstname);
-    console.log(lastname);                  
-    console.log(langauge); 
-    console.log(other);
-}
-greet('jason', 'chang', 'Tw', 'Taipei', '26');
-// jason
-// chang
-// Tw
-// ['Taipei', '26']
-```
-
-##### 來源：[克服javascript](https://www.udemy.com/javascriptjs/learn/v4/content)
+筆記整理自 Udemy 課程[〈克服 JavaScript〉](https://www.udemy.com/javascriptjs/learn/v4/content)。

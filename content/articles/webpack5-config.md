@@ -1,119 +1,80 @@
 ---
 title: Webpack 5 簡單的配置初探
 date: 2021-10-08
+updated: 2026-12-26
 topic: 前端
 tags:
   - webpack
-summary: 前端技術發展至今，Webpack 已經是每個前端開發者必備的技能了，因此這邊簡單介紹一下什麼是 Webpack。前端框架百百種，不論是 Javascript 的 ES6/TS 或是 SCSS/Less 的預處理器，可以輔助我們快速開發網站，不過瀏覽器才不管你是什麼框架、套件，他就是只認識 Javascript(ES5) 以及 CSS，所以我們在真正上線之前，都會需要轉換成瀏覽器看得懂的樣子，而這樣轉換的過程，我們稱為打包或是編譯。Webpack 就是在幫忙做這些事的工具，甚至他可以優化程式碼、壓縮或是其他 Plugins 運用。
+summary: Webpack 把 JavaScript、CSS、圖片這些模組打包成瀏覽器用的檔案。從零設定 entry、output、mode、loader、plugin 到開發伺服器。
 keyPoints:
-  - "他就是幫助我們把 js、css、圖片等資源優化，打包(bundle)成一個或是多個檔案。"
-  - "webpack 4 以後的版本，不一定需要 webpack.config 的設定就可以進行打包，並且預設入口為 src/index.js"
+  - "它幫我們把 js、css、圖片等資源優化，打包（bundle）成一個或多個檔案。"
+  - "webpack 4 以後不寫設定檔也能打包，預設入口是 src/index.js，輸出是 dist/main.js。"
 faq:
   - q: "Webpack 是什麼？"
-    a: "他就是幫助我們把 js、css、圖片等資源優化，打包(bundle)成一個或是多個檔案。"
+    a: "它幫我們把 js、css、圖片等資源優化，打包（bundle）成一個或多個檔案。"
 legacyPath: /blogs/other/2021/20211008_1.html
 ---
 
-前端技術發展至今，Webpack 已經是每個前端開發者必備的技能了，因此這邊簡單介紹一下什麼是 Webpack。前端框架百百種，不論是 Javascript 的 ES6/TS 或是 SCSS/Less 的預處理器，可以輔助我們快速開發網站，不過瀏覽器才不管你是什麼框架、套件，他就是只認識 Javascript(ES5) 以及 CSS，所以我們在真正上線之前，都會需要轉換成瀏覽器看得懂的樣子，而這樣轉換的過程，我們稱為打包或是編譯。Webpack 就是在幫忙做這些事的工具，甚至他可以優化程式碼、壓縮或是其他 Plugins 運用。
+前端框架百百種，還有 TypeScript、SCSS、Less，可以幫我們快速開發網站。不過瀏覽器不管你用什麼框架，它只認識 HTML、CSS 和 JavaScript，所以上線前要轉成瀏覽器看得懂的樣子，這個過程叫打包或編譯。[Webpack](https://webpack.js.org/) 就是做這件事的工具：它幫我們把 js、css、圖片等資源優化，打包（bundle）成一個或多個檔案。
 
+![示意圖：index.js 引用的模組被打包成 bundle](/images/posts/webpack5-config/01.svg)
 
-![示意圖：Webpack 把有相依關係的模組打包成靜態資源](/images/posts/webpack5-config/01.png)
+現在開新專案不一定要選它（Vite 省事很多），但很多既有專案和腳手架底下是 Webpack，看得懂設定才不會手忙腳亂。
 
-## [Webpack](https://webpack.js.org/) 是什麼？
+## 安裝
 
-從官網的圖片可以知道，他就是幫助我們把 js、css、圖片等資源優化，打包(bundle)成一個或是多個檔案。
+假設已經 `npm init -y`，目錄長這樣：
 
-## 安裝 Webpack
-
-假設已經 `npm init` 後，以下目錄：
-
-```json
+```text
 webpack5-demo/
-┣ src/
-┃ ┗ index.js
-┗ package.json
+├─ src/
+│  └─ index.js
+└─ package.json
 ```
 
-接者，執行
+安裝到開發相依，`webpack-cli` 要一起裝：
 
+```shell
+npm install -D webpack webpack-cli
 ```
-npm install webpack
-```
 
-就可以看到在 package.json 的 dependencies 下，已經有 webpack 的版本顯示了，並且在目錄下面會有 node_modules 資料夾產生(裡面就是 dependencies 下的工具或所需套件)。
-
-接者我們在 package.json 的 scripts，新增一個指令：
+新版 `npm init` 會在 `package.json` 放 `"type": "commonjs"`，這時在 `src` 裡寫 `import` 會打包失敗。改成 `"type": "module"`，順便加上打包指令：
 
 ```json
-"scripts": {
-  "build": "webpack"
+{
+  "type": "module",
+  "scripts": {
+    "build": "webpack"
+  }
 }
 ```
 
-在終端機執行，`npm run build`，就可以幫我們把 src 下的 index.js 檔案打包至 dist 資料夾的 main.js 。(第一次打包會要求安裝 webpack-cli 直接 yes 就好了。)
+跑 `npm run build`，`src/index.js` 就被打包成 `dist/main.js`。webpack 4 以後不寫設定檔也能打包，預設入口是 `src/index.js`，輸出是 `dist/main.js`。
 
-:::warning
-webpack 4 以後的版本，不一定需要 webpack.config 的設定就可以進行打包，並且預設入口為 src/index.js，出口為 dist/main.js 資料夾。後面會在解釋入口和出口的配置方式。
-:::
+開發時不想每次手動打包，用 `npx webpack --watch`。設定檔不叫預設名稱時，用 `npx webpack --config myWebpackConfig.js`。
 
-### 相關命令
+## Bundle 和 Loader
 
-如果開發時，每次都要重新 build，我們可以使用：
+Webpack 從入口開始，沿著 `import` 和 `require` 一路找出相依的模組，建成一張相依圖，再打包。沒被引用到的檔案不會進去，就算它在 `src` 底下。
 
-```
-webpack watch
-```
+寫 Vue 或 React 很習慣在 JavaScript 裡 `import` CSS，可是 Webpack 原生只懂 JavaScript 和 JSON。要靠 **loader** 把其他檔案轉成它看得懂的模組。沒設定就 `import` CSS，會像這樣報錯：
 
-如果你想要使用自訂的 webpack 設定檔：：
+![終端機截圖：缺少 CSS loader 時 Webpack 的解析錯誤](/images/posts/webpack5-config/02.png)
 
-```
-webpack --config myWebpackConfig.js
-```
+## 設定檔
 
-## Bundle/Loader
-
-### Bundle
-
-Webpack 是單一檔案作為入口，所以這個檔案會是所有 tree 的 root，每次 import/require 檔案到 root 中或其他檔案中，他就會被加入到 tree，最後執行 webpack 的時候，所有的檔案和 module 就會被 bundle 成一個檔案。
-
-Webpack 不會打包所有在 src 底下的所有檔案，會針對入口(index.js)引用到的檔案進行打包壓縮優化。
-
-### Loader
-
-我們在寫 vue/react 已經習慣把 scss/css 檔案引入到 js 檔案中了，但是 javascript 根本就不會解析 css 檔案，因此打包後需要把這些非 js 檔案的引入進行處理，而這部分就稱之為 Loader，使用這些 Loader 就可以把任何 `.css` 和 `.png` 到 `.html` 檔 import/require 到 js 中。
-
-Webpack 提供許多 Loader ，像是常用的 style-loader 和 css-loader。
-
-打包後，會把這些非 `.js` 檔案，透過設定產生在出口的位置。
-
-## Webpack Config
-
-前面有提到，Webpack.config 在第四版後，就可以不用提供，只要在 src 的資料夾底下加上 index.js，他就會自動把它當作一個入口。但是他只會針對這個 index.js 引入的 javascript 進行打包，並不會有其他像是 scss、babel 處理等 Loader 動作，因此還是必須去設定當下專案的 loader、plugins。
-
-透過 Webpack.config 的設定，開發、打包、優化程式碼會更好的針對專案做處理。
-
-```json
-webpack5-demo/
-┣ src/
-┃ ┗ index.js
-┣ package.json
-┗ webpack.config.js
-```
-
-在根目錄下面新增 `webpack.config.js` 檔案，他預設會吃這個名稱，相關[文件](https://webpack.js.org/concepts/configuration/)。
-
-主要是 export 一個物件出來，Webpack 會讀取這個物件來進行相關配置的 bundle。
+根目錄放 `webpack.config.js`：
 
 ```javascript
-const HtmlWebpackPlugin = require('html-webpack-plugin');
-const path = require('path');
+import HtmlWebpackPlugin from 'html-webpack-plugin';
+import path from 'node:path';
 
-module.exports = {
+export default {
   mode: 'development',
-  entry: './foo.js',
+  entry: './src/index.js',
   output: {
-    path: path.resolve(__dirname, 'dist'),
-    filename: 'foo.bundle.js',
+    path: path.resolve(import.meta.dirname, 'dist'),
+    filename: '[name].[contenthash].js',
     clean: true,
   },
   module: {
@@ -128,83 +89,40 @@ module.exports = {
 };
 ```
 
-以上是官網的範例，就先來看看 mode、entry、output 這三個的最簡單的配置。
-
-### [Entry](https://webpack.js.org/concepts/#entry)
-
-決定專案的入口，預設值是 `src/index.js`，修改方式就是在 entry 屬性給與路徑就可以了，如同範例的 `./foo.js`。
-
-### [Output](https://webpack.js.org/concepts/#output)
-
-決定專案的出口，預設路徑會是 `./dist/main.js`，執行 bundle 後會，產生 dist 資料夾，並在下面幫我們預設產生 main.js 的打包檔案。
-
-其中，`path` 是 node 本身就有的方法，`path.resolve(__dirname, 'dist')` 取得當前資料夾的絕對路徑，並進入到 dist 資料夾下面。
-
-`filename` bundle 後的 javascript 檔案名稱。可以在透過 hash 的方式，繞過伺服器的快取，設定方式為 `foo.[hash].js`，之後每次打包都會有不同的 hash 值。
-
-`clean` 清除 dist 資料夾，
-
-- \_\_dirname：獲得當前被執行檔案所在的資料夾路徑，在 Webpack 5 中，只需要 output 項目中加上 clean: true 即可，不需要在額外安裝 plugin。
-
-### [Mode](https://webpack.js.org/concepts/#mode)
-
-預設值會是 prodution，會自動壓縮程式碼，幫助我們在正式環境可以有更小的檔案體積，設定為 development 就不會進行程式碼的優化。
-
-:::warning
-prodution 模式下，會進行 [tree shaking](https://webpack.js.org/guides/tree-shaking/#root) 的功能。通常我們在引入套件或是函式庫的時候，可能只會使用部分想要使用的方法，傳統打包都會把沒有用到的方法一併打包，導致專案的 bundle 特別肥大，而 Webpack mode 為 production 會過濾沒有用到的方法，不會進行打包，以便減少體積，所以上線的時候，記得一定要用 production 模式。
-:::
-
-### [Module](https://webpack.js.org/concepts/modules/)
-
-通常我們在 index.js 入口引入 Javascript 檔案，Webpack 是看得懂
-並進行打包的。但是像是 images、css、html 等，Webpack 是不會辨識出來的，需要透過 Loader 來載入相關套件進行處理，在 Webpack 4 版本後，就改為 Module，以上面載入 css loader 為例。
-
-```javascript
-// index.js
-import { a } from './lib';
-import './style.css';
-console.log(a);
+```shell
+npm install -D html-webpack-plugin style-loader css-loader
 ```
 
-假設，我們 import 外部的 css 檔案，而沒有進行 loader 處理，打包的時候就會出現錯誤，會提醒我們要安裝對應的 loader 並進行配置。
+**entry**：從哪裡開始。預設 `./src/index.js`。
 
-![終端機截圖：缺少 CSS loader 時 Webpack 的解析錯誤](/images/posts/webpack5-config/02.png)
+**output**：輸出到哪裡。`path.resolve(import.meta.dirname, 'dist')` 組出 `dist` 的絕對路徑，`import.meta.dirname` 是設定檔所在的資料夾（CommonJS 寫法裡的 `__dirname`）。檔名裡的 `[contenthash]` 會依內容產生雜湊，內容沒變檔名就不變，瀏覽器快取才用得好。`clean: true` 每次打包前清掉 `dist`，以前要另外裝 plugin。
 
-在 module 中，rules 陣列中可以使用多個 loader，像是 css-loader、babel-loader、image-loader 等，之後會一個一個介紹。
+**mode**：沒寫的話是 `production`，會壓縮程式碼、移除沒用到的匯出（[tree shaking](https://webpack.js.org/guides/tree-shaking/)，對 ES module 的 `import`/`export` 效果最好）。`development` 保留可讀性、方便除錯。上線記得用 `production`。
 
-規則就是，在 test 中寫入檔案的類型，通常會正則表達式，匹配到類型之後，會使用對應好的 loader 套件進行處理。同時 loader 也可以串連使用，概念上類似於 Linux 中的 pipe，A Loader 處理完之後把結果交給 B Loader 繼續轉換，以此類推，但要特別留意，串連的時候則是以**反方向**執行（由右至左）。
+**module.rules**：`test` 用正規表示式挑檔案，`use` 指定 loader。多個 loader 是串起來的，像 Linux 的 pipe，但要特別注意順序是**由右至左**：上面是先 `css-loader` 解析 CSS，再 `style-loader` 把它塞進頁面。
 
-### [Plugins](https://webpack.js.org/concepts/plugins/)
-
-透過 module 的配置，我們可以完成簡單的打包設定，但是像是 TS 的轉譯、SCSS 前置處理、html 模板的設定等，還是要透過第三方套件來處理，因此 Webpack 社群提供很多 Plugins，安裝到對應的專案後，就可以使用了。
-
-以上面的例子，[HtmlWebpackPlugin](https://webpack.js.org/plugins/html-webpack-plugin/#root) 可以幫我們自動處理 html，像是打包後的檔案引入。
+**plugins**：loader 處理單一檔案做不到的事交給 plugin。[HtmlWebpackPlugin](https://webpack.js.org/plugins/html-webpack-plugin/) 會產生 HTML 並自動引入打包出來的檔案，檔名帶 hash 時特別需要它。也可以給它樣板：`new HtmlWebpackPlugin({ template: './src/index.html' })`。
 
 ![編輯器截圖：打包後 dist 資料夾的 index.html 自動引入 JS 檔](/images/posts/webpack5-config/03.png)
 
-HtmlWebpackPlugin，也有提供模板的功能，像是 react/vue 的腳手架，都會有對應的 html 模板：
+## 開發伺服器
 
-```javascript
-plugins: [new HtmlWebpackPlugin({
-  template: './src/index.html'
-})],
+```shell
+npm install -D webpack-dev-server
 ```
 
-## Webpack dev serve
-
-Webpack 有提供開發模式下的打包，以便我們 debug，並且也有 live reloading 的功能。
-
-在 package.json script 寫入指令：
-
 ```json
-"scripts": {
-  "build": "webpack",
-  "dev": "webpack serve"
+{
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack serve"
+  }
 }
 ```
 
-執行 `npm run dev`，第一次執行會要求安裝 serve 相關套件。
+`npm run dev` 會起一個本機伺服器，改檔案就自動更新。
 
-## 結論：
+---
 
-以上就是 Webpack 各個常用設定的介紹，了解這些後，對於 vue-cli 或是 react app 等腳手架，打包或是設定上，才不會手忙腳亂。之後會針對比較常用的功能設定做講解。
+訂正：舊版漏裝 `webpack-cli`、沒有用 `-D`，也把 loader 說成 Webpack 4 改名為 Module。

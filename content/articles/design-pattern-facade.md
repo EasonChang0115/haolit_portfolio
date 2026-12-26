@@ -1,206 +1,155 @@
 ---
-title: Design Pattern ＆ Facade
+title: Design Pattern - Facade
 date: 2021-05-14
+updated: 2026-12-26
 topic: 其他
 tags:
   - principle
   - software
   - javascript
-summary: 「模式是在某一個背景下某個問題的解決方案。」建築師 Christopher Alexander 在他的書中提到，一開始設計模式的概念是由他提出來，後來廣泛應用到軟體開發。在設計物件導向時，利用繼承有效的解決方法共用的問題，開發後期卻發現出現了巨型繼承這樣的產物，既不好維護也不好管理，希望透過學習設計模式，能產出更高效的程式碼，甚至可以不用設計模式，同樣的策略也可達到同樣的效果。
+summary: Facade 是在複雜的子系統或第三方套件外面包一層比較好用的介面。這篇先講我為什麼回頭學設計模式，再用閉包和 Canvas 繪圖的例子說明 Facade 怎麼寫、代價是什麼。
 keyPoints:
-  - "Facade 很好的封裝程式碼給使用者，卻會缺少調用的靈活性跟可變性。"
-  - "模式只是提出了通用的方法，是否增加新的功能應該依據具體的需求或情況而定，可以作為設計初期的藍圖，並不能直接照抄。"
+  - "Facade 就是在一堆子系統或第三方套件前面放一個比較簡單的入口。"
+  - "它沒有把底下的東西鎖起來，需要細節的人還是可以繞過去直接用。"
+faq:
+  - q: "Facade 模式是什麼？"
+    a: "Facade 就是在一堆子系統或第三方套件前面放一個比較簡單的入口。"
 legacyPath: /blogs/other/2021/20210514_1.html
 ---
 
-「 模式是在某一個背景下某個問題的解決方案。」建築師 Christopher Alexander 在他的書中提到，一開始設計模式的概念是由他提出來，後來廣泛應用到軟體開發。在設計物件導向時，利用繼承有效的解決方法共用的問題，開發後期卻發現出現了巨型繼承這樣的產物，既不好維護也不好管理，希望透過學習設計模式，能產出更高效的程式碼，甚至可以不用設計模式，同樣的策略也可達到同樣的效果。
+「模式是在某一個背景下某個問題的解決方案。」這個講法來自建築師 Christopher Alexander，模式語言的想法最早是他在建築領域提出的，後來才被軟體開發借來用。
 
-## 先談談為什麼要去學習設計模式
+## 為什麼要去學設計模式
 
-這兩年來，專案上的經驗，讓我不得不好好到正視設計模式(Design Pattern)。通常我們解決問題，最一開始的想法就是 Divide & Conquer，沒錯，就是演算法教的分而治之，把問題分解好多個小問題，再一一擊破，這是一種最自然處理複雜問題的方式。
+這兩年專案上的經驗，讓我不得不好好正視設計模式（Design Pattern）。
 
-#### 標準的物件導向設計
+通常我們解決問題，一開始的想法就是 Divide & Conquer，沒錯，就是演算法教的分而治之，把問題分解成好多個小問題，再一一擊破。專案上我也用物件導向來設計，希望解決之後難維護、不夠靈活的問題。一開始的解法就是過分依賴繼承，設計的時候很輕鬆，也符合當下的需求，但例外情況越來越多。
 
-專案上，我利用物件導向的設計，試圖解決未來難以維護跟靈活性不夠的問題。最初的解決方案就是過分相依於繼承機制，設計過程很輕鬆，最一開始也符合當下的需求，但最終例外情況越來越多。
-
-#### 許多 bug 都來自於程式碼的修改
-
-雖然我已經在初期規劃盡可能想到任何變化了，但是需求的變化讓我難以招架。當需求變多時，不得不處理新的變數，多增加一些判斷，就這樣過了一年，處理 bug 的時間比開發的時間還多。
+雖然初期規劃時已經盡可能想到各種變化了，但需求的變化還是讓我難以招架。需求一多，就得處理新的變數、多加一些判斷，就這樣過了一年，處理 bug 的時間比開發的時間還多。
 
 :::warning
-需求通常是不完整的、錯誤的且令人容易誤會。重點是，完完全全不會告訴你什麼是<span class="emphasis">真正的需求</span>。
+需求通常是不完整的、錯誤的，而且容易讓人誤會。重點是，它完完全全不會告訴你什麼是<span class="emphasis">真正的需求</span>。
 :::
 
-#### 設計模式的好處
+我的物件導向用法沒有錯，缺的是整個軟體開發的視角，所以設計出來的東西只能應付當下想到的問題。設計模式給我的幫助大概是這些：
 
-雖然我物件導向用法沒有錯，但是卻缺乏整個軟體開發的視角，導致設計出來的開發模式只能因應當下想到問題，卻無法真正面對未來的變化。
+- 有比較高的觀察角度，不會一直盯著某個函式，修了細節卻忽略更重要的事。
+- 重複出現的問題有現成的解法可以參考。
+- 團隊溝通有共同的詞，講「這裡包一層 Facade」大家就懂了。
+- 最後就算不套模式，也能用這個視角想出比較好的做法。
 
-而物件導向加上好的設計模式，可以讓我們盡可能封裝會發生變化的區域，可以更容易將程式與變化產生的影響隔離開來。
+設計模式背後的原則可以看[物件導向設計基本原則 S.O.L.I.D](/articles/solid-principles#solid)。
 
-1. 設計模式提供了觀察分析和設計的更高視角，讓我們不會侷限在函數本體或是更小問題。(修正了細節卻忽略其他更重要的事)
-2. 再利用解決方案，reuse 已經是公認的設計，設計模式不會讓重複出現的問題再次設計解決方案。
-3. 統一團隊間解決問題的溝通模式。
-4. 程式碼更易於維護和修改，降低其他的副作用。
-5. 讓物件導向更像物件導向。
-6. 最後，即使不用設計模式也可從該視角採用更好的策略。
+## Facade 模式
 
-* 關於設計模式的基本原則可以參考這一篇[物件導向設計基本原則 S.O.L.I.D](/articles/solid-principles#solid)，基本上所有的設計模式都繞著這幾個原則。
+> 《Design Patterns》：為子系統中的一組介面定義一個統一的介面。Facade 模式定義了一個更高層的介面，讓子系統更容易使用。
 
-## 設計模式：Facade 模式
+白話一點，Facade 就是在一堆子系統或第三方套件前面放一個比較簡單的入口。
 
-包裝子系統或是第三方套件，讓我們或是使用者更易於操作需要的功能。
+不知道大家有沒有玩過 iPhone 的捷徑？把幾個 App 的部分功能挑出來組合成一個新功能，之後按一下，想做的動作就一次做完。你根本不需要關心它用了哪個 App 的哪個功能，這就是一種 Facade。
 
-> 《 DESSIGN PATTERNS 》：為子系統中的一組介面定義一個通一的介面。Facade 模式定義了一個更高層的介面，讓子系統更加容易使用。
+![類別圖：客戶端只呼叫 Facade，由 Facade 去使用三個子系統](/images/posts/design-pattern-facade/01.svg)
 
-#### 希望與複雜的操作隔離開來
+要注意一件事：它沒有把底下的東西鎖起來，需要細節的人還是可以繞過去直接用。Facade 只是讓大多數人不用繞過去。
 
-不知道大家有沒有玩過 iphone 的捷徑設定，我們可以利用捷徑指令功能將某些 APP 的部分功能單獨拿出來做組合，形成一套新的功能，之後只要透過這個捷徑功能就可以把所有想要的動作一鍵完成。最後，根本就不需要關心這個捷徑用了哪個 APP 的哪個功能，這些接口全都在一個指令自動完成，這就是一種 Facade 應用。
-
-### Facade 結構圖
-
-![類別圖：Facade 模式，客戶端只透過 Facade 使用子系統的複雜類別](/images/posts/design-pattern-facade/01.png)
-
-透過 Facade 我們可以更容易使用一個複雜的系統或第三方套件，要麻就是使用一部份的功能，不然就是以另一種特殊的方式來使用系統，簡單點就是可以客製化使用需求的一種方式。
-
-### 程式碼範例1
+### 範例一：用閉包收起細節
 
 ```javascript
-let module = (function() {
+const robot = (function () {
   const _private = {
     i: 5,
     get() {
-        console.log('current value:' + this.i);
+      console.log('current value: ' + this.i);
     },
     set(val) {
-        this.i = val;
+      this.i = val;
     },
     run() {
-        console.log('running');
+      console.log('running');
     },
-    jump() {
-        console.log('jumping');
-    }
-  },
+  };
 
   return {
-    facade: function(args) {
+    facade(args) {
       _private.set(args.val);
       _private.get();
-
-      if(args.run) {
+      if (args.run) {
         _private.run();
       }
-    }
-  }
-}());
+    },
+  };
+})();
 
-module.facade({run: true, value: 10});
+robot.facade({ run: true, val: 10 });
+// current value: 10
+// running
 ```
 
-透過閉包的運用，可以把相關套件的方法組合至 run() 或 jump() 中，統一出口。
+外面只看得到 `facade`，`_private` 裡有幾個方法、呼叫順序是什麼，全部是裡面的事。這個寫法參考自 Addy Osmani 的《Learning JavaScript Design Patterns》。現在用 ES modules 的話，不 `export` 的東西本來就是私有的，不需要自己包 IIFE，但想法一樣。
 
-* 取用自《 Learning JavaScript Design Patterns 》一書。
+### 範例二：包一層繪圖套件
 
-### 程式碼範例2
+專案裡很常見的情況是套件功能很多，但團隊只用到其中一小塊。下面用 [Fabric.js](https://fabricjs.com/) 當例子（v7 的寫法，以前的 `import { fabric } from 'fabric'` 已經不能用了）：
 
-```html
-<canvas id="my-canvas"></canvas>
-```
+```typescript
+import { Canvas, Circle, Path } from 'fabric';
 
-```javascript
-// 第三方套件庫 canvas 繪圖軟體
-import { fabric } from 'fabric';
-class Facade {
-  constructor(elem) {
-    this.elem = elem;
-    this.canvas = null;
-    this.init();
-  }
-  init() {
-    this.canvas = new fabric.Canvas(this.elem, {
+const defaults = { fill: 'white', stroke: 'black', strokeWidth: 1 };
+
+class Board {
+  private canvas: Canvas;
+
+  constructor(element: HTMLCanvasElement) {
+    this.canvas = new Canvas(element, {
       width: 800,
       height: 600,
       backgroundColor: '#F0F1F5',
-      selectable: false,
-      selection: false
+      selection: false,
     });
   }
-  renderShape(data) {
-    const instance = null;
-    switch(data.type) {
-      case 'path': {
-        instance = new fabric.Path(data.svgPath, data.config);
-        // do something special with instance
-        break;
-      }
-      case 'circle': {
-        instance = new fabric.Circle({
-          x: data.x, 
-          y: data.y, 
-          ...data.config
-        });
-        // do something special with instance
-        break;
-      }
-      default:
-        break;
-    }
-    canvas.add(instance);
-    return instance;
+
+  drawCircle(x: number, y: number, radius: number) {
+    return this.add(new Circle({ ...defaults, left: x, top: y, radius }));
+  }
+
+  drawPath(d: string) {
+    return this.add(new Path(d, { ...defaults, fill: '' }));
+  }
+
+  private add<T extends Circle | Path>(shape: T) {
+    shape.selectable = false;
+    this.canvas.add(shape);
+    return shape;
   }
 }
 
-const myCanvas = document.getElementById('my-canvas');
-const defaultConfig = {
-  stroke: 1,
-  strokeWidth: 1,
-  fill: 'white'
-};
-const instance = new Facade(myCanvas);
-
-// 之後就直接呼叫 renderShape 不需要關心 fabric 背後的實作了
-instance.renderShape({
-  type: 'path',
-  svg: 'M 0 0 L 100 100',
-  config: defaultConfig
-});
-
-instance.renderShape({
-  type: 'circle',
-  x: 100,
-  y: 100,
-  config: defaultConfig
-});
+const board = new Board(document.querySelector('canvas')!);
+board.drawCircle(100, 100, 40);
+board.drawPath('M 0 0 L 200 200');
 ```
 
-我們可以把不需要給使用者的設定隱藏起來，或是簡化 Library 的用法。看到這裡，是不是覺得自己平常就是在用 facade 來寫程式，自己卻不知道呢？
+使用的人只要知道「畫圓」跟「畫線」。畫布大小、預設顏色、能不能被拖曳，都收在裡面。之後如果套件改版（像上面的 import 寫法），要改的地方也只有這一個檔案。
 
-### Facade 特徵
+看到這裡是不是覺得，自己平常就是在用 Facade 寫程式，卻不知道它叫 Facade？
 
-不需要使用一個過於複雜的函式庫或是一個或多個子系統，而且可以建立一個新的類別。包含存取 API 的所有規則，如果只許要使用到部分功能，或許我們可以考慮用 Facade 建立新的 API 將比原來函式庫或子系統提供的 API 簡單的多。
+jQuery 就是很典型的例子：當年各家瀏覽器的 DOM API 又亂又不一致，它在上面包了一層統一好用的介面。
 
-1. 封裝、隱藏原有函式庫(子系統)
-2. 可以在上面多增加一些變化、包裝，額外提供其他功能。
-3. 編寫新類別的成本小於所有人學會使用或未來維護原有系統所需的成本。
+## 代價
 
-### 缺點
+1. Facade 很好地封裝了程式碼給使用者，卻會缺少調用的靈活性跟可變性。上面的 `drawCircle` 想改框線顏色就沒辦法，要嘛加參數，要嘛繞過去。
+2. 子系統多了新功能，Facade 常常要跟著改，跟開放封閉原則有點打架。
+3. 什麼功能都往裡面塞，最後會長成一個什麼都管的大類別。
 
-1. 部分子系統的功能可能永遠不會使用到，但卻會存在整個系統內。
-2. Facade 很好的封裝程式碼給使用者，卻會缺少調用的靈活性跟可變性。
-3. 有時候新增其他子系統，會導致 facade 內容要重新修改，違反 SOLID 的開閉原則。
-4. 不當的增加新功能會導致其他副作用產生。
-5. 因為多包裝一層，效能相對差一點。
+所以「很多地方用同一套固定流程」的時候才值得包。只有一個地方在用，直接呼叫套件就好。
 
-## 結論
+模式只是提出通用的方法，可以當設計初期的藍圖，並不能直接照抄。
 
-模式只是提出了通用的方法，是否增加新的功能應該依據具體的需求或情況而定，可以作為設計初期的藍圖，並不能直接照抄。
+---
 
-Facade 被廣泛的應用在各系統裡，JQuery 就是一個顯而易見的 Facade，包裝複雜不好理解的 Javascript，提供一個統一易用的 API 讓使用者開發。到現在的 Vue、React 都是在做這樣的事情，讓我們不用太過於關注底層的原理，而是關注於使用甚至更易於使用。
+訂正：舊版的兩段範例都無法執行（語法錯誤、對 `const` 重新賦值、Fabric.js 舊版寫法），已換成可執行的版本。
 
-##### 參考資源
+參考資料
 
-1. [设计模式（七）门面模式（Facade Pattern 外观模式）](https://www.kancloud.cn/digest/xing-designpattern/143728)
-2. [设计模式(12)[JS版]）](https://cloud.tencent.com/developer/article/1694184)
-3. [外觀模式(Facade Pattern)](https://rongli.gitbooks.io/design-pattern/content/chapter9.html)
-4. [[Design Pattern] Facade 門面模式](https://ithelp.ithome.com.tw/articles/10227186)
-5. [Facade Pattern – Design Patterns (ep 9)](https://www.youtube.com/watch?v=K4FkHVO5iac&list=PLrhzvIcii6GNjpARdnO4ueTUAVR9eMBpc&index=9&ab_channel=ChristopherOkhravi)
+- [Facade](https://refactoring.guru/design-patterns/facade)（Refactoring.Guru）
+- [[Design Pattern] Facade 門面模式](https://ithelp.ithome.com.tw/articles/10227186)
+- [Learning JavaScript Design Patterns](https://addyosmani.com/resources/essentialjsdesignpatterns/book/)

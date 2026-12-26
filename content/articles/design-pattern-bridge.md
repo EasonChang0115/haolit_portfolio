@@ -1,233 +1,135 @@
 ---
 title: Design Pattern - Bridge
 date: 2021-05-25
+updated: 2026-12-26
 topic: 其他
 tags:
   - principle
   - software
   - javascript
-summary: Bridge Pattern 很泛用的設計模式，適用於大部分的場合，用於降低抽象和實作的耦合度。遵循「優先使用物件聚合，而不是類別繼承」以及「封裝變化」的最好實踐。
+summary: 形狀乘上顏色，用繼承做會一直長出新類別。Bridge 模式把兩個會各自變化的維度拆開，再用組合接起來。
 keyPoints:
-  - "Bridge Pattern 很泛用的設計模式，適用於大部分的場合，用於降低抽象和實作的耦合度。"
-  - "替所有實作定義一個介面，供抽象類別的所有衍生類別使用，讓實作與抽象解偶。"
+  - "用 A × B (繼承) 的方式才能完成一個物件時，類別數量是相乘的；改成 A ＋ B (聚合)，就只是相加。"
+  - "Shape 只要知道自己有一個顏色，顏色的行為由顏色自己負責。"
+faq:
+  - q: "Bridge 模式解決什麼問題？"
+    a: "用 A × B (繼承) 的方式才能完成一個物件時，類別數量是相乘的；改成 A ＋ B (聚合)，就只是相加。"
 legacyPath: /blogs/other/2021/20210525_1.html
 ---
 
-Bridge Pattern 很泛用的設計模式，適用於大部分的場合，用於降低抽象和實作的耦合度。遵循「優先使用物件聚合，而不是類別繼承」以及「封裝變化」的最好實踐。
+> 《Design Patterns》：將抽象與實作解耦，使它們都可以獨立地變化。
 
+第一次看到這句話應該是滿頭問號。大致上就是 A ＋ B 才能完成一個物件，而 A 和 B 又各有好幾種實作。用 A × B (繼承) 的方式才能完成一個物件時，類別數量是相乘的；改成 A ＋ B (聚合)，就只是相加。
 
-## 設計模式：Bridge 模式
+## 一套簡單的繪圖軟體
 
-替所有實作定義一個介面，供抽象類別的所有衍生類別使用，讓實作與抽象解偶。
-
-這樣說可能很難理解，大致上就是 A + B 才能完成一個物件，但 A 和 B 又是不同實作的狀況下。
-
-這樣可以很明確的把維護成本降低，如果用 A ＊ B (繼承)的方式才能完成一個物件時，維護的成本是指數增加的，但是 A ＋ B(聚合)的方式，維護成本就是線性的。
-
-> 《 DESIGN PATTERNS 》：將抽象與實作解耦，使他們都可以獨立的變化。
-
-:::warning
-* 抽象：不同事物間概念上的關聯方式。
-* 解耦：讓各個事物都互相獨立行事，或者明確的宣告他們之間的關係。
-:::
-
-### 一套簡單的繪圖軟體
-
-假設有個任務是要編寫一個程式，他可以繪製矩形、圓形，並且可以選擇紅色或者白色。
-
-#### 範例程式碼
+任務是寫一個程式，可以畫矩形、圓形，顏色可以選紅色或白色。很直覺的寫法：
 
 ```javascript
-class Shap {
+class Shape {
   draw() {
-    console.log('Drawing a Shap');
+    console.log('Drawing a shape');
   }
 }
-// 繼承 Shap
-class Rec extends Shap {
-  draw() {
-    console.log('Drawing a rectangle');
-  }
-}
-// 繼承 Shap
-class Circle extends Shap {
-  draw() {
-    console.log('Drawing a Circle');
-  }
-}
-// 繼承 Rec
+class Rec extends Shape {}
+class Circle extends Shape {}
+
 class RedRec extends Rec {
   draw() {
     console.log('Drawing a red rectangle');
   }
 }
-// 繼承 Rec
 class WhiteRec extends Rec {
   draw() {
     console.log('Drawing a white rectangle');
   }
 }
-// 繼承 Circle
 class RedCircle extends Circle {
   draw() {
     console.log('Drawing a red circle');
   }
 }
-// 繼承 Circle
 class WhiteCircle extends Circle {
   draw() {
     console.log('Drawing a white circle');
   }
 }
 
+new RedCircle().draw(); // Drawing a red circle
 ```
 
-#### 結構圖
+![類別圖：Shape 底下分 Rec 和 Circle，兩者又各自分出紅色和白色的子類別](/images/posts/design-pattern-bridge/01.svg)
 
-![類別圖：用繼承組合形狀與顏色，產生 RedRec、WhiteRec 等多個子類別](/images/posts/design-pattern-bridge/01.png)
+這樣可以跑，可是繪圖軟體怎麼可能只有矩形和圓形，顏色更是一堆。2 種形狀乘 2 種顏色是 4 個類別，10 種乘 10 種就是 100 個，可想而知會是很大的災難。而且「紅色怎麼畫」這件事在每個形狀裡都抄一遍，要改就要改一排。
 
-這是一個很標準的繼承使用的例子，繪製矩形時我不需擔心矩形的顏色的定義，透過引用一個抽象類別 Rec，不同的 Rec 之間唯一的差異就在於顏色的不同，所以 RedRec 可以繪製紅色的矩形，WhiteRec 可以繪製白色的矩形，圓形亦然。
+## 什麼在發生變化
 
-:::warning
-雖然 javascript 沒有介面跟抽象類別的概念，但是透過產生一個類別代替抽象類別或是利用 TypeScript 提供的介面語法糖就可以模擬出一個強型別語言的特性了。
-:::
+書裡給的方向是兩句話：「找出變化的地方，並將它封裝」、「優先使用物件組合，而不是類別繼承」。
 
-#### 需求接踵而來
+這個繪圖軟體會變的有兩個東西：形狀和**顏色**。那就要問了：是顏色使用形狀，還是形狀使用顏色？
 
-怎麼可能繪圖軟體只有矩形和圓形，甚至顏色都要多很多。可想而知，這會是場很大的災難。
-
-#### 為什麼單純的繼承會造成問題？
-
-物件導向的程式語言，最大的特色就是繼承。但是 reuse 的特性，讓繼承過於被濫用。
-
-上面的程式碼沒什麼問題，正常使用是可以運作的，但是在維護上呢？
-
-1. 目前只有 2 * 2 種組合，若是多一個顏色或是形狀，就要實作好幾個類別，維護和修改的成本成指數性提升。
-2. 冗余的程式碼到處都有，類別非常多，重複編碼的可能性很高。這樣的設計會造成不必要的方法被繼承下來。
-3. 內聚性非常低，更改一個地方，可能會造成整個繼承鏈有不必要的調整。
-4. 不符合 Open/Closed Principles。
-
-#### 如何避免這樣的設計？
-
-《 DESIGN PATTERNS 》一書中，提到：
-
-1. 「找出變化的地方，並將他封裝。」
-2. 「優先使用物件聚合，而不是類別繼承。」
-
-#### 什麼在發生變化
-
-整個繪圖軟體最大的變化就是**顏色**，在最一開始設計架構時，最重要的方向就是：**<span class="emphasis">在需求定義期間，應該儘早而且經常的考慮變化。</span>**
-
-#### 是 color 使用 shap，還是 shap 使用 color?
-
-問題來了，既然知道要使用聚合了，但是是誰聚合誰呢？先來考慮前者！
-
-**1. color 使用 shap**
-
-如果說 color 能夠直接繪製圖形，那 color 就必須對形狀要有相對的了解，至少會有形狀相關的設定在裡頭，但這就違反了  Single Responsibility Principle。
-
-**2. shap 使用 color**
-
-這就蠻合理的了！shap 即便不需要 color 也能繪製形狀，shap 無需知道 color 的類型甚至實作，只要讓 shap 參照到 color 就行了，color 相關就交給 color。
-
-
-### Bridge Pattern
-
-#### 範例程式碼：
+如果顏色要能直接畫圖形，它就得對形狀有相當的了解，裡面一定會塞形狀相關的設定，等於一個類別管兩件事。反過來，形狀不需要知道顏色怎麼實作，只要持有一個顏色就好。所以是形狀使用顏色。
 
 ```javascript
-class Shap {
-  draw() {
-    console.log('Drawing a Shap');
-  }
-}
-// 繼承 Shap
-class Rec extends Shap {
-  constructor() {
-    super()
-    // 初始為紅色 或是資料撈出來的顏色
-    this.color = new Red();
-  }
-  setColor(color) {
-    this.color = color;
-  }
-  draw() {
-    console.log(`Drawing a ${this.color.colorImplememtor()} rectangle`);
-  }
-}
-// 繼承 Shap
-class Circle extends Shap {
-  constructor() {
-    super()
-    // 初始為紅色 或是資料撈出來的顏色
-    this.color = new Red();
-  }
-  setColor(color) {
-    this.color = color;
-  }
-  draw() {
-    console.log(`Drawing a ${this.color.colorImplememtor()} Circle`);
-  }
-}
-
-// 這邊利用新的類別封裝顏色
 class Color {
-  colorImplememtor() {
+  name() {
+    throw new Error('子類別要實作 name()');
   }
 }
 class Red extends Color {
-  colorImplememtor() {
+  name() {
     return 'red';
   }
 }
 class White extends Color {
-  colorImplememtor() {
+  name() {
     return 'white';
   }
 }
 
-// 使用
+class Shape {
+  constructor(color = new Red()) {
+    this.color = color;
+  }
+  setColor(color) {
+    this.color = color;
+  }
+}
+class Rec extends Shape {
+  draw() {
+    console.log(`Drawing a ${this.color.name()} rectangle`);
+  }
+}
+class Circle extends Shape {
+  draw() {
+    console.log(`Drawing a ${this.color.name()} circle`);
+  }
+}
+
 const rec = new Rec();
+rec.draw(); // Drawing a red rectangle
 rec.setColor(new White());
 rec.draw(); // Drawing a white rectangle
-
+new Circle(new White()).draw(); // Drawing a white circle
 ```
 
-#### 架構圖：
+![類別圖：Shape 持有一個 Color，形狀和顏色各自有自己的子類別](/images/posts/design-pattern-bridge/02.svg)
 
-![類別圖：Bridge 模式，把形狀與顏色拆成兩個階層](/images/posts/design-pattern-bridge/02.png)
+Shape 只要知道自己有一個顏色，顏色的行為由顏色自己負責。中間那條「持有」的線就是橋。加一個藍色只要多一個 `Blue`，所有形狀馬上能用；加三角形也只要一個類別。測試也是，新增一種只要測那一種。
 
-我們透過將顏色這個變化進行封裝，Shap 的衍生類別只要知道有顏色(抽象)，而顏色能自行負責行為(實作)，達到抽象與實作分離的目的。
+JavaScript 沒有 `interface` 和 `abstract class`，上面用丟錯誤的父類別代替。用 TypeScript 的話寫 `interface Color { name(): string }` 就夠了，連父類別都不用。
 
-### Bridge 介紹
+## 難的地方
 
-這種模式就是橋樑(Bridge)模式，以下列幾條為基礎：
+缺點是一開始很難判斷哪些算「抽象」、哪些算「實作」。我的看法是先不要猜：只有一個維度在變的時候，用不到 Bridge；等第二個維度真的冒出來，再拆也來得及。
 
-1. 將實作封裝在一個抽象類別中。
-2. 實作與使用實作的物件做解耦。
+它跟 [Strategy](https://refactoring.guru/design-patterns/strategy) 長得很像，都是持有另一個物件然後委派給它。差別在意圖：Strategy 是讓某個行為可以抽換，Bridge 是讓兩邊的類別階層可以分頭長大。
 
-### 結構圖：
-![類別圖：Bridge 模式的標準結構，Abstraction 持有 Implementor](/images/posts/design-pattern-bridge/03.png)
+---
 
-### Bridge 特徵：
+訂正：舊版把 Shape 拼成 Shap、`colorImplememtor` 也拼錯，已改正。
 
-1. 實現了 Single Responsibility Principle。
-2. 透過抽象類別進行封裝。
-3. 可測試性提升，當新增一個顏色或形狀時，只需要針對一種狀況做測試。
+參考資料
 
-### 缺點
-
-1. 實作上較難區分抽象與實作的權責範圍。
-
-### 結論
-
-設計模式一直在強調的不外乎就是「優先使用物件聚合，而不是類別繼承」以及「封裝變化」，從 Strategy Pattern 就是強調這樣的原理，只是使用場景不同而已。從中我也領悟了一個規則只能實作一次，在實際抽象類別中，經常會有些方法實際使用已實作物件，抽象類別會呼叫這些子物件。如此在需要修改時，修改較為容易，而且在實作整個模式之前能夠有一個好的起點。
-
-雖然在一開始過度使用繼承的設計，導致設計冗余、緊耦合低內聚，並在後續難以維護。透過學習 Bridge 模式了解到，不要過分的實現程式碼以及功能，最需要的是先坦平觀察變化，從變化來設計，這樣的架構，才能易維護又長久。
-
-##### 參考資源
-
-1. [Chapter 7 橋接模式(Bridge Pattern)](https://rongli.gitbooks.io/design-pattern/content/chapter7.html)
-2. [Sample code in JavaScript](https://www.dofactory.com/javascript/design-patterns/bridge)
-3. [[ Day 21 ] 你的東西就是我的東西！ - 橋接模式 ( Bridge Pattern )](https://ithelp.ithome.com.tw/articles/10207956)
-4. [Bridge Pattern -- 分成功能階層和實作階層](http://twmht.github.io/blog/posts/design-pattern/bridge.html)
+- [Bridge](https://refactoring.guru/design-patterns/bridge)（Refactoring.Guru）
+- [[ Day 21 ] 你的東西就是我的東西！ - 橋接模式](https://ithelp.ithome.com.tw/articles/10207956)
