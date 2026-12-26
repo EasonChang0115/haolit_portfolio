@@ -1,49 +1,38 @@
 ---
-title: React - 虛擬 Dom 與 Dom Diff
+title: React - 虛擬 DOM 與 DOM Diff
 date: 2021-07-26
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
   - react
-summary: Virtual DOM 已經是現在前端最重要的知識點之一了。其實早在很久前 Virtual DOM 的概念就已經存在了。只不過是 React 直接把他發揚光大，打開網頁工作者創造性的變革。
+summary: Virtual DOM 就是用 JavaScript 物件描述畫面。這篇自己寫一個小的：建立虛擬節點、畫成真實 DOM、比較新舊兩棵樹，再把差異補上去。
 keyPoints:
-  - "簡單來說，就是用資料去模擬真實的 DOM 架構，他並不會真實的掛到 DOM 上，所以才稱為 Virtual DOM。"
-  - "當節點更新時，首先會先更新 DOM Tree，然後在透過 Diff 演算法，來修改與真實 DOM 之間的差異"
+  - "簡單來說，就是用 JavaScript 物件去描述 DOM 的結構，它本身不在畫面上。"
+  - "比較的是兩棵物件樹，算出差異之後才去動真實 DOM。"
 faq:
   - q: "什麼是 Virtual DOM？"
-    a: "簡單來說，就是用資料去模擬真實的 DOM 架構，他並不會真實的掛到 DOM 上，所以才稱為 Virtual DOM。"
+    a: "簡單來說，就是用 JavaScript 物件去描述 DOM 的結構，它本身不在畫面上。"
+  - q: "Virtual DOM 一定比直接操作 DOM 快嗎？"
+    a: "不一定。手寫的 DOM 操作如果只改該改的地方，不會比較慢。"
 legacyPath: /blogs/frontEnd/2021/20210726_1.html
 ---
 
-Virtual DOM 已經是現在前端最重要的知識點之一了。其實早在很久前 Virtual DOM 的概念就已經存在了。只不過是 React 直接把他發揚光大，打開網頁工作者創造性的變革。
+Virtual DOM 已經是前端面試跟文章裡一直出現的詞了。這個概念其實很早就有，是 React 把它發揚光大。與其背定義，自己寫一個小的最快。
 
-![封面圖：筆電鍵盤上寫著 State of the Virtual DOM](/images/posts/react-virtual-dom/01.png)
+## Virtual DOM 是什麼？
 
-###### [圖片來源：](https://blog.jscrambler.com/state-virtual-dom)
+有虛擬的，那真實的 DOM 應該就不陌生了：`createElement`、`appendChild`、`setAttribute`，JavaScript 提供的 API 讓我們可以直接操作網頁上的元素。
 
-## 什麼是 Virtual DOM?
+直接操作的麻煩在於，改動散在各處，多人協作時同一個元素可能被好幾段程式碼改，寫法又各有習慣；改得太頻繁，瀏覽器也要一直重新計算版面和重繪。
 
-若有虛擬 DOM 的話，那相反的真實的 DOM 應該就不陌生了。真實 DOM 操作前端的朋友們應該嫻熟於心，createElement、appendChild、setAttribute...等，Javascript 提供的 api 讓我們能輕易操作網頁上的元素。
+Virtual DOM 的做法是先退一步。簡單來說，就是用 JavaScript 物件去描述 DOM 的結構，它本身不在畫面上。資料變了就產生一棵新的物件樹，跟舊的比一比，只把有差的地方改到畫面上。
 
-但這有什麼缺點呢？
+那它一定比直接操作 DOM 快嗎？不一定。手寫的 DOM 操作如果只改該改的地方，不會比較慢。Virtual DOM 換到的是：你只要描述「畫面長什麼樣」，不用自己追蹤每一步怎麼改。
 
-1. 過多的操作 DOM、每次的修改，都必須重新佈局與重繪，間接造成效能不佳。
-2. 程式碼不好管裡，當多人協作時，對於同一個 Dom 的操作可能很多次，習慣也不相同。
+## 產生虛擬 DOM
 
-為了解決這些問題，Virtual DOM 的概念就出現了，所以 Virtual DOM 到底是什麼？
-
-:::warning
-簡單來說，就是用資料去模擬真實的 DOM 架構，他並不會真實的掛到 DOM 上，所以才稱為 Virtual DOM。
-:::
-
-#### Virtual DOM 好處：
-
-1. 實際上，Virtual DOM 的做法就是利用物件的結構，來模擬 DOM Tree。
-2. 當節點更新時，首先會先更新 DOM Tree，然後在透過 Diff 演算法，來修改與真實 DOM 之間的差異，再更新真實 DOM 節點，以最大化減少重繪。
-
-## 如何產出 Virtual DOM
-
-下面有一段 DOM 結構：
+假設畫面上有這段：
 
 ```html
 <ul id="course-list">
@@ -53,331 +42,188 @@ Virtual DOM 已經是現在前端最重要的知識點之一了。其實早在�
 </ul>
 ```
 
-如果用 Javascript 來表示這樣的結構，利用物件形式的實際表示：
+用物件描述它，需要的就是標籤名稱、屬性和子節點。React 裡對應的是 [`createElement`](https://react.dev/reference/react/createElement)（平常寫 JSX 不會直接看到），這裡也寫一個：
 
 ```javascript
-const courseListVirtualDom = {
-  tagName: 'ul',
-  attributes: {
-    id: 'course-list',
-  },
-  children: [
-    {
-      tagName: 'li',
-      attributes: { class: 'course' },
-      children: ['Vue Course'],
-    },
-    {
-      tagName: 'li',
-      attributes: { class: 'course' },
-      children: ['React Course'],
-    },
-    {
-      tagName: 'li',
-      attributes: { class: 'course' },
-      children: ['Angular Course'],
-    },
-  ],
-};
-```
-
-在 React 中，會利用 React.createElement 這個方法來產生虛擬 DOM。以下我們也同樣寫一個方法，來產生上述的 courseListVirtualDom。
-
-```javascript
-function CreateElement(tagName, attributes = {}, children = []) {
-  this.tagName = tagName;
-  this.attributes = attributes;
-  this.children = children;
+function createElement(tagName, attributes = {}, children = []) {
+  return { tagName, attributes, children };
 }
 
-function createElement(tagName, attributes, children) {
-  return new CreateElement(tagName, attributes, children);
-}
-```
-
-因此我們可以透過上面的方法產生 courseListVirtualDom:
-
-```javascript
-const courseListVirtualDom = createElement('ul', { id: 'course-list' }, [
+const courseList = createElement('ul', { id: 'course-list' }, [
   createElement('li', { class: 'course' }, ['Vue Course']),
   createElement('li', { class: 'course' }, ['React Course']),
   createElement('li', { class: 'course' }, ['Angular Course']),
 ]);
 ```
 
-## 透過 Virtual DOM 生成真實的 DOM
+## 畫成真實的 DOM
 
-首先要先來針對每個 createElement 的 attributes 做設定，把屬性放到節點上：
-
-```javascript
-/*
- * 把屬性放到節點
- * @param {Object} node 創造出來的節點
- * @param {String} key 節點的屬性 class、type、id
- * @param {String} value 屬性值
- *
- */
-function setNodeAttributes(node, key, value) {
-  switch (key) {
-    case 'style':
-      node.style.cssText = value;
-      break;
-    case 'value':
-      let tagName = node.tagName || '';
-      tagName = tagName.toLowerCase();
-      if (tagName === 'input' || tagName === 'textarea') {
-        node.value = value;
-      } else {
-        // 若節點不是 input 或 textarea 則直接把 value 設為屬性
-        node.setAttribute(key, value);
-      }
-    default:
-      node.setAttribute(key, value);
-      break;
-  }
-}
-```
-
-並且在 CreateElement 的 prototype 上定義 getRealDOM，來獲取 DOM Tree:
+遇到字串就建文字節點，遇到物件就建元素，子節點遞迴處理。
 
 ```javascript
-CreateElement.prototype.getRealDOM = function() {
-  let el = document.createElement(this.tagName);
-  let attributes = this.attributes;
-  let children = this.children;
-  for (let key in attributes) {
-    setNodeAttributes(el, key, attributes[key]);
-  }
-  children.forEach((child) => {
-    // 若 child 也是 virtual DOM，則遞迴，否則直接建立字串節點
-    let childEle =
-      child instanceof CreateElement
-        ? child.getRealDOM()
-        : document.createTextNode(child);
-    // 把 childEle 掛到根節點下
-    el.appendChild(childEle);
-  });
-  return el;
-};
-```
-
-最後我們在模擬 ReactDOM.render 的方法，把產生出來的 DOM tree 掛載到目標節點下面：
-
-```javascript
-// 把產生的 DOM 掛到目標節點裡
-const renderDOM = (element, target) => {
-  target.appendChild(element);
-};
-```
-
-這樣我們就完成了簡易版的 Virtual DOM 到渲染到真實 DOM 的過程。
-
-courseListVirtualDom 繪製到 body 下面：
-
-```javascript
-renderDOM(courseListVirtualDom.getRealDOM(), document.body);
-```
-
-## Virtual DOM Diff
-
-這部分就會相對複雜點，上面提供了我們產生 Virtual DOM 的方法，並繪製在瀏覽器中。但使用者操作數據後，便會產生新的 Virtual DOM，要如何知道前後的差異，並用最小的代價更新到畫面上，就是 DOM diff 的職責了。
-
-演算法大家都提到 tree 的概念，而 Virtual DOM 就是樹狀結構的數據，因此利用遞迴比較各個節點的存在、差異等是直覺。
-
-```javascript
-/*
- * 走訪各個節點，比較前後得差異性，並把差異點 push 到 different 中
- * @param {Object} oldVirtualDom 舊的 virtualDom
- * @param {Object} newVirtualDom 新的 virtualDom
- * @param {Number} index 用來記錄 node Index，初始為 0
- * @param {Array} 差異點陣列，利用傳參以及閉包的特性把差異點記錄下來。
- * @param {Array} different
- */
-const initailIndex = 0; // 最一開始的節點 index
-function loopToDiff(oldVirtualDom, newVirtualDom, index = 0, different) {
-  let diffResult = [];
-  // 若 newVirtualDom 不存在 説明已被移除
-  if (!newVirtualDom) {
-    diffResult.push({
-      type: 'REMOVE',
-      index,
-    });
-    // 都是文字節點
-  } else if (
-    typeof oldVirtualDom === 'string' &&
-    typeof newVirtualDom === 'string'
-  ) {
-    if (oldVirtualDom !== newVirtualDom) {
-      diffResult.push({
-        type: 'MODIFY_TEXT',
-        data: newVirtualDom,
-        index,
-      });
-    }
-    // 若節點類型相同
-  } else if (oldVirtualDom.tagName === newVirtualDom.tagName) {
-    // 比較屬性是否相同
-    let diffAttributeResult = {};
-    for (let key in oldVirtualDom.attributes) {
-      if (oldVirtualDom.attributes[key] !== newVirtualDom.attributes[key]) {
-        diffAttributeResult[key] = newVirtualDom.attributes[key];
-      }
-    }
-    // 新節點有新的屬性
-    for (let key in newVirtualDom.attributes) {
-      if (!oldVirtualDom.attributes.hasOwnProperty(key)) {
-        diffAttributeResult[key] = newVirtualDom.attributes[key];
-      }
-    }
-    if (Object.keys(diffAttributeResult).length > 0) {
-      diffResult.push({
-        type: 'MODIFY_ATTR',
-        diffAttributeResult,
-      });
-    }
-    // 若有 child 則需要遞迴
-    oldVirtualDom.children.forEach((child, index) => {
-      loopToDiff(
-        child,
-        newVirtualDom.children[index],
-        ++initailIndex,
-        different
-      );
-    });
+function setAttribute(node, key, value) {
+  if (key === 'style') {
+    node.style.cssText = value;
+  } else if (key === 'value' && ['INPUT', 'TEXTAREA'].includes(node.tagName)) {
+    node.value = value;
   } else {
-    // 若節點類型不同，代表已經被取代了，直接取新的結果放到陣列中
-    diffResult.push({
-      type: 'REPLACE',
-      newNode: newVirtualDom,
-    });
+    node.setAttribute(key, value);
   }
-
-  if (!oldVirtualDom) {
-    diffResult.push({
-      type: 'REPLACE',
-      newNode: newVirtualDom,
-    });
-  }
-  if (diffResult.length > 0) different[index] = diffResult;
 }
-/*
- * 比較新舊 Virtual DOM 的差異性，並回傳一個陣列
- * @param {Object} oldVirtualDom 舊的 virtualDom
- * @param {Object} newVirtualDom 新的 virtualDom
- * return 記錄差異點的陣列
- */
-function diffDOMAlgorithm(oldVirtualDom, newVirtualDom) {
-  const different = [];
-  loopToDiff(oldVirtualDom, newVirtualDom, initailIndex, different);
-  return different;
+
+function render(vnode) {
+  if (typeof vnode === 'string') return document.createTextNode(vnode);
+
+  const node = document.createElement(vnode.tagName);
+  for (const [key, value] of Object.entries(vnode.attributes)) {
+    setAttribute(node, key, value);
+  }
+  vnode.children.forEach((child) => node.appendChild(render(child)));
+  return node;
 }
 ```
 
-### 比較兩個虛擬 DOM
+`value` 要特別處理，因為 `input` 打過字之後，改 attribute 不會改到畫面上的值，要直接設 property。
+
+## Diff：找出差在哪
+
+使用者操作之後會產生新的 Virtual DOM，要怎麼知道前後差在哪？既然是樹，遞迴走訪是最直覺的。
+
+我替舊樹的每個節點照走訪順序編號，差異就記成「第幾號節點要做什麼」。
+
+![樹狀圖：ul 是 0 號，三個 li 和各自的文字節點依走訪順序編到 6 號](/images/posts/react-virtual-dom/01.svg)
 
 ```javascript
-const oldVirtualDom = createElement('ul', { id: 'course-list' }, [
-  createElement('li', { class: 'course' }, ['Vue Course']),
-  createElement('li', { class: 'course' }, ['React Course']),
-  createElement('li', { class: 'course' }, ['Angular Course']),
-]);
-
-const newVirtualDom = createElement('ul', { id: 'course-list' }, [
-  createElement('li', { class: 'course2' }, ['Vue3 Course']),
-  createElement('li', { class: 'course2' }, ['Hook Course']),
-  createElement('li', { class: 'course2' }, ['Angular3 Course']),
-]);
-
-const diffResult = diffDOMAlgorithm(oldVirtualDom, newVirtualDom);
-
-console.log(diffResult);
-```
-
-![主控台截圖：Dom Diff 產生的修改清單，包含 MODIFY_ATTR 與 MODIFY_TEXT](/images/posts/react-virtual-dom/02.png)
-
-### 比較節點順序：
-
-![樹狀圖：虛擬 DOM 節點依走訪順序編號 nodeIndex 0 到 6](/images/posts/react-virtual-dom/03.png)
-
-所以我們可以藉由 diffResult 的 index 分別對真實 DOM 做修改。
-
-### different 最小差異化
-
-從 diffDOMAlgorithm 中我們可以得到新舊 Virtual Dom 的最小差異集合，那如何將這些差異更新到真實的 DOM 節點上呢？我們一樣透過走訪真實 DOM 節點並針對有異動的地方做更新：
-
-```javascript
-/*
- * 走訪真實的 DOM 並更新修補差異點
- * @param {Object} node 被解析的 DOM
- * @param {Array} different 差異化陣列
- */
-function walkRealDOMToPatchDiff(node, different) {
-  let nodeIndex = { index: 0 }; // 從根節點開始走訪 P.S. 傳參才能針對值作閉包的修改
-  // 遞歸函數
-  walk(node, nodeIndex, different);
+// 這棵子樹總共有幾個節點（包含自己）
+function countNodes(vnode) {
+  if (typeof vnode === 'string') return 1;
+  return vnode.children.reduce((sum, child) => sum + countNodes(child), 1);
 }
 
-function walk(node, nodeIndex, different) {
-  let currentDiff = patches[nodeIndex.index];
-  let childNodes = node.childNodes;
-  childNodes.forEach((child) => {
-    nodeIndex.index++;
-    walk(child, nodeIndex, different);
-  });
-  if (currentDiff) {
-    currentDiff.forEach((patch) => {
-      switch (patch.type) {
-        case 'MODIFY_ATTR': {
-          const attributes = patch.diffAttributeResult;
-          for (let key in attributes) {
-            if (node.nodeType !== 1) return;
-            const value = attributes[key];
-            if (value) {
-              setNodeAttributes(node, key, value);
-            } else {
-              node.removeAttribute(key);
-            }
+function diff(oldVnode, newVnode) {
+  const patches = {}; // { 節點編號: [要做的事] }
+  let index = 0;
+
+  function walk(before, after) {
+    const current = index++;
+    const changes = [];
+    const bothText = typeof before === 'string' && typeof after === 'string';
+
+    if (after === undefined) {
+      changes.push({ type: 'REMOVE' });
+      index = current + countNodes(before); // 底下的節點不用看了，但編號要跳過
+    } else if (bothText) {
+      if (before !== after) changes.push({ type: 'TEXT', text: after });
+    } else if (before.tagName !== after.tagName) {
+      // 標籤不同（或一邊是文字），整棵換掉
+      changes.push({ type: 'REPLACE', vnode: after });
+      index = current + countNodes(before);
+    } else {
+      const attributes = {};
+      const keys = Object.keys({ ...before.attributes, ...after.attributes });
+      for (const key of keys) {
+        if (before.attributes[key] !== after.attributes[key]) {
+          attributes[key] = after.attributes[key]; // undefined 代表拿掉
+        }
+      }
+      if (Object.keys(attributes).length > 0) {
+        changes.push({ type: 'ATTRIBUTES', attributes });
+      }
+
+      before.children.forEach((child, i) => walk(child, after.children[i]));
+
+      // 新的比舊的多出來的部分
+      const added = after.children.slice(before.children.length);
+      if (added.length > 0) changes.push({ type: 'APPEND', vnodes: added });
+    }
+
+    if (changes.length > 0) patches[current] = changes;
+  }
+
+  walk(oldVnode, newVnode);
+  return patches;
+}
+```
+
+容易漏的有兩個地方。整棵子樹被移除或換掉時，它底下的編號要跳過，不然後面全部對錯人；新的 `children` 比舊的長時，多出來的要另外記，只走舊的那幾個是看不到它們的。
+
+## Patch：把差異補上去
+
+```javascript
+function patch(root, patches) {
+  // 動手改之前，先照同樣的順序把真實節點記下來，之後增刪才不會讓編號跑掉
+  const nodes = [];
+  (function collect(node) {
+    nodes.push(node);
+    node.childNodes.forEach(collect);
+  })(root);
+
+  for (const [index, changes] of Object.entries(patches)) {
+    const node = nodes[index];
+    for (const change of changes) {
+      switch (change.type) {
+        case 'ATTRIBUTES':
+          for (const [key, value] of Object.entries(change.attributes)) {
+            if (value === undefined) node.removeAttribute(key);
+            else setAttribute(node, key, value);
           }
           break;
-        }
-        case 'MODIFY_TEXT': {
-          node.textContent = patch.data;
+        case 'TEXT':
+          node.textContent = change.text;
           break;
-        }
-        case 'REPLACE': {
-          let newNode =
-            patch.newNode instanceof Element
-              ? patch.newNode.getRealDOM(patch.newNode)
-              : document.createTextNode(patch.newNode);
-          node.parentNode.replaceChild(newNode, node);
+        case 'APPEND':
+          change.vnodes.forEach((vnode) => node.appendChild(render(vnode)));
           break;
-        }
-        case 'REMOVE': {
-          node.parentNode.removeChild(node);
+        case 'REPLACE':
+          node.replaceWith(render(change.vnode));
           break;
-        }
-        default:
+        case 'REMOVE':
+          node.remove();
           break;
       }
-    });
+    }
   }
 }
 ```
 
-根據 diff 出來的陣列中，定義的 type，來分別更新或刪除 dom 節點。所以當資料操作完畢後，我們在乎叫 walkRealDOMToPatchDiff 就可以針對變更的 節點更新，並繪製到畫面上。
+比較的是兩棵物件樹，算出差異之後才去動真實 DOM。串起來跑一次：第一個 `li` 換 class 和文字，拿掉第三個。
 
-#### 完整程式碼：
+```javascript
+const newCourseList = createElement('ul', { id: 'course-list' }, [
+  createElement('li', { class: 'course2' }, ['Vue3 Course']),
+  createElement('li', { class: 'course' }, ['React Course']),
+]);
 
-<iframe width="100%" height="300" src="//jsfiddle.net/EasonChang/hk9d6mbw/2/embedded/js,result/" allowfullscreen="allowfullscreen" allowpaymentrequest frameborder="0"></iframe>
+const element = render(courseList);
+document.body.appendChild(element);
 
-## 結論：
+const patches = diff(courseList, newCourseList);
+console.log(patches);
+patch(element, patches);
+console.log(document.body.innerHTML);
+```
 
-因為 Virtual DOM 的出現，在前端的開發上，提供了全新的概念，React 將其特色運用的淋淋盡致。並且因為是 Virtual DOM，所以更可以在 Node Server 預先操作等，都是現在前端必備的能力了。希望能透過一層層解析，讓大家能夠知道其實框架就是如此而已，並運用在自己的專案中，提升自我的競爭力。
+```
+{
+  "1": [{ "type": "ATTRIBUTES", "attributes": { "class": "course2" } }],
+  "2": [{ "type": "TEXT", "text": "Vue3 Course" }],
+  "5": [{ "type": "REMOVE" }]
+}
+<ul id="course-list"><li class="course2">Vue3 Course</li><li class="course">React Course</li></ul>
+```
 
-#### 參考資料
+## 跟 React 差多遠
 
-1. [前端工程-進階大師指南](https://www.books.com.tw/products/0010888346?gclid=Cj0KCQjwl_SHBhCQARIsAFIFRVVRobQSuCpCuIdG78ux280lUGyxwFZhWtiBWy0OwPLl-c41IUi_hK0aAugAEALw_wcB)
-2. [React.createElement 的理解使用](https://blog.csdn.net/u013558749/article/details/80268449)
-3. [Building a Simple Virtual DOM from Scratch - Jason Yu](https://www.youtube.com/watch?v=85gJMUEcnkc&ab_channel=TechTalksYLD)
-4. [Virtual DOM 概述](https://cythilya.github.io/2017/03/31/virtual-dom/)
-5. [State of the Virtual DOM](https://blog.jscrambler.com/state-virtual-dom)
+差很遠，但骨架看得出來。React 的比較也看元素型別，[型別不同就整棵重建](https://react.dev/learn/preserving-and-resetting-state)。
+
+這個小版本最大的缺點在清單：它只看位置。在最前面插一筆，它會認為每一筆都改了。React 要你在清單上給 [`key`](https://react.dev/learn/rendering-lists#why-does-react-need-keys)，就是為了認出「這筆是原本那筆，只是換了位置」。所以 `key` 要用資料本身穩定的 id，不要用陣列的 index。
+
+事件、元件、state 這裡都沒有。不過看完應該能理解，框架做的事拆開來就是這些步驟。
+
+訂正：原本的 diff 程式會因為修改 `const` 和使用未宣告的變數而中斷，程式碼整份換成跑得起來的版本。
+
+參考資料：
+
+1. [前端工程：進階大師指南](https://www.books.com.tw/products/0010888346)
+2. [Building a Simple Virtual DOM from Scratch - Jason Yu](https://www.youtube.com/watch?v=85gJMUEcnkc)
+3. [Virtual DOM 概述](https://cythilya.github.io/2017/03/31/virtual-dom/)

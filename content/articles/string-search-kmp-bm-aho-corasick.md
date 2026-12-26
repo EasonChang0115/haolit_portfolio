@@ -1,597 +1,227 @@
 ---
 title: KMP（Knuth-Morris-Pratt）、BM（Boyer-Moore）和 Aho-Corasick algorithm 比較
 date: 2024-01-29
+updated: 2026-12-26
 topic: 演算法
 tags:
   - algorithm
   - javascript
-summary: KMP、BM 以及 Aho-Corasick 演算法是實務上常常用來針對字串做搜尋的方法，詳細原理以及歷史，我會附上參考連結。這篇文章主要是想要比較這三種演算法的效能以及適合使用得場景。
+summary: 三種字串搜尋演算法各自怎麼跳過不必要的比對，附上 JavaScript 實作和在兩百萬字上跑出來的時間。只找一個字串的話，內建的 indexOf 就贏了；要一次找很多個，Aho-Corasick 才看得出威力。
 keyPoints:
-  - "這篇文章主要是想要比較這三種演算法的效能以及適合使用得場景。"
-  - "而對於需要同時搜索多個 pattern 的情況，Aho-Corasick 算法是更合適的選擇。"
+  - "只找一個固定字串，用 indexOf 或 includes 就好。"
+  - "pattern 一多，KMP 和 BM 的時間跟著個數往上疊，Aho-Corasick 只要掃一遍文字。"
+faq:
+  - q: "要找一個字串，需要自己寫 KMP 或 BM 嗎？"
+    a: "只找一個固定字串，用 indexOf 或 includes 就好。"
+  - q: "什麼時候用 Aho-Corasick？"
+    a: "要在同一段文字裡一次找很多個字串的時候，例如敏感詞過濾。"
 legacyPath: /blogs/algorithm/2024/20240129_1.html
 ---
 
-KMP、BM 以及 Aho-Corasick 演算法是實務上常常用來針對字串做搜尋的方法，詳細原理以及歷史，我會附上參考連結。這篇文章主要是想要比較這三種演算法的效能以及適合使用得場景。
-
+KMP、BM 和 Aho-Corasick 是做字串搜尋時常被提到的三個演算法。原理和歷史網路上很多，我比較想知道的是：實際跑起來差多少？各自適合什麼場景？
 
 ![照片：手持放大鏡閱讀書頁](/images/posts/string-search-kmp-bm-aho-corasick/01.jpg)
 
+最土的寫法是從文字的每一個位置開始，一個字一個字比，錯了就往後移一格重來。三個演算法都在想同一件事：剛剛比過的東西，能不能不要再比一次？
 
-1. KMP (Knuth-Morris-Pratt)：使用"失敗函數"避免不必要的比較。在字串中搜索單個或較短 pattern 時效率較高。Complexity: O(N + M)
+- KMP 先幫 pattern 算一張表，比錯時 pattern 往後滑，文字的指標不回頭。
+- BM（Boyer-Moore）從 pattern 的尾巴往前比，比錯時查兩張表，能跳多遠就跳多遠。
+- Aho-Corasick 把很多個 pattern 做成一棵 trie，文字掃一遍就全部找完。
 
-2. BM (Boyer-Moore)：從後面往前的比較，利用兩種 table (bad character table 和 good suffix table)，盡可能地跳過多的字符。對於較長 pattern，通常比 KMP 快。Complexity: O(N + M)
+## KMP
 
-3. Aho-Corasick：設計用於同時搜索多個模式。構建了一種類似於帶有額外鏈接的 trie 的有限狀態機。常用於判定文章中是否有敏感詞彙。
-
-### 測試標準
-
-1. 時間複雜度：測量平均和最壞情況下的表現。
-2. 多 pattern 搜索：特定於 Aho-Corasick，比較其在同時搜索多個 pattern 時的表現，與 KMP 和 BM 多次運行相比。
-
-#### 隨機字串長度分析 pattern 取 10 長度
-
-隨機生成長度為 2000000 的字串，取**中間**的一個 pattern(長度 10) 來尋找
-
-表現:
-
-|      | KMP  | BM   | Aho-Corasick |
-| ---- | ---- | ---- | ------------ |
-| Time | 15ms | 30ms | 81ms         |
-
-我把 pattern 取較短，KMP 快於 BM
-
----
-
-#### 隨機字串長度分析，pattern 取 100000 長度
-
-隨機生成長度為 2000000 的字串，取**中間**的一個 pattern(長度 100000) 來尋找
-
-表現:
-
-|      | KMP  | BM   | Aho-Corasick |
-| ---- | ---- | ---- | ------------ |
-| Time | 20ms | 12ms | 87ms         |
-
-我把 pattern 取較長，KMP 反而慢於 BM，很明顯地是因為 BM 可以最大幅度的跳轉不必要的比對。
-
----
-
-#### 對於 kmp 最壞的情況
-
-text 字串(1 ~ 1999999)都是相同字母 a，只有最後一個為 b，pattern 為 aaaaaab
-
-表現:
-
-|      | KMP   | BM   | Aho-Corasick |
-| ---- | ----- | ---- | ------------ |
-| Time | 125ms | 28ms | 88ms         |
-
-在最壞的情況下，BM 的速度也是快於 KMP，誰叫他是由後往前比對
-
-> 至於 Aho-Corasick 會慢上許多應該是要建立 trie tree, 在單個 pattern 上效率沒有很好
-
----
-
-#### 多個 Patterns 的情況
-
-多個 Patterns 的情況下，KMP 和 BM 會利用迴圈一個一個 pattern 進行尋找
-
-表現:
-
-|      | KMP         | BM         | Aho-Corasick |
-| ---- | ----------- | ---------- | ------------ |
-| Time | 101 ~ 188ms | 73 ~ 124ms | 89 ~ 95ms    |
-
-剛開始幾個 patterns 還看不出來 Aho-Corasick 的威力，pattern 大於 20 個後，就可以看到 Aho-Corasick 對於很多 pattern 查找的威力。
-
----
-
-## 結論
-
-以上測試都是基於 node.js 環境下進行的，如果是其他語言，例如 C 或是 Python 說不定會更快。
-
-對於單一 pattern 匹配，KMP 和 BM 都是不錯的選擇，特別是在 pattern 較長或尋找效率最大化時傾向於 BM。
-而對於需要同時搜索多個 pattern 的情況，Aho-Corasick 算法是更合適的選擇。
-
-## 以下附上 Javascript 程式碼
-
-### KMP Search algorithm
-
-精神：在每次匹配失敗後，利用 next 表格查找可以跳過匹配的字符個數（省去前面相符的字串）
-時間複雜度: O(N + M)
-
-### 程式碼
+重點是 `next` 表：`next[i]` 代表 `pattern` 的前 `i + 1` 個字裡，「開頭」和「結尾」最長有幾個字一樣。比錯的時候，已經對上的部分有一段可以直接沿用。
 
 ```javascript
-// KMP Search Algorithm
-function nextTable(pattern) {
-  if (typeof pattern !== "string") {
-    return ERROR_MESSAGE[5];
+function buildNext(pattern) {
+  const next = new Array(pattern.length).fill(0);
+  let len = 0;
+  for (let i = 1; i < pattern.length; i++) {
+    while (len > 0 && pattern[i] !== pattern[len]) len = next[len - 1];
+    if (pattern[i] === pattern[len]) len++;
+    next[i] = len;
   }
-  if (pattern.length <= 0) {
-    return ERROR_MESSAGE[5];
-  }
-
-  let prefix = [0];
-  let i = 0;
-  let j = 1;
-  while (j < pattern.length) {
-    if (pattern[i] === pattern[j]) {
-      prefix[j] = i + 1;
-      i++;
-      j++;
-    } else {
-      if (i !== 0) {
-        i = prefix[i - 1];
-      } else {
-        prefix[j] = 0;
-        j++;
-      }
-    }
-  }
-  return prefix;
+  return next;
 }
 
-function KMPSearch(text, pattern) {
-  if (typeof text !== "string" || typeof pattern !== "string") {
-    console.warn(ERROR_MESSAGE[4]);
-    return;
-  }
-
-  if (text.length < pattern.length) {
-    console.warn(ERROR_MESSAGE[1]);
-    return;
-  }
-
-  let next = nextTable(pattern);
-
-  if (typeof next !== "object") {
-    console.warn(ERROR_MESSAGE[5]);
-    return;
-  }
-
-  let i = 0;
+function kmpSearch(text, pattern) {
+  if (pattern === '') return 0;
+  const next = buildNext(pattern);
   let j = 0;
-  while (i < text.length) {
-    if (text[i] === pattern[j]) {
-      i++;
-      j++;
-    }
-    if (j === pattern.length) {
-      console.log("found at index: ", i - j);
-      return i - j;
-    } else if (i < text.length && text[i] !== pattern[j]) {
-      if (j !== 0) {
-        j = next[j - 1];
-      } else {
-        i++;
-      }
-    }
+  for (let i = 0; i < text.length; i++) {
+    while (j > 0 && text[i] !== pattern[j]) j = next[j - 1];
+    if (text[i] === pattern[j]) j++;
+    if (j === pattern.length) return i - j + 1;
   }
-  console.warn(ERROR_MESSAGE[2]);
+  return -1;
 }
 ```
 
-### BM Search algorithm
+`i` 只會往前走，`j` 退回去的總次數不會超過前進的次數，所以是 O(n + m)，n 是文字長度，m 是 pattern 長度。
 
-精神：由後往前，跳著比對
-時間複雜度: O(N + M)
+## Boyer-Moore
 
-### 程式碼
+BM 從尾巴比起。假設文字上這個字根本不在 pattern 裡，那整個 pattern 可以直接跨過它。
+
+它有兩張表。bad character 看的是「文字上比錯的那個字，在 pattern 裡最後出現在哪」；good suffix 看的是「已經比對成功的尾巴，在 pattern 裡別的地方有沒有」。兩個建議的位移取大的那個。
 
 ```javascript
-// BM Search Algorithm
-const ERROR_MESSAGE = [
-  "Invalid input",
-  "Text must be longer than pattern",
-  "No occurrence is found",
-  "Pattern must be an array of strings",
-  "Text must be a string",
-  "Root node is required",
-  "Build bad character table failed",
-  "Build good suffix table failed",
-];
-
-// BM Search Algorithm
-
-// -------------------------------------------------------------------------
-// ----------------  Step 1: Create bad character table   ------------------
-// -------------------------------------------------------------------------
-function createBadCharacterTable(pattern) {
-  if (typeof pattern !== "string") return ERROR_MESSAGE[6];
-  if (pattern.length <= 0) return ERROR_MESSAGE[6];
-
-  // -----------------------------------------------------------------------
-  // Step 1.0 badCharTable 宣告為空物件
-  // -----------------------------------------------------------------------
-  const badCharTable = {};
-
-  // ------------------------------------------------------------------------
-  // Step 1.1: for 迴圈跑 pattern 每個字元寫入出現的位置 ( i ~ pattern.length - 1 )
-  // ------------- if badCharTable[pattern[i]] 存在, 則把 i 塞入陣列中-----------
-  // ------------- else badCharTable[pattern[i]] 指定為空陣列，將 i 塞入陣列中 ---
-  // ------------------------------------------------------------------------
-  for (let i = 0; i <= pattern.length; i++) {
-    if (badCharTable[pattern[i]]) {
-      badCharTable[pattern[i]].push(i);
-    } else {
-      badCharTable[pattern[i]] = [i];
-    }
-  }
-
-  // -----------------------------------------------------------------------
-  // Step 1.2: return badCharTable
-  // -----------------------------------------------------------------------
-  return badCharTable;
+// 每個字元在 pattern 裡最後出現的位置
+function buildBadChar(pattern) {
+  const last = new Map();
+  for (let i = 0; i < pattern.length; i++) last.set(pattern[i], i);
+  return last;
 }
 
-// -------------------------------------------------------------------------
-// ----------------  Step 2: Create good suffix table   ------------------
-// -------------------------------------------------------------------------
-function createGoodSuffixTable(pattern) {
-  if (typeof pattern !== "string") return ERROR_MESSAGE[4];
-  if (pattern.length <= 0) return ERROR_MESSAGE[0];
+// shift[j + 1]：pattern[j] 比對失敗時，可以往後移幾格
+function buildGoodSuffix(pattern) {
+  const m = pattern.length;
+  const shift = new Array(m + 1).fill(0);
+  const border = new Array(m + 1).fill(0);
+  let i = m;
+  let j = m + 1;
+  border[i] = j;
 
-  // -------------------------------------------------------------------------
-  // Step 2.1: 建立 goodSuffixTable，大小為 pattern.length，每個元素為預設為 pattern.length
-  // -------------------------------------------------------------------------
-  const goodSuffixTable = new Array(pattern.length).fill(pattern.length + 1);
-  // -------------------------------------------------------------------------
-  // Step 2.2: 從最後一個字元開始往前比較，如果經過的尾巴與前面相同則記錄往前幾個的位置
-  // --------  for i = 0 ~ pattern.length - 1 --------------------------------
-  // -------------------------------------------------------------------------
-  for (let i = pattern.length; i >= 0; i--) {
-    // -------------------------------------------------------------------------
-    //  -------- step 2.3.1: 如果 i 小於 pattern 長度的一半則 break; ---------------
-    // -------------------------------------------------------------------------
-    if (i < pattern.length / 2) break;
-
-    // -------------------------------------------------------------------------
-    // Step 2.3.2: 如果 i 等於 pattern.length - 1 (最後一個字元)
-    // -------------------------------------------------------------------------
-    if (i === pattern.length - 1) {
-      goodSuffixTable[i] = 0;
-      continue;
+  // 情況一：比對成功的尾巴，在 pattern 前面還有一份
+  while (i > 0) {
+    while (j <= m && pattern[i - 1] !== pattern[j - 1]) {
+      if (shift[j] === 0) shift[j] = j - i;
+      j = border[j];
     }
-
-    // -------------------------------------------------------------------------
-    // Step 2.3.3: 針對 i 的位置，把 pattern 切成前後兩個字串 prefix 和 suffix
-    // -------------------------------------------------------------------------
-    let prefix = pattern.substring(0, i);
-    let suffix = pattern.substring(i);
-    let lastIndex = -1;
-
-    // -------------------------------------------------------------------------
-    // Step 2.3.4: for j = 0, prefix.length - suffix.length j++
-    // -------------------------------------------------------------------------
-    for (let j = 0; j <= prefix.length - suffix.length; j++) {
-      let found = true;
-      // -------------------------------------------------------------------------
-      // a: for k = 0, k < suffix.length, j++
-      // -------------------------------------------------------------------------
-      for (let k = 0; k < suffix.length; k++) {
-        // -------------------------------------------------------------------------
-        // a-1: 從 suffix 第 K 個比對是否有在 prefix 的 j + k 個出現過
-        // -------------------------------------------------------------------------
-        if (suffix[k] !== prefix[j + k]) {
-          found = false;
-          break;
-        }
-      }
-
-      if (found) {
-        lastIndex = j;
-      }
-
-      // -------------------------------------------------------------------------
-      // b. 如果 suffix 有在 prefix 字串中出現，
-      // 則用出現位置和 pattern 長度計算出往前幾個位置 i - lastIndex
-      // -------------------------------------------------------------------------
-      if (lastIndex !== -1) {
-        goodSuffixTable[i] = i - lastIndex;
-      }
-    }
+    i--;
+    j--;
+    border[i] = j;
   }
 
-  // -------------------------------------------------------------------------
-  // Step 3.3: return goodSuffixTable
-  // -------------------------------------------------------------------------
-  return goodSuffixTable;
+  // 情況二：只有尾巴的一部分，剛好等於 pattern 的開頭
+  j = border[0];
+  for (i = 0; i <= m; i++) {
+    if (shift[i] === 0) shift[i] = j;
+    if (i === j) j = border[j];
+  }
+  return shift;
 }
 
-// -------------------------------------------------------------------------
-// ----------------  Step 3: Create BMSearch Function  ---------------------
-// -------------------------------------------------------------------------
-function BMSearch(text, pattern) {
-  if (typeof text !== "string" || typeof pattern !== "string") {
-    console.warn(ERROR_MESSAGE[0]);
-    return;
+function bmSearch(text, pattern) {
+  const m = pattern.length;
+  if (m === 0) return 0;
+  const last = buildBadChar(pattern);
+  const shift = buildGoodSuffix(pattern);
+
+  let start = 0;
+  while (start <= text.length - m) {
+    let j = m - 1;
+    while (j >= 0 && pattern[j] === text[start + j]) j--;
+    if (j < 0) return start;
+
+    const badChar = j - (last.get(text[start + j]) ?? -1);
+    start += Math.max(badChar, shift[j + 1]);
   }
-
-  if (pattern.length <= 0 || text.length <= 0) {
-    console.warn(ERROR_MESSAGE[0]);
-    return;
-  }
-
-  if (text.length <= pattern.length) {
-    console.warn(ERROR_MESSAGE[1]);
-    return;
-  }
-
-  const badCharTable = createBadCharacterTable(pattern);
-
-  if (badCharTable === ERROR_MESSAGE[6]) {
-    console.warn(ERROR_MESSAGE[6]);
-    return;
-  }
-
-  const goodSuffixTable = createGoodSuffixTable(pattern);
-
-  if (goodSuffixTable === ERROR_MESSAGE[4]) {
-    console.warn(ERROR_MESSAGE[4]);
-    return;
-  }
-
-  let i = pattern.length - 1;
-  let j = pattern.length - 1;
-
-  // -------------------------------------------------------------------------
-  // Step 3.1 while 迴圈 (i < text.length)
-  // -------------------------------------------------------------------------
-  while (i < text.length) {
-    // -------------------------------------------------------------------------
-    // if pattern[j] === text[i] 兩字符相同
-    // -------------------------------------------------------------------------
-    if (text[i] === pattern[j]) {
-      // -------------------------------------------------------------------------
-      // 如果 j === 0 已經比對到第一個都相同
-      // -------------------------------------------------------------------------
-      if (j === 0) {
-        console.log(`找到 pattern 在 text 的第 ${i} 個位置`);
-        return;
-      }
-
-      // -------------------------------------------------------------------------
-      // 否則 j-- , i -- 繼續往前比對
-      // -------------------------------------------------------------------------
-      i--;
-      j--;
-    } else if (!badCharTable[text[i]]) {
-      // -------------------------------------------------------------------------
-      // 如果沒有，則 i 直接移動 pattern.length 的距離，j 重新從尾巴開始
-      // -------------------------------------------------------------------------
-      i = i + pattern.length;
-      j = pattern.length - 1;
-    } else if (badCharTable[text[i]] && goodSuffixTable[j]) {
-      // -------------------------------------------------------------------------
-      // 則選擇最大的距離進行 i 往後動 ，j 重新從尾巴開始
-      // -------------------------------------------------------------------------
-      let max =
-        badCharTable[text[i]] > goodSuffixTable[j]
-          ? badCharTable[text[i]]
-          : goodSuffixTable[j];
-      i = i + max;
-      j = pattern.length - 1;
-    }
-  }
-  return ERROR_MESSAGE[2];
+  return -1;
 }
-
-export default BMSearch;
 ```
 
-### Aho-Corasick Search algorithm
+good suffix 這張表是最容易寫錯的地方。我原本那版在某些輸入會算出 0 格，程式就卡在原地出不來。寫完這種東西，拿隨機字串跟 `indexOf` 對答案是最便宜的檢查。
 
-可用於多個字串的查找，節省重複查找的字串，目前很多系統都用這個方式過濾敏感詞
+找第一個符合的位置通常很快；但如果要找出全部位置，而文字又高度重複，基本版的最壞情況是 O(nm)，要再加 [Galil rule](https://en.wikipedia.org/wiki/Boyer%E2%80%93Moore_string-search_algorithm#The_Galil_rule) 才能壓回線性。
 
-### 程式碼
+## Aho-Corasick
+
+可以想成「很多個 pattern 版的 KMP」。先建 trie，再幫每個節點找 `fail` 指標：走不下去的時候，退到目前這段文字的最長後綴所在的節點，不用回頭重讀文字。
 
 ```javascript
-const ERROR_MESSAGE = [
-  "Invalid input",
-  "String so long that it can't be stored in memory",
-  "Text must be longer than pattern",
-  "No occurrence is found",
-  "Pattern must be an array of strings",
-  "Text must be a string",
-  "Root node is required",
-  "Build Trie Tree failed",
-];
-
-// Aho Corasick Search Algorithm
-
-// -------------------------------------------------------------------------
-// -------- Step 1 定義 Trie 節點類別 ---------------------------------------
-// -------------------------------------------------------------------------
-class TrieNode {
-  constructor() {
-    this.isTrieNode = true;
-    this.children = {}; // a. children 用於儲存子節點的字典
-    this.isEndOfWord = false; // b. isEndOfWord 標記是否為單詞的結尾
-    this.fail = null; //  fail 用於儲存失敗指針
-  }
+function createNode() {
+  return { children: new Map(), fail: null, output: [] };
 }
 
-// -------------------------------------------------------------------------
-// -------- Step 2 建立函數(buildTrieTree) 參數為 patterns 陣列  ------------
-// -------------------------------------------------------------------------
-function buildTrie(patterns) {
-  // Input validation
-  if (
-    !Array.isArray(patterns) ||
-    patterns.forEach((pattern) => typeof pattern !== "string")
-  ) {
-    console.warn(ERROR_MESSAGE[6]);
-    return;
-  }
+function buildAutomaton(patterns) {
+  const root = createNode();
 
-  // -------------------------------------------------------------------------
-  // ----------------- Step 2-1 創建 Trie 的根節點 root ----------
-  // -------------------------------------------------------------------------
-  const root = new TrieNode();
-
-  // -------------------------------------------------------------------------
-  // Step 2-2 for j = 0 ~ patterns.length 迴圈遍歷每個 pattern  ---------------
-  // -------------------------------------------------------------------------
-  for (const word of patterns) {
-    // -------------------------------------------------------------------------
-    // Step 2-2 for j = 0 ~ patterns.length 迴圈遍歷每個 pattern  ---------------
-    // -------------------------------------------------------------------------
+  // 1. 先把所有 pattern 放進 trie
+  for (const pattern of patterns) {
     let node = root;
-
-    // -------------------------------------------------------------------------
-    // Step 2-2 for j = 0 ~ patterns.length 迴圈遍歷每個 pattern  ---------------
-    // -------------------------------------------------------------------------
-    for (const char of word) {
-      // a char 字母為 pattern[i]
-
-      // 如果不存在對應的子節點 node.children[char] 則創建一個新的節點
-      if (!node.children[char]) {
-        node.children[char] = new TrieNode();
-      }
-
-      // 如果存在子節點 node.children[char] 則移動到下一個節點
-      node = node.children[char];
+    for (const char of pattern) {
+      if (!node.children.has(char)) node.children.set(char, createNode());
+      node = node.children.get(char);
     }
-
-    // -------------------------------------------------------------------------
-    // Step 2-2-3 標記單詞結尾 node.isEndOfWord = true  -------------------------
-    // -------------------------------------------------------------------------
-    node.isEndOfWord = true; // 第 18 行：標記單詞結尾
+    node.output.push(pattern);
   }
-  return root; // 第 20 行：返回 Trie 的根節點
-}
 
-// -------------------------------------------------------------------------
-// -------- Step 3 建立失敗指針函數(buildFailurePointers) 參數為 TrieTree  ---
-// -------------------------------------------------------------------------
-function buildFailurePointers(root) {
-  // Input validation
-  if (!root) return -1;
-
-  // -------------------------------------------------------------------------
-  // -------- Step 3-1 創建一個隊列 queue  ------------------------------------
-  // -------------------------------------------------------------------------
+  // 2. 一層一層（BFS）補上 fail 指標
   const queue = [];
-
-  // -------------------------------------------------------------------------
-  // -------- Step 3-2 for 遍歷 root 的子節點並把 fail 都指向 root (因為是第一個)
-  // -------------------------------------------------------------------------
-  for (const child of Object.values(root.children)) {
+  for (const child of root.children.values()) {
     child.fail = root;
-    // -------------------------------------------------------------------------
-    // -------- Step 3-1-1 把 root 的子節點都加入 queue -------------------------
-    // -------------------------------------------------------------------------
     queue.push(child);
   }
-
-  // -------------------------------------------------------------------------
-  // -------- Step 3-3 while 當 Queue 不為空(while(queue.length > 0)) ---------
-  // -------------------------------------------------------------------------
-  while (queue.length > 0) {
-    // -------------------------------------------------------------------------
-    // -------- Step 3-3-1 從 queue 中取出一個節點 node (會移除一個 node) ---------
-    // -------------------------------------------------------------------------
-    const node = queue.shift();
-
-    // -------------------------------------------------------------------------
-    // -------- Step 3-3-2 for 遍歷 node 的子節點 -----------------------------
-    // -------------------------------------------------------------------------
-    for (const [char, child] of Object.entries(node.children)) {
-      // -------------------------------------------------------------------------
-      // -------- queue.push(child); 將子節點添加到隊列 (會添加node) ---------------
-      // -------------------------------------------------------------------------
+  for (let head = 0; head < queue.length; head++) {
+    const node = queue[head];
+    for (const [char, child] of node.children) {
+      let fail = node.fail;
+      while (fail && !fail.children.has(char)) fail = fail.fail;
+      child.fail = fail ? fail.children.get(char) : root;
+      // fail 指到的節點如果是某個字的結尾，這裡也算找到
+      child.output.push(...child.fail.output);
       queue.push(child);
-
-      // -------------------------------------------------------------------------
-      // -------- while 迴圈找到匹配的子節點 ---------------------------------------
-      // -------------------------------------------------------------------------
-      let failNode = node.fail;
-      // while 迴圈找到匹配的子節點
-      while (failNode !== null && !(char in failNode.children)) {
-        failNode = failNode.fail;
-      }
-
-      // -----------------------------------------------------------------------
-      // 如果找到匹配的子節點,則把子節點的失敗指針指向匹配的子節點,否則指向 root-----
-      // -----------------------------------------------------------------------
-      child.fail = failNode ? failNode.children[char] : root;
     }
   }
+  return root;
 }
 
-// -------------------------------------------------------------------------
-// -------- Step 4 創建 ahoCorasickSearch 函數,
-// -------- 參數為 text: string, trieTree
-// -------------------------------------------------------------------------
-function AhoCorasickSearch(text, root) {
-  // Input validation
-  if (typeof text !== "string") {
-    console.warn(ERROR_MESSAGE[4]);
-    return;
-  }
-
-  if (!root || !root.isTrieNode) {
-    console.warn(ERROR_MESSAGE[5]);
-    return;
-  }
-
-  // -------------------------------------------------------------------------
-  // -------- Step 4-1 從根節點開始  ------------------------------------
-  // -------------------------------------------------------------------------
+function acSearch(text, root) {
+  const found = [];
   let node = root;
-
-  // -------------------------------------------------------------------------
-  // -------- Step 4-2 for 遍歷 text 的每個字元 --------------------------------
-  // -------------------------------------------------------------------------
-  for (let i = 0; i < text.length; i++) {
-    // -------------------------------------------------------------------------
-    // -------- Step 4-2-1  while 迴圈找到匹配的子節點 ---------------------------
-    // -------------------------------------------------------------------------
-    while (node !== null && !(text[i] in node.children)) {
-      // 字符不匹配以及該字符有 fail
-      node = node.fail;
-    }
-
-    // -------------------------------------------------------------------------
-    // -------- Step 4-2-2 if (node === null) 字符不匹配以及該字符沒有 fail -----
-    // -------------------------------------------------------------------------
-    if (node === null) {
-      // 重新開始
-      node = root;
-      continue;
-    }
-
-    // -------------------------------------------------------------------------
-    // -------- Step 4-2-3 移動到下一個節點 -------------------------------------
-    // -------------------------------------------------------------------------
-    node = node.children[text[i]];
-
-    // -------------------------------------------------------------------------
-    // -------- Step 4-2-4 臨時節點用來追踪匹配情況-----------------------
-    // -------------------------------------------------------------------------
-    let tempNode = node;
-
-    // -------------------------------------------------------------------------
-    // -------- Step 4-2-5 while 迴圈往失敗節點找 ---------------------------
-    // -------------------------------------------------------------------------
-    while (tempNode !== null && tempNode !== root) {
-      // 追踪當前節點的失敗指針鏈
-      if (tempNode.isEndOfWord) {
-        // 如果找到單詞結尾，則輸出匹配信息
-        console.log(`Found a word ending at index ${i}`);
-      }
-
-      // 移動到失敗指針所指的下一個節點
-      tempNode = tempNode.fail;
+  let i = 0;
+  for (const char of text) {
+    while (node !== root && !node.children.has(char)) node = node.fail;
+    node = node.children.get(char) ?? root;
+    i += char.length;
+    for (const pattern of node.output) {
+      found.push({ pattern, index: i - pattern.length });
     }
   }
+  return found;
 }
-
-module.exports = {
-  buildTrie,
-  buildFailurePointers,
-  AhoCorasickSearch,
-};
 ```
+
+用 `ushers` 找 `he`、`she`、`his`、`hers`：
+
+```javascript
+acSearch('ushers', buildAutomaton(['he', 'she', 'his', 'hers']));
+// she @ 1、he @ 2、hers @ 2
+```
+
+`he` 藏在 `she` 裡面也找得到，靠的是建表時把 `fail` 節點的結果併過來。
+
+## 跑起來差多少
+
+環境是 Apple M2 Pro、Node.js 26，文字長度兩百萬，每個情境跑 9 次取中位數。Aho-Corasick 的時間包含建表。數字換一台機器就不一樣，看相對大小就好。
+
+單一 pattern：
+
+| 情境 | KMP | BM | Aho-Corasick | indexOf |
+| ---- | ---- | ---- | ---- | ---- |
+| 隨機小寫字母，pattern 長 10 | 4.1 ms | 11.7 ms | 57.8 ms | 0.5 ms |
+| 隨機小寫字母，pattern 長 100000 | 6.1 ms | 5.7 ms | 73.3 ms | 0.8 ms |
+| 文字是一串 a 加一個 b，pattern 是 aaaaaab | 19.1 ms | 165.9 ms | 37.2 ms | 1.4 ms |
+
+pattern 短的時候 KMP 比 BM 快，拉到十萬字，BM 才追上來。最後一個情境 BM 很慘：每次比第一個字就失敗，卻只能移一格，等於一格一格走，每格還要查兩張表。
+
+然後大家都輸給 `indexOf`。它是引擎用原生程式碼做的，JavaScript 手寫的版本很難追。只找一個固定字串，用 `indexOf` 或 `includes` 就好。
+
+多個 pattern（每個長 10），KMP、BM、`indexOf` 是用迴圈一個一個找：
+
+| pattern 數量 | KMP | BM | Aho-Corasick | indexOf |
+| ---- | ---- | ---- | ---- | ---- |
+| 5 | 12 ms | 35 ms | 31 ms | 2 ms |
+| 20 | 67 ms | 188 ms | 52 ms | 11 ms |
+| 100 | 375 ms | 1057 ms | 62 ms | 51 ms |
+
+pattern 一多，KMP 和 BM 的時間跟著個數往上疊，Aho-Corasick 只要掃一遍文字。20 個左右它就贏過手寫的另外兩個，到 100 個時跟 `indexOf` 迴圈也差不多了，再多只會拉得更開。
+
+## 那要選哪個
+
+要在同一段文字裡一次找很多個字串的時候，例如敏感詞過濾。這是 Aho-Corasick 的場子。
+
+KMP 適合文字是一段一段進來、不能回頭讀的情況，因為它的文字指標只往前。BM 的想法很漂亮，長 pattern、字元種類多時有機會跳很遠，但在 JavaScript 裡先量過再決定要不要自己寫。
+
+訂正：原本的 Boyer-Moore 實作會卡進無窮迴圈或找錯位置，三段程式和效能數字都換掉了。

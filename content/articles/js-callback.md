@@ -1,220 +1,146 @@
 ---
-title: JavaScript CallBack
+title: JavaScript Callback
 date: 2019-07-24
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: 這個主題，我想蠻久的，畢竟這是學 javascript 最重要的一步，深怕自己會把一些觀念寫錯或誤導人。我會盡可能用最簡單的方式來說明我們在處理 javascript 中最重要的非同步問題。
+summary: callback 是學非同步的第一步。從最簡單的回呼函式、事件監聽、API 請求講到回呼地獄與控制權轉移，再看 Promise 和 async/await 解決了什麼。
 keyPoints:
-  - "當我們需要先滿足某動作，再執行另一個動作的時候，就會用到 callback"
-  - "並不能阻止 Callback hell 回呼地獄和 Inversion of Control 控制權轉移"
+  - "當我們需要先完成某個動作，再執行另一個動作的時候，就會用到 callback。"
+  - "錯誤優先的寫法可以讓錯誤處理一致，但擋不了回呼地獄和控制權轉移。"
+faq:
+  - q: "callback 是什麼？和非同步有什麼關係？"
+    a: "callback 只是「傳給別人去呼叫的函式」，陣列的 map、forEach 收的 callback 就是同步執行的。"
 legacyPath: /blogs/frontEnd/2019/20190724_1.html
 ---
 
-這個主題，我想蠻久的，畢竟這是學 Javascript 最重要的一步，深怕自己會把一些觀念寫錯或誤導人。我會盡可能用最簡單的方式來說明我們在處理 javascript 中最重要的非同步問題。
+這個主題我想了蠻久的，畢竟這是學 JavaScript 很重要的一步，深怕自己把觀念寫錯或誤導人。我會盡量用簡單的方式說明怎麼處理非同步。
 
-在寫 Javascript 的時候，很常用到的就是 Callback function，當我們需要先滿足某動作，再執行另一個動作的時候，就會用到 callback，也就是非同步處理任何動作。舉例來說，當我們需要在某些特定的動作執行完畢後，再執行其他後續的處理，那我們通常就會把後續處理的動作包成一個方法，丟到特定動作後面等待執行。
+當我們需要先完成某個動作，再執行另一個動作的時候，就會用到 callback。做法是把「後續要做的事」包成函式，交給前面那個動作，讓它做完時呼叫。
 
-```js
+```javascript
 function firstDoFunc(callback) {
-  console.log('first fuction');
+  console.log('first function');
   callback();
 }
-
 function secondDoFunc() {
-  console.log('second fuction');
+  console.log('second function');
 }
 
 firstDoFunc(secondDoFunc);
+// first function
+// second function
 ```
 
-以上，我們想要在 firstDoFunc 這個方法執行完成後再執行 secondDoFunc 的方法，就會把 secondDoFunc 當作 callback 丟到 firstDoFunc 參數中等待執行。
+不過要先講清楚，callback 不一定是非同步的。callback 只是「傳給別人去呼叫的函式」，陣列的 `map`、`forEach` 收的 callback 就是同步執行的。非同步是指對方「晚一點」才呼叫。
 
-:::tip
-1. 利用函數是一等公民的特性。
-2. 若傳入的是非函數，執行會出錯，所以設計上要保證傳入的是函數。
-:::
+## 事件監聽和計時器
 
-另外，我們常常用到的 dom 物件的監聽函數、 setTimeout 和 setInterval 也是傳入 callback function 來執行相對應的動作。
+```javascript
+const button = document.getElementById('button');
 
-## Dom 物件的監聽函數
-
-```js
-let domElement = document.getElementById('domId');
-domElement.addEventListener('click', function () {
-  console.log('執行 callback function');
-});
-// 也可以寫成這樣
-function callbackFunc () {
-  console.log('執行 callback function');
+function onClick() {
+  console.log('clicked');
 }
-domElement.addEventListener('dblclick', callbackFunc);
+
+button.addEventListener('click', onClick);
 ```
 
-* 記住: 若寫成這樣，會直接執行 callbackFunc 函數喔!!因為沒有回傳所以 dom 物件的監聽函數，是沒有 callback 的。
+這裡很容易手滑寫成 `onClick()`。多了括號就是當場執行一次，然後把回傳值（`undefined`）交給監聽器，之後怎麼點都沒反應。
 
-```js
-domElement.addEventListener('dblclick', callbackFunc());
+`setTimeout`、`setInterval` 也一樣，傳函式進去：
+
+```javascript
+setTimeout(() => console.log('一秒後'), 1000);
+console.log('我先');
 ```
 
-## setTimeout 或 setTimeout 執行的函數
+## 拿 API 資料
 
-```js
-setTimeout(function() {
-  console.log('執行 callback function');
-}, 1000);
+真實情況常常是要 A 資料的內容去拿 B，再用 B 去拿 C。下面用一個假的 `request` 代替打 API，慣例是錯誤優先（error-first）：第一個參數放錯誤，成功時是 `null`。
 
-// 也可以寫成這樣
-function callbackFunc () {
-  console.log('執行 callback function');
+```javascript
+const data = {
+  '/articles': [{ id: 1 }],
+  '/articles/1': { authorId: 7 },
+  '/authors/7': { name: 'Eason' },
+};
+
+function request(url, callback) {
+  setTimeout(() => {
+    if (url in data) callback(null, data[url]);
+    else callback(new Error('404 ' + url));
+  }, 10);
 }
 
-setTimeout(callbackFunc, 1000);
-```
-
-## 接收到 API 資料時執行的動作
-
-介紹和知道 callback 是拿來做什麼的之後，我們可以利用 callback 來處理資料回傳後的動作，也就是非同步後我們要執行的函數。
-
-```js
-function callbackFunc (res) {
-  // res 是 資料回傳後，會當作參數丟到 callbackFunc 中
-  console.log('執行 callback function');
-}
-function getAuthor(id, callback){
-  $.ajax("http://test/api",{
-    author: id
-  }).done(function(result){
-    callback(result);
-  })
-}
-// 打 api
-getAuthor(id, callback);
-```
-:::tip
-打 api 有很多方法：jquery 的 ajax、原生 fetch 或是 axios 都可以，後兩著等等會談到與 promise 相關。
-:::
-
-但是，我們通常在要資料的時候，不會只要一次，會需要 A 資料的內容去跟後端要 B 資料，或是 B 資料的內容去要 C 資料。當然我們都可以用 callback 來處理，避免要 B 資料的時候， A資料後端還沒有給我們，所以會將「後續要做的事情」透過參數的方式，帶給原本的函式，以確保在原本的函式執行後，進而控制多個函式間執行的順序。
-
-```js
-let apiUrl = 'http://test/';
-function getAuthor(id, callback){
-  $.ajax("http://test/getAuthor/api",{ author: id })
-  .done(function(result){
-    callback(result);
-  })
-}
-
-function getArticle(id, callback){
-  $.ajax("http://test/getAticle/api",{ id: id })
-  .done(function(result){
-    callback(result);
-  })
-}
-
-function getArticleList(callback){
-  $.ajax("http://test/articleList/api")
-  .done(function(result){
-    callback(result);
-  });
-}
-// 打 api
-getArticleList(function(articles){
-  getArticle(articles[0].id, function(article){
-    getAuthor(article.authorId, function(author){
-      console.log(author.email);
+request('/articles', (error, articles) => {
+  if (error) return console.log(error.message);
+  request(`/articles/${articles[0].id}`, (error, article) => {
+    if (error) return console.log(error.message);
+    request(`/authors/${article.authorId}`, (error, author) => {
+      if (error) return console.log(error.message);
+      console.log(author.name); // Eason
     });
   });
 });
 ```
 
-## 遇到的問題
- 
-### Callback hell 回呼地獄
+## 兩個麻煩
 
-以上還只是短短的三層而已，如果說我們要的資料是很多甚至多個其他參數的組合，那要給後端的 response 參數就相對多，我們再執行 callback 就會像是洋蔥般的不斷一層一層下去。網路上有個很有趣的圖:
+**回呼地獄（callback hell）**：上面才三層，每層都要自己處理錯誤。再多幾層、中間加幾個判斷，就會像洋蔥一樣一層一層往右長，很難讀也很難改。
 
-![程式碼截圖：層層巢狀的回呼函數形成回呼地獄，旁邊配上發出波動拳的遊戲角色](/images/posts/js-callback/01.png)
+**控制權轉移（inversion of control）**：callback 交出去之後，什麼時候呼叫、呼叫幾次，是對方決定的。
 
-這就是大家口中的 callback hell，感覺既不好維護，易讀性也很差。
-
-### Inversion of Control 控制權轉移
-
-當我們需要傳入的 callback，是第三方套件時，我們並不知道 callback 這個套件被呼叫幾次，造成沒辦發預期的錯誤及不可控制的後果。
-
-第三方套件提供一個方法是：
-
-```js
-// 假如 thirdLibrary 為第三方套件
-function thirdLibrary(purchaseData, callback) {
-  // do somthing
-  callback(); // 第三方套件使用我們傳入的 callback
-}
-```
-
-接者在我們的程式使用這個套件，
-
-```js
-thirdLibrary(data, function() { // 控制權轉至 thirdLibrary
-  // 第三方程式執行完後要執行我們的程式碼 來做後續的動作
-  doOurActionAfterThirdLibraryDo();
-});
-```
-這樣感覺很正常，沒什麼太大問題。但是若是第三方套件執行多次 callback，會發生我們意想不到的結果，造成可能重複執行多次的動作，嚴重到重複扣款等。
-
-```js
-// 假如 thirdLibrary 為第三方套件
-function thirdLibrary(purchaseData, callback) {
-  // do somthing
-  callback(); // 第三方套件使用我們傳入的 callback
-  callback(); // 第三方套件使用我們傳入的 callback
-  callback(); // 第三方套件使用我們傳入的 callback
-  callback(); // 第三方套件使用我們傳入的 callback
-}
-```
-
-## 解決方法
-
-一般來說，在同步的模式下，會用 try...catch 來捕捉錯誤，那在非同步的模式下分為以下兩種：
-
-### Split Callback 分別呼叫
-
-把成功的方法和失敗的方法，分別用 callback 的方式丟到執行的函數中。
-
-```js
-let apiUrl = 'http://test/';
-function success(data) {
-  console.log(data);
+```javascript
+function thirdPartyPay(amount, callback) {
+  callback();
+  callback(); // 套件有 bug，叫了兩次
 }
 
-function failure(err) {
-  console.error(error);
-}
-
-ajax(apiUrl, success, failure);
+thirdPartyPay(100, () => console.log('扣款'));
+// 扣款
+// 扣款
 ```
 
-### Error-First Style 錯誤優先處理
+如果 callback 裡做的是扣款，這就很嚴重了。
 
-1.callback 函數的第一個參數為 error。如果發生異常，異常消息會被放在第一個err參數返回
+錯誤優先的寫法可以讓錯誤處理一致，但擋不了回呼地獄和控制權轉移。
 
-2.callback 函數的第二個參數保留給成功的處理方法。如果沒發生異常，error 參數會傳遞 null，第二個參數為成功後的返回數據。
+## 後來：Promise 與 async/await
 
-```js
-let apiUrl = 'http://test/';
-function response(error, data) {
-  if(error) {
-    console.error(error);
-  } else {
-    console.log(data);
+Promise 的狀態只會決定一次，重複呼叫 `resolve` 會被忽略；控制權也拿回來了，對方給你一個物件，什麼時候接 `.then` 由你決定。配上 `async`/`await`，巢狀直接攤平：
+
+```javascript
+const data = {
+  '/articles': [{ id: 1 }],
+  '/articles/1': { authorId: 7 },
+  '/authors/7': { name: 'Eason' },
+};
+const request = (url) =>
+  new Promise((resolve, reject) => {
+    setTimeout(() => (url in data ? resolve(data[url]) : reject(new Error('404 ' + url))), 10);
+  });
+
+async function main() {
+  try {
+    const [first] = await request('/articles');
+    const article = await request(`/articles/${first.id}`);
+    const author = await request(`/authors/${article.authorId}`);
+    console.log(author.name); // Eason
+  } catch (error) {
+    console.log(error.message);
   }
 }
-
-ajax(apiUrl, response);
+main();
 ```
-這兩個方法說是解決方式，但實際想想後，發現這只能提早控制錯誤的發生，並不能阻止 Callback hell 回呼地獄和 Inversion of Control 控制權轉移，等到 Promsie 出來後才有效的控制這樣的問題。
 
-##### 來源：
-1. [關於Node-你想知道的都在這裡](http://www.isjs.cn/?p=1066)
-2. [重新認識 JavaScript: Day 18 Callback Function 與 IIFE](https://ithelp.ithome.com.tw/articles/10192739)
+現在打 API 直接用 `fetch` 就回 Promise 了。記得 `fetch` 遇到 404、500 不會 reject，要自己檢查 `response.ok`。事件監聽這種「會發生很多次」的事情，還是 callback 的主場。
+
+---
+
+訂正：舊版 `$.ajax` 的參數寫法錯誤（資料要放在 `data`），失敗分支用了不存在的變數。
+
+參考資料
+
+- [重新認識 JavaScript: Day 18 Callback Function 與 IIFE](https://ithelp.ithome.com.tw/articles/10192739)

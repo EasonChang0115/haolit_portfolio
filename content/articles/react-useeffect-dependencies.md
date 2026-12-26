@@ -24,7 +24,7 @@ legacyPath: /blogs/frontEnd/2024/20240223_1.html
 
 剛開始學 hook 的時候，我對 dependencies 的理解只有「變數更新時，幫我再執行一次」。等到元件之間的互動變複雜，奇怪的問題就一個一個跑出來：明明有指定陣列，結果卻跟我想的不一樣。說到底就是我對 dependencies 還不熟。
 
-![示意圖：useEffect(effect, deps)，effect 是要執行的函數，deps 改變時觸發](/images/posts/react-useeffect-dependencies/01.png)
+![示意圖：useEffect(effect, deps)，effect 是要執行的函式，deps 改變時觸發](/images/posts/react-useeffect-dependencies/01.png)
 
 初學者通常會被教說「先給空陣列就好」。那不給會怎樣？為什麼是陣列？不是空的又該放什麼？這幾個問題如果答不太出來，就用一個計數器慢慢看。
 
@@ -57,7 +57,7 @@ function App() {
 
 不給陣列本身不是錯。如果 effect 做的事情就是「每次畫面更新後同步一次」，例如把某個值寫到 `document.title`，不給陣列完全可以。出事的是這種每跑一次就多開一個東西、又沒有收掉的 effect。
 
-`useMemo` 就不一樣了。它的重點是沿用上次算好的結果，不給陣列等於每次 render 都重算，那包這一層就沒有意義。
+`useMemo` 就不一樣了。它的重點是沿用上次算好的結果，不給陣列等於每次 render 都重算，那包這一層就沒有意義，根本就不需要了啊！
 
 ## 那給空陣列呢？
 
@@ -116,7 +116,7 @@ useEffect(() => {
 
 ## 能跑，但是哪裡怪怪的
 
-上面這版每秒都把計時器清掉再開一個新的，講白一點就是拿 `setInterval` 當 `setTimeout` 用。而且計時是跟著 render 重新起算的，如果主執行緒被一段很重的計算卡住，間隔就不會剛好是一秒。當時我做了一個卡住六秒的範例：
+上面這版每秒都把計時器清掉再開一個新的，等於拿 `setInterval` 當 `setTimeout` 用。而且計時是跟著 render 重新起算的，如果主執行緒被一段很重的計算卡住，間隔就不會剛好是一秒。當時我做了一個卡住六秒的範例：
 
 <iframe height="300" style="width: 100%;" scrolling="no" title="useEffect 與卡住執行緒的 CodePen 範例" src="https://codepen.io/EasonChang0115/embed/vYbroQG?default-tab=js" frameborder="no" loading="lazy" allowtransparency="true" allowfullscreen="true">
   <a href="https://codepen.io/EasonChang0115/pen/vYbroQG">在 CodePen 看範例</a>
@@ -142,7 +142,7 @@ function App() {
 }
 ```
 
-effect 裡沒有用到任何會變的值，空陣列就是誠實的寫法。想看數字的話，把 `console.log(count)` 放在元件本體，不要放進 updater function；StrictMode 下 updater 會被呼叫兩次，console 會讓你以為又壞了。
+effect 裡沒有用到任何會變的值，空陣列就沒問題了。想看數字的話，把 `console.log(count)` 放在元件本體，不要放進 updater function；StrictMode 下 updater 會被呼叫兩次，console 會讓你以為又壞了。
 
 延伸閱讀：[Queueing a Series of State Updates](https://react.dev/learn/queueing-a-series-of-state-updates)
 
@@ -212,6 +212,4 @@ useEffect(() => {
 
 能從 props 或 state 算出來的值，直接在 render 裡算，不要用 effect 再 `setState` 一次。使用者按按鈕才要做的事，寫在事件處理函式裡。effect 是留給「要跟 React 外面的東西保持同步」的情況。官方有一篇 [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)，很值得看完。
 
-下次遇到 effect 行為怪怪的，先問兩件事：它用到的值有沒有都列出來？它開的東西有沒有收掉？
-
-訂正說明（2026-12-26）：原本寫「dependencies 是效能最佳化的方式」，已改成它的用途是讓 effect 和用到的值保持同步，並補上 StrictMode、物件相依、useEffectEvent 和 API 請求的情況。
+訂正：原本寫「dependencies 是效能最佳化的方式」，已改成它的用途是讓 effect 和用到的值保持同步，並補上 StrictMode、物件相依、useEffectEvent 和 API 請求的情況。

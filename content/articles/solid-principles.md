@@ -1,279 +1,235 @@
 ---
 title: 物件導向設計基本原則 S.O.L.I.D
 date: 2021-04-27
+updated: 2026-12-26
 topic: 其他
 tags:
   - principle
   - software
-summary: 軟體修復的價格是相當昂貴的，隨著時間推移，bug 的成本會不斷增加，另外讓開發者辛苦的地方在於讀程式碼比寫花時間還多更多。因此如何撰寫跟制定可維護性的程式碼變得至關重要。隨著時代的推移，不斷有開發者推出了很多程式的設計模式，這無疑都是經過不斷的修正以及經驗的累積，才有這樣的規範的產生，就讓我們站在前人的肩膀上，來好好的學習跟欣賞，並內化運用到自的專案上。而 SOLID 是眾多物件導向設計原則中，五個最基本的規則。這五種原則主要是探討從不同角度來應付跟管理程式碼的變動。了解這五種原則，可以更容易理解更複雜的設計模式(Design Pattern)。
+summary: 讀程式的時間比寫的多很多，改壞東西的代價又高。SOLID 是物件導向最基本的五個原則，每一個配一段 JavaScript 或 TypeScript 說明它在防什麼。
 keyPoints:
-  - "如何撰寫跟制定可維護性的程式碼變得至關重要。"
-  - "單一責任原則: Single responsibility principle"
-  - "因此，我們要把這些方法分離到不同的 class 中，達到一個 class 或 function 負責單一職責的原則。"
+  - "一個類別只應該有一個讓它改變的理由。"
+  - "加新功能靠新增程式，而不是改舊的程式。"
+  - "子類別要能替換掉父類別，呼叫端不需要知道差別。"
+faq:
+  - q: "SOLID 是哪五個原則？"
+    a: "單一職責、開放封閉、里氏替換、介面隔離、依賴反轉。"
 legacyPath: /blogs/other/2021/20210427_1.html
 ---
 
-軟體修復的價格是相當昂貴的，隨著時間推移，bug 的成本會不斷增加，另外讓開發者辛苦的地方在於讀程式碼比寫花時間還多更多。因此如何撰寫跟制定可維護性的程式碼變得至關重要。隨著時代的推移，不斷有開發者推出了很多程式的設計模式，這無疑都是經過不斷的修正以及經驗的累積，才有這樣的規範的產生，就讓我們站在前人的肩膀上，來好好的學習跟欣賞，並內化運用到自的專案上。而 SOLID 是眾多物件導向設計原則中，五個最基本的規則。這五種原則主要是探討從不同角度來應付跟管理程式碼的變動。了解這五種原則，可以更容易理解更複雜的設計模式(Design Pattern)。
-
+軟體修 bug 很貴，越晚發現越貴；開發者辛苦的地方還在於，讀程式碼比寫花的時間多更多。所以怎麼寫出能維護的程式碼很重要。前人累積了很多設計模式，我們可以站在前人的肩膀上學。SOLID 是眾多物件導向設計原則裡最基本的五個，主要在講怎麼應付跟管理程式碼的變動。看懂它們，再去看設計模式會容易很多。
 
 ## SOLID
 
-SOLID包含5個概念，可用來改進程序。他們是：
+五個原則分別是：單一職責、開放封閉、里氏替換、介面隔離、依賴反轉。
 
-1. 單一責任原則: Single responsibility principle
-2. 開放/封閉原則: Open / closed principle
-3. 里斯科夫換人原則: Liskov Substitution principle
-4. 接口隔離原理: Interface segregation principle
-5. 依賴倒置原則: Dependency inversion principle
-
-我們將逐一介紹並了解如何將其應用於 JavaScript 。
-
-## S: Single Responsibility Principle
-
-> 簡稱：SRP，單一職責原則。
-
-當一個 function 或是 class 負責的計算過多時，就違反了 SRP，舉例來說：
+## S：單一職責（SRP）
 
 ```javascript
 class Employee {
-  constructor(name, pos, hours) {
-    this.name = name;
-    this.pos = pos;
-    this.hours = hours;
-  }
-  
   calculatePay() {}
   reportHours() {}
   save() {}
 }
 ```
 
-很明顯的，這個 class 設計違反了 SRP 原則，有超過一個以上的動作需要靠這個 class 去實現。
+這個類別管了三件事：算薪水是會計的規則，回報工時是人資的規則，`save` 是資料庫的事。會計改算法時，很可能不小心弄壞人資在用的東西。
 
-1. calculatePay: 負責計算薪水，但這很明顯得是會計部門的責任。
-2. reportHours: 負責回報工作時數，也是人資部門的責任。
-3. save: 是要跟後端串接資料的特殊方法。
-
-因此，我們要把這些方法分離到不同的 class 中，達到一個 class 或 function 負責單一職責的原則。
-
-EmployData 只負責儲存跟分享簡單的資料，並且可以被其他 class 或方法運用。
+一個類別只應該有一個讓它改變的理由。拆開：
 
 ```javascript
-class EmployData {
-  constructor(name, pos, hours) {
+class EmployeeData {
+  constructor(name, hours, rate) {
     this.name = name;
-    this.pos = pos;
     this.hours = hours;
+    this.rate = rate;
   }
 }
 
-// The PayCalculator object has the calculatePay() method.
 class PayCalculator {
-  constructor(employData) {
-    this.employData = employData;
+  calculatePay(employee) {
+    return employee.hours * employee.rate;
   }
-  calculatePay() {}
 }
 
-// The HourReporter object has the reportHours() method.
 class HourReporter {
-  constructor(employData) {
-    this.employData = employData;
+  reportHours(employee) {
+    return `${employee.name}: ${employee.hours}h`;
   }
-  reportHours() {}
 }
 
-// The EmployeeServer object has the save() method.
-class EmployeeServer {
-  constructor(employData) {
-    this.employData = employData;
-  }
-  save()
-}
+const amy = new EmployeeData('Amy', 160, 200);
+console.log(new PayCalculator().calculatePay(amy)); // 32000
+console.log(new HourReporter().reportHours(amy)); // Amy: 160h
 ```
 
-透過以上的解法，就可以將原本 Employee class 處理其他細節功能，給分開出來，每個方法對應一個可以處理 employData 的 class，達到一個 class 就負責它該負責的目標。同時，也減少牽一髮動全身的慘況。
+## O：開放封閉（OCP）
 
+> “Software entities (classes, modules, functions, etc.) should be open for extension, but closed for modification.” — Bertrand Meyer
 
-## O: Open/Closed Principles
-
-> 簡稱：OCP，開放封閉原則。
-
-:::warning
-“Software entities (classes, modules, functions, and so on) should be open for extension, but closed for modification” by Meyer, Bertrand.“
-:::
-
-簡單點就是：
-1. <span class="emphasis">「 對擴充進行開放」</span>: 可以針對物件或方法擴展其功能。
-2. <span class="emphasis">「 對修改進行封閉 」</span>。: 擴展的功能或行為不會導致原始的代碼邏輯被更改。
-
-同樣的我們來看一下違反這個原則的範例：
+違反的樣子：
 
 ```javascript
-
-class EmployData {
-  constructor(name, pos, hours, role) {
-    this.name = name;
-    this.pos = pos;
-    this.hours = hours;
+class Employee {
+  constructor(role) {
     this.role = role;
   }
   getSalary() {
     switch (this.role) {
       case 'ceo':
-        return this.calcCEOSalary();
+        return 300;
       case 'cto':
-        return this.calcCTOSalary();
-      case 'cfo':
-        return this.calcCFOSalary();
+        return 200;
       default:
-        console.log(`Sorry. Role does not exist`);
+        throw new Error(`沒有這個職位：${this.role}`);
     }
   }
-  calcCEOSalary() {};
-  calcCTOSalary() {};
-  calcCFOSalary() {};
 }
+
+console.log(new Employee('ceo').getSalary()); // 300
 ```
 
-假設今天我們 EmployData 有個方法可以拿到對應職責的薪水。很明顯的，如果當新增一個 Pos 的種類時，那就會直接改動 getSalary，以及增加一個計算新的 Pos 的薪水的方法。
-
-我們應該希望在不變動原本的內容下新增新的 calcSalary，這樣一來可以直接讓原本的 class 有更佳的覆用性，並且也同時遵守 SRP 原則，每個 class/functions 只負責他該負責的。
+每多一個職位就要打開 `getSalary` 改一次。改成從外面給計算方式：
 
 ```javascript
-class EmployData {
-  constructor(name, pos, hours) {
-    this.name = name;
-    this.pos = pos;
-    this.hours = hours;
-    this.role = role;
+const salaryRules = {
+  ceo: () => 300,
+  cto: () => 200,
+};
+
+class Employee {
+  constructor(calcSalary) {
+    this.calcSalary = calcSalary;
   }
-  getSalary(callback) {
-    return callback();
+  getSalary() {
+    return this.calcSalary();
   }
 }
 
-function calcCEOSalary() {};
-function calcCTOSalary() {};
-function calcCFOSalary() {};
+const staff = new Employee(() => 100); // 新職位，Employee 一行都沒改
+console.log(staff.getSalary()); // 100
+console.log(new Employee(salaryRules.ceo).getSalary()); // 300
 ```
 
-這樣一來我們可以透過
+加新功能靠新增程式，而不是改舊的程式。
+
+## L：里氏替換（LSP）
+
+> “Subtypes must be substitutable for their base types.”
+
+子類別要能替換掉父類別，呼叫端不需要知道差別。經典的反例是「正方形是一種長方形」：
 
 ```javascript
-const employData = new EmployData('jason', 'ceo', 13);
-employData.getSalary(calcCEOSalary);
-```
-
-如果還要加入 Staff, 也只需要再做一個 calcStaffSalary 的 function 就可以使用。
-這樣一來就達到「對擴充開放」「對修改封閉」的原則了。
-
-
-## L: Liskov Substitution Principle
-
-> 簡稱：LSP，里氏替換原則。
-
-:::warning
-Subtypes must be substitutable for their base types.
-:::
-
-在物件導向設計模式中，繼承(inherit)提供一個機制讓子類別可以和父類別公享方法。為了應用里氏替換原則，繼承子類別需要在語義上等價於父類別裡的期望行為。
-
-```javascript
-class Person {
-  constructor(talk, height) {
-    this.talk = talk;
-    this.height = height
-  }
-}
-
-class Woman extends Person {
-  constructor(talk, height) {
-    super(talk, height)
-  }
-}
-
-
-class Student extends Person {
-  constructor(talk, height) {
-    super(talk, height)
-  }
-}
-
-const woman = new Woman('I am Sakai Noriko', '150cm');
-const studnet = new Student({
-  say: 'I am Nic'
-}, '173cm');
-
-function introduce_by_person(person) {
-  console.log(`Hi, I'm ${person.height} height and I say ${person.talk}`);
-}
-introduce_by_person(woman)
-// Hi, I'm 150cm height and I say Sakai Noriko
-introduce_by_person(studnet)
-// Hi, I'm 173cm height and I say { say: 'I am Nic' }
-```
-
-因為遵循了父類別設定 talk 和 height，所以呼叫 introduce_by_person 方法時，也都能正確輸出。
-
-不過這邊可以注意到的是 Studnet 中並沒有遵循 LSP 原則，他沒有按照原本 height 的定義修改，原本應該是輸出 String，但卻改為 Object 這將造成程式會出現「不可預測」性，換句話說就是可能產生不可預知或是不容易察覺的 bugs。
-
-## I: Interface Segregation Principle
-
-> 簡稱：ISP，介面隔離原則。
-
-:::warning
-Clients should not be forced to depend on methods they do not use.
-:::
-
-設計 function 或是 class 的時候，盡量必面依賴或產生他們不使用的東西。也就是說當 class 越作越大時，要把本身不會使用到的方法移出。善用此原則可以有效減少副作用和所需更改的頻率。
-
-### 如何在 Javascript 中實現 ISP。
-
-因為 JavaScript 是動態程式語言，沒有 interface 的特性(interface 就是我們想透過語言提供的抽象類型來建立 contract 和解耦)。
-
-JavaScript 裡實現 ISP 雖然可惜，不像靜態類型語言那樣強大，而且該語言特性有時候會使得所謂的 interface 搞得有點不耦合。
-
-## D: Dependency Inversion Principle
-
-> 簡稱：DIP，依賴反轉原則。
-
-:::warning
-program to an interface, not an implementation
-:::
-
-1. 高層模塊不應該依賴於低層模塊，二者都應該依賴於抽象。
-3. 抽像不應該依賴於細節，細節應該依賴於抽象。
-
-```javascript
-class ClassA {
-}
-class ClassB {
-}
-class ClassC {
-}
-class Facade {
+class Rectangle {
   constructor() {
-    this.a = new ClassA();
-    this.b = new ClassB();
-    this.c = new ClassC();
+    this.width = 0;
+    this.height = 0;
+  }
+  setWidth(w) {
+    this.width = w;
+  }
+  setHeight(h) {
+    this.height = h;
+  }
+  area() {
+    return this.width * this.height;
   }
 }
-class Foo {
-  constructor() {
-    this.facade = new Facade();
+
+class Square extends Rectangle {
+  setWidth(w) {
+    this.width = this.height = w;
+  }
+  setHeight(h) {
+    this.width = this.height = h;
+  }
+}
+
+function resize(rect) {
+  rect.setWidth(5);
+  rect.setHeight(4);
+  return rect.area();
+}
+
+console.log(resize(new Rectangle())); // 20
+console.log(resize(new Square())); // 16
+```
+
+數學上沒錯，但 `resize` 預期寬高可以分開設定，換成 `Square` 結果就不對了。這種時候就不該用繼承。子類別覆寫方法時改了回傳型別、丟出父類別不會丟的錯，也是同一類問題。
+
+## I：介面隔離（ISP）
+
+> “Clients should not be forced to depend upon interfaces that they do not use.”
+
+使用者不該被迫依賴用不到的方法。JavaScript 沒有 `interface`，用 TypeScript 比較看得清楚：
+
+```typescript
+interface Printer {
+  print(doc: string): void;
+}
+interface Scanner {
+  scan(): string;
+}
+
+// 只會列印的機器，不用假裝自己會掃描
+class SimplePrinter implements Printer {
+  print(doc: string) {
+    console.log(doc);
+  }
+}
+
+class AllInOne implements Printer, Scanner {
+  print(doc: string) {
+    console.log(doc);
+  }
+  scan() {
+    return 'scanned';
   }
 }
 ```
 
-## Conclusion：
+如果只有一個大的 `Machine` 介面，`SimplePrinter` 就得寫一個丟錯誤的 `scan`。同樣的想法套到函式：只需要名字就傳名字，不要把整個使用者物件丟進去。
 
-遵循 S.O.L.I.D 原則來編寫易於維護的代碼，撰寫單一職責的 Class/Function，開放以進行擴展，但必須關閉以進行修改，這樣可以減少混亂現有代碼的機會。當我們切換父類別和子類別時，它們必須是可互換的。最後，我們永遠不必依賴於我們所引用的任何代碼的實現細節，這樣，當發生某些更改時，我們就不會最終進行大量的重大更改，這使我們減少了模塊之間的耦合。
+## D：依賴反轉（DIP）
 
-##### 來源：
+高層模組不應該依賴低層模組，兩者都應該依賴抽象；抽象不應該依賴細節，細節應該依賴抽象。
 
-[物件導向基本原則 SOLID (Ruby Sample)](https://blog.niclin.tw/2018/11/18/%E7%89%A9%E4%BB%B6%E5%B0%8E%E5%90%91%E5%9F%BA%E6%9C%AC%E5%8E%9F%E5%89%87-solid-ruby-sample/)
+```typescript
+interface OrderStore {
+  save(id: string): void;
+}
 
-[Understanding SOLID Principles in JavaScript](https://hackernoon.com/understanding-solid-principles-in-javascript-w1cx3yrv)
+class OrderService {
+  constructor(private store: OrderStore) {}
+  place(id: string) {
+    this.store.save(id);
+  }
+}
 
-[Clean Code: SOLID - Beau teaches JavaScript](https://www.youtube.com/watch?v=XzdhzyAukMM&t=67s&ab_channel=freeCodeCamp.org)
+class MemoryStore implements OrderStore {
+  ids: string[] = [];
+  save(id: string) {
+    this.ids.push(id);
+  }
+}
+
+const store = new MemoryStore();
+new OrderService(store).place('A001');
+console.log(store.ids); // ['A001']
+```
+
+`OrderService` 不知道資料存在哪裡。要換成資料庫就寫另一個 `OrderStore`，測試的時候塞 `MemoryStore` 就好。注意重點在「依賴介面」，只是把 `new MySQL()` 搬到另一個類別裡包起來並不算。
+
+## 不用每次都全套
+
+這五個原則是拿來應付「變動」的。一個只跑一次的腳本硬要拆成五個類別跟三個介面，讀起來反而更累。可以等某段程式第二、第三次因為不同原因被改，再回頭拆。
+
+---
+
+訂正：舊版幾段範例有語法錯誤，里氏替換的例子也沒有講到重點（那是傳錯型別），已換掉。
+
+參考資料
+
+- [物件導向基本原則 SOLID (Ruby Sample)](https://blog.niclin.tw/2018/11/18/%E7%89%A9%E4%BB%B6%E5%B0%8E%E5%90%91%E5%9F%BA%E6%9C%AC%E5%8E%9F%E5%89%87-solid-ruby-sample/)
+- [Understanding SOLID Principles in JavaScript](https://hackernoon.com/understanding-solid-principles-in-javascript-w1cx3yrv)
+- [Clean Code: SOLID - Beau teaches JavaScript](https://www.youtube.com/watch?v=XzdhzyAukMM)

@@ -52,7 +52,7 @@ legacyPath: /blogs/backEnd/2021/20210425_1.html
 
 這三個東西的關係弄清楚，後面就順了。
 
-![流程圖：Dockerfile 產生 Docker Image，再執行成 Docker Container](/images/posts/docker-intro/07.png)
+![流程圖：Dockerfile 經 build 產生 image，再 run 成 container](/images/posts/docker-intro/02.svg)
 
 - Dockerfile 是一份文字檔，寫著怎麼把環境做出來。
 - image 是打包好的唯讀範本，container 是拿 image 跑起來的實例。
@@ -108,7 +108,7 @@ Linux 上裝 Docker Engine 就能直接用，容器用的是這台機器的 kern
 
 Linux container 需要 Linux kernel，所以在 macOS 和 Windows 上跑 Linux container，Docker Desktop 會在背後開一台 Linux VM。Windows 上現在建議走 WSL 2。Windows 另外有原生的 Windows container，不過大部分專案用的是 Linux container。
 
-![層級圖：Windows 或 MacOS 上經由 Hypervisor、VM、Linux 執行 Docker Engine 與容器](/images/posts/docker-intro/06.png)
+![層級圖：Windows 或 macOS 上經由 Hypervisor、虛擬機、Linux 執行 Docker Engine 與容器](/images/posts/docker-intro/03.svg)
 
 ## 拿來做什麼
 
@@ -116,25 +116,19 @@ Linux container 需要 Linux kernel，所以在 macOS 和 Windows 上跑 Linux c
 
 以前部署是先拿到程式碼，再裝環境，最後下指令讓它跑起來。
 
-![示意圖：部署前需要程式碼、環境安裝與安裝指令](/images/posts/docker-intro/02.png)
-
 裝環境很花時間，指令一多又容易打錯。用 Docker 的話，這三件事在 build image 的時候做完，部署的機器只要把 image 拉下來跑。
-
-![示意圖：簡化部署流程，Docker 把程式碼、環境與指令打包成部署包](/images/posts/docker-intro/03.png)
 
 ### 在不同機器上用同一包
 
 image 可以推到 Docker Hub 或公司自己的 registry，別台機器拉下來就能跑。
 
-![示意圖：跨平台部署，Docker Hub 上的映像檔可在 Linux、Windows、MacOS 執行](/images/posts/docker-intro/04.png)
+![示意圖：build 一次推到 registry，開發、測試、正式機各自拉下來](/images/posts/docker-intro/04.svg)
 
 這裡有個坑。同一個 image 是不是到哪裡都能跑？不一定，image 有分作業系統和 CPU 架構，在 arm64 的 Mac 上建的 image，直接放到 amd64 的伺服器會跑不起來。要在建的時候指定平台，例如 `docker build --platform linux/amd64`，或建一個同時包含兩種架構的 [multi-platform image](https://docs.docker.com/build/building/multi-platform/)。
 
 ### 乾淨的測試環境
 
 資料庫也可以這樣處理。把資料庫、初始化的 SQL 和測試資料準備好，要測的時候開一組全新的容器，測完整個丟掉，下次又是一樣的起點。
-
-![示意圖：用 Docker 建立乾淨的測試環境，測試完就清空](/images/posts/docker-intro/05.png)
 
 反過來說，container 裡寫入的資料，刪掉 container 就沒了。要留下來的東西要放 volume。
 
@@ -144,7 +138,7 @@ image 可以推到 Docker Hub 或公司自己的 registry，別台機器拉下�
 
 下一步可以看 [Dockerfile 指令](/articles/dockerfile-instructions)和 [Docker 基本指令](/articles/docker-basic-commands)。
 
-訂正說明（2026-12-26）：更正了「Docker 以 LXC 為基礎」、「同一個映像檔可以跨所有平台」和「幾乎不消耗額外資源」的說法。
+訂正：更正了「Docker 以 LXC 為基礎」、「同一個映像檔可以跨所有平台」和「幾乎不消耗額外資源」的說法。
 
 參考資料：
 
@@ -153,4 +147,4 @@ image 可以推到 Docker Hub 或公司自己的 registry，別台機器拉下�
 3. [《Docker：從入門到實踐》正體中文版](https://philipzheng.gitbook.io/docker_practice/)
 4. [Hahow 課程：Docker 部署入門完全指南](https://hahow.in/courses/5df27f1fa5ee510022a08500/discussions)
 
-第 3、4 項是原文列的來源，文中的示意圖沿用原文。
+第 3、4 項是原文列的來源。

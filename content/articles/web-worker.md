@@ -1,224 +1,128 @@
 ---
-title: 趁機會來了解 WebWorker 吧
+title: 趁機會來了解 Web Worker 吧
 date: 2019-06-09
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: 因為工作上的需要，所以接觸了 WebWorker 這項技術，他可以幫助我們把單線程的 JavaScript 用多執行緒的方式來撰寫程式。大量的運算、圖像或文件的處理，都蠻適合使用看看這項技術的。只是我還在摸索要怎樣放進專案，因為我的畫面是要經過運算才呈現的，有就是線性處理，所以要做到畫面和運算分離，算有點挑戰吧。這邊整理了部分的 API 也是較常用到的方法，提供給需要的人囉！當然網路上有人也寫了可以直接在 Vue 使用的 Plugin，這邊還是以原生的為主喔。
+summary: 大量運算讓畫面卡住時，可以把它丟到 Web Worker。整理建立 worker、雙向傳訊息、錯誤處理、module worker，以及包成 Promise 的寫法。
 keyPoints:
-  - "Web Worker 是HTML5 標準的一部分"
-  - "它允許一段JavaScript 程序運行在主線程之外的另外一個線程中。"
-  - "我們可以把高延遲、花費大量時間的運算，分給worker 線程，最後再把結果返回給主線程就可以了"
+  - "Web Worker 讓一段 JavaScript 跑在主執行緒以外的另一條執行緒上。"
+  - "postMessage 傳過去的是複本，不是同一個物件。"
+  - "worker 裡碰不到 window 和 document。"
+faq:
+  - q: "Web Worker 可以操作 DOM 嗎？"
+    a: "worker 裡碰不到 window 和 document。"
 legacyPath: /blogs/frontEnd/2019/20190609_1.html
 ---
 
-因為工作上的需要，所以接觸了 WebWorker 這項技術，他可以幫助我們把單線程的 JavaScript 用多執行緒的方式來撰寫程式。大量的運算、圖像或文件的處理，都蠻適合使用看看這項技術的。只是我還在摸索要怎樣放進專案，因為我的畫面是要經過運算才呈現的，有就是線性處理，所以要做到畫面和運算分離，算有點挑戰吧。這邊整理了部分的 API 也是較常用到的方法，提供給需要的人囉！當然網路上有人也寫了可以直接在 Vue 使用的 Plugin，這邊還是以原生的為主喔。
+因為工作上的需要，接觸了 Web Worker。我當時的畫面要先做大量的圖形運算才能呈現，全部排成一條線在跑，畫面就卡頓，要做到畫面和運算分離還蠻有挑戰的。這篇整理比較常用到的部分。
 
+JavaScript 平常只有一條主執行緒。`setTimeout`、事件處理、ajax 看起來像同時在做事，但你自己的程式還是一次只跑一段，一個迴圈跑三秒，畫面就凍三秒。Web Worker 讓一段 JavaScript 跑在主執行緒以外的另一條執行緒上。數學運算、圖片處理、大量資料檢索這類耗時的工作很適合丟過去。
 
-## 介紹
+## 建立 worker
 
-我們都知道，JavaScript 是單線程的，在同一時刻只能處理一個任務，我們會通過setTimeout()、setInterval()、ajax 和事件處理程序等技術模擬“並行”。但都不是真正意義上的並行:
+worker 要寫在另一個檔案：
 
-Web Worker 是HTML5 標準的一部分，這一規範定義了一套API，它允許一段JavaScript 程序運行在主線程之外的另外一個線程中。
+```javascript
+// main.js
+const worker = new Worker('worker.js');
 
-這在很大程度上利用了現在不斷升級的電腦計算能力：能夠在同一時間平行處理兩個任務。
+worker.onmessage = (event) => {
+  console.log('結果', event.data);
+};
 
-
-## 應用場景
-
-***當我們有些任務需要花費大量的時間，進行複雜的運算***，就會導致頁面卡死：用戶點擊頁面需要很長的時間才能響應，因為前面的任務還未完成，後面的任務只能排隊等待。對用戶來說，這樣的體驗無疑是糟糕的，web worker就是為了解決這種花費大量時間的複雜運算而誕生的！
-
-1. 數學運算
-
-2. 圖像、影音等文件處理
-
-3. 大量數據檢索
-
-耗時任務都丟到 webworker 解放我們的主線程。
-
-## Webworker 的作用
-
-WebWorker允許在主線程之外再創建一個worker線程，在主線程執行任務的同時，worker線程也可以在後台執行它自己的任務，互不干擾。
-
-這樣就讓JS 變成多線程的環境了，我們可以把高延遲、花費大量時間的運算，分給worker 線程，最後再把結果返回給主線程就可以了，因為時間花費多的任務被web worker承擔了，主線程就會很流暢了！
-
-## Webworker 的限制
-
-因為 worker 是創造另一個線程，並不在主線程上，所以我們無法獲取下面的物件資訊：
-
-1. 在主線程的全域物件 - window
-
-2. document、parent 等物件。
-
-3. 任何的 dom 物件，也就是說無法在裡面操作 dom 元素。
-
-但我們可以使用：
-
-1. 瀏覽器：navigator 物件
-
-2. URL：location 對象，只能讀
-
-3. 發送請求：ajax
-
-4. 定時器：setTimeout/setInterval
-
-5. 應用緩存：Application Cache
-
-
-## 在主線程創建 Worker 實例
-
-```js
-const worker = new Worker('https://~.js');
+worker.postMessage({ type: 'sum', numbers: [1, 2, 3, 4] });
 ```
-worker 構造函數的參數是一個腳本文件，這就是 Worker 線程要執行的任務，這個腳本文件主要有兩個限制：
 
-1. 不能讀取本地文件(file://)，所以這個腳本必須來自絕對位置或網路，如果沒有下載成功，Worker 會默默失敗。
-2. 分配給 Worker 線程運行的腳本文件，必須與主線程同源。
-
-## 主線程與 Worker 線程通信 
-
-創建實例後，我們可以通過下面四個方法來與 Worker 通信。
-
-### postMessage
-
-主線程傳遞資料給 worker 線程的方法。
-
-```js
-worker.postMessage({
-  hello: ['hello', 'world']
+```javascript
+// worker.js
+self.addEventListener('message', (event) => {
+  const { type, numbers } = event.data;
+  if (type === 'sum') {
+    self.postMessage(numbers.reduce((a, b) => a + b, 0));
+  }
 });
 ```
-我們可以在裡面傳遞物件或陣列，在 worker 線程中，我們就可以利用傳入的參數做一些操作，比如可以設置一個 type 屬性當判斷來執行相對應的函數。
 
-postMessage 傳遞的參數是以 clone 的方式，並非傳址。進行傳遞的參數必須經過序列化。
+腳本必須同源。直接用 `file://` 打開 HTML 通常會失敗，要起一個本機伺服器。
 
-:::warning
-1. 傳遞的參數必須是可以序列化的，若傳遞函數則會拋出錯誤。
-2. 在主線程中，若改變參數數據，是不會影響 worker 線程的數據的。
-:::
+雙方都用 `postMessage` 送、用 `message` 事件收。在物件裡放一個 `type` 欄位，worker 就可以依照它分派不同工作。
 
-### onmessage
+## 傳過去的是複本
 
-主線程監聽 worker 線程的方法。
+postMessage 傳過去的是複本，不是同一個物件。瀏覽器用 [structured clone](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm) 複製：`Date`、`Map`、`Set`、`ArrayBuffer` 都可以傳，函式和 DOM 節點不行，會丟 `DataCloneError`。
 
-```js
-worker.onmessage = function (event) {
-    console.log('收到 worker 線程處理完的資料', event.data);
-    // doSomething();
-}
+資料很大的時候，複製本身就很花時間。`ArrayBuffer` 可以改用「轉移」，不複製，直接換人持有：
+
+```javascript
+const buffer = new ArrayBuffer(8 * 1024 * 1024);
+worker.postMessage(buffer, [buffer]);
+console.log(buffer.byteLength); // 0，主執行緒這邊不能用了
 ```
-可以接收 worker 線程處理完後的資料。
 
-### terminate
+## 錯誤和收工
 
-主線程關閉 worker 線程的方法。
+```javascript
+worker.onerror = (event) => {
+  console.log(event.filename, event.lineno, event.message);
+};
 
-```js
+// 用完就關掉
 worker.terminate();
 ```
 
-一旦 Worker 創建成功，就會一直運行，這樣有利於隨時響應主線程，但是這樣也會相對消耗 cpu 資源，若使用完畢，就應該關閉 worker 線程。
+worker 建立之後會一直活著、占記憶體，不用了就 `terminate()`，或在 worker 裡呼叫 `self.close()`。
 
-### onerror
+## worker 裡能用什麼
 
-主線程監聽 worker 線程錯誤的方法。
+worker 裡碰不到 `window` 和 `document`。所以它不能操作 DOM，全域物件是 `self`。可以用的有 `fetch`、`XMLHttpRequest`、計時器、`IndexedDB`、唯讀的 `location`、部分的 `navigator` 等等。
 
-```js
-worker.onerror = function(event) {
-  console.log('onerror', event);
-};
+## 載入其他程式
+
+傳統寫法是 `importScripts('a.js', 'b.js')`，同步載入、照順序執行。現在建議用 module worker，直接寫 `import`：
+
+```javascript
+// 建立時指定 type
+const worker = new Worker('worker.js', { type: 'module' });
 ```
 
-當 worker 線程發生錯誤，我們可以用這個方法抓到錯誤消息。
+用 Vite 或 webpack 的話，寫 `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`，打包工具才找得到檔案。
 
-1. event.filename: 發生錯誤的腳本文件
-2. event.lineno: 發生錯誤的行號
-3. event.message: 錯誤訊息
+## 包成 Promise
 
-## Worker 線程
+「送資料、等結果」這種一次性的工作，包成 Promise 配 `async`/`await` 很順手：
 
-在 Worker 線程中，全域環境跟主線程(window)不一樣，是一個叫做 WorkerGlobalScope 的東西，我們可以用 self/this 或 WorkerGlobalScope 來訪問，甚至也可以不用。
-
-### 監聽主線程傳來的資料
-
-Worker 線程內部必須要有一個監聽函數，來接收由主線程傳來的訊息。
-
-#### 方法 一 ： addEventListener
-
-```js
-self.addEventListener('message', function(e) {
-  console.log(e);
-}, false);
-```
-
-#### 方法 二 ： onmessage
-
-```js
-self.onmessage = function(e) {
-  console.log(e);
-};
-```
-
-* self 可用 this 或 WorkerGlobalScope 取代，甚至可以不用寫。
-
-### 向主線程發送消息
-
-```js
-self.postMessage({
-  hello: '你好這條消息來自 worker 線程'
-});
-```
-
-### 關閉自身線程
-
-```js
-self.close()
-```
-
-## Worker 線程載入其他腳本
-
-Worker 線程能夠訪問一個全局函數 imprtScripts() 來引入其他腳本，該函數接受 0 個或者多個 URI 作為參數。
-
-```js
-importScripts('http~.js','http~2.js');
-```
-
-1. 腳本中的全局變量都能被 worker 線程使用。
-
-2. 腳本的下載順序是不固定的，但執行時會按照傳入 importScripts() 中的文件名順序進行，這個過程是同步的。
-
-## 加入 Promise 達到同步或非同步操作的效果
-
-```js
-function asyncThread(fn, ...args) {
-  if (!window.Worker) throw Promise.reject(
-    new ReferenceError(`WebWorkers aren't available.`)
-  );
-  
+```javascript
+function runInWorker(script, payload) {
   return new Promise((resolve, reject) => {
-    try {
-      const worker = new Worker('worker.js');
-      worker.onmessage = result => {
-        resolve(result.data);
-        worker.terminate();
-      };
-      worker.onerror = error => {
-        reject(error);
-        worker.terminate();
-      };
-      worker.postMessage(args);
-    } catch (error) {
-      reject(error);
-    }
+    const worker = new Worker(script);
+    worker.onmessage = (event) => {
+      resolve(event.data);
+      worker.terminate();
+    };
+    worker.onerror = (event) => {
+      reject(new Error(event.message));
+      worker.terminate();
+    };
+    worker.postMessage(payload);
   });
 }
 ```
-我們可以利用回傳 Promise 物件來達到操作同步或非同步的效果，這樣就可以在主線程利用，async/await 來達到我們很多場景的操作了。
 
-結論：
+呼叫端就是 `const total = await runInWorker('worker.js', data)`。
 
-WebWorker 是我在工作上，因為要對圖形作大量的運算，導致畫面會有點卡頓，因此選擇用這項技術彌補單線程的詬病，但是卻多了維護的問題，畢竟很多事情都是一體兩面的，希望可以幫助到些需要的人。
+每次都開一條新的 worker 有啟動成本，很頻繁的工作就開一條長住的，訊息裡帶一個 id 來對應請求和回應。
 
-##### 來源：
-1. [Web Worker 使用教程](http://www.ruanyifeng.com/blog/2018/07/web-worker.html)
-2. [Web Workers 的基本信息](https://www.html5rocks.com/zh/tutorials/workers/basics/#toc-enviornment)
+## 代價
+
+用了之後畫面順很多，但也多了維護的問題：程式分成兩邊、除錯要切換、資料要搬來搬去。很多事情都是一體兩面。只跑幾毫秒的運算就留在主執行緒，搬過去的傳輸成本可能比運算還高。
+
+---
+
+訂正：舊版把 Application Cache 列為可用功能，它已經從瀏覽器移除。
+
+參考資料
+
+- [MDN：Using Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers)
+- [阮一峰：Web Worker 使用教程](http://www.ruanyifeng.com/blog/2018/07/web-worker.html)

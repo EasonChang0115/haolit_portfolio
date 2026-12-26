@@ -1,143 +1,151 @@
 ---
 title: Design Pattern - Adapter
 date: 2021-05-15
+updated: 2026-12-26
 topic: 其他
 tags:
   - principle
   - software
   - javascript
-summary: 生活上常見的 Adapter 模式的例子好比是電源轉接頭等，透過這個方法，可以把原本不相容的類別套至系統上或是需要的類別中。
+summary: Adapter 模式就像電源轉接頭，讓介面對不上的類別可以一起工作。用隔壁老王的貓當例子，看怎麼把第三方套件接進自己的程式又不破壞多型。
 keyPoints:
   - "建立新的介面，讓不相容的介面可以一起合作。"
   - "Adapter 最常見的用途就是保持多型"
-  - "需要使用既有的類別功能，但該類別的介面與目前使用的類別介面不符的時候。"
+faq:
+  - q: "什麼時候適合用 Adapter 模式？"
+    a: "想用既有類別的功能，但介面跟目前系統的不一樣。"
 legacyPath: /blogs/other/2021/20210515_1.html
 ---
 
-生活上常見的 Adapter 模式的例子好比是電源轉接頭等，把原本不相容的類別套至系統上或是需要的類別中。
+生活上常見的 Adapter 就是電源轉接頭：插座和插頭對不上，中間接一個東西就能用了。程式裡的 Adapter 模式做的是同一件事：建立新的介面，讓不相容的介面可以一起合作。
 
-## 設計模式：Adapter 模式
+> 《Design Patterns》：將一個類別的介面轉換成客戶希望的另一個介面。Adapter 模式使原本由於介面不相容而不能一起工作的類別可以一起工作。
 
-建立新的介面，讓不相容的介面可以一起合作。
-
-> 《 DESSIGN PATTERNS 》：將一個類別的介面轉換成客戶希望的另一個介面。Adapter 模式使原本由於介面不相容而不能一起工作的類別可以一起工作。
-
-### 多型
-
-在了解 Adapter 模式前，我們可以先來複習一下物件導向-多型(Polymorphism)的概念。
+## 先複習一下多型
 
 > 維基百科：多型指為不同資料類型的實體提供統一的介面。
 
-可以透過定義一個較為抽象的方法，讓子類別<span class="emphasis">繼承</span>，子類別再透過各自的行為完善該方法的實作。
-
-#### 範例程式碼
+定義一個比較抽象的方法，讓子類別<span class="emphasis">繼承</span>，子類別再用各自的行為完成它：
 
 ```javascript
 class Animal {
   move() {
-    conosle.log('move');
+    console.log('move');
   }
 }
 
 class Dog extends Animal {
   move() {
-    conosle.log('run'); // 覆寫父類別 Animal.move() 的內容
+    console.log('run'); // 覆寫父類別 Animal.move()
   }
 }
 
 class Bird extends Animal {
   move() {
-    conosle.log('fly'); // 覆寫父類別 Animal.move() 的內容
+    console.log('fly');
   }
 }
 
-const dog = new Dog();   // 子類別 Dog 物件
-const bird = new Bird(); // 子類別 Bird 物件
-
-
-function act(animal) { // 因為多型，所以參數統一傳入該物件
-  animal.move(); // 因為多型及覆寫，所以實際執行的方法為子類別的方法內容
+function act(animal) {
+  animal.move(); // 實際執行的是各子類別自己的版本
 }
 
-act(dog);
-act(bird);
-
+act(new Dog()); // run
+act(new Bird()); // fly
 ```
-### 現在問題來了？
 
-加入新的動物 - 貓，要跟隔壁老王的貓一樣可以跳來跳去。當然，身為研發者就必須去看看老王的貓是怎麼跳的，發現其實老王是利用第三方開源工具來實現貓跳的動作：
+`act` 不用知道傳進來的是狗還是鳥。
+
+## 現在問題來了
+
+要加入新的動物「貓」，而且要跟隔壁老王的貓一樣可以跳來跳去。身為開發者當然要去看看老王的貓是怎麼跳的，結果發現老王是用第三方開源套件做的：
 
 ```javascript
-// 第三方函數行為 其實跟我們要的新的動物 Cat 的 move() 行為是一致的
+// 第三方套件，我們不能改它
 class ThirdCat {
   jump() {
-    conosl.log('jump');
+    console.log('jump');
   }
-};
+}
 ```
 
-於是乎，因為時間的關係，沒辦法自己實作貓跳的動作，所以我們也用了這個第三方套件。但發現：
+時間不夠，沒辦法自己刻貓跳的動作，所以我們也想用這個套件。但是：
 
-1. 名稱甚至參數清單與我們的介面不同。
-2. 我們沒辦法從 Animal 衍生出來。
+1. 它的方法叫 `jump`，我們的介面叫 `move`。
+2. 它不是從 `Animal` 衍生出來的。
 
-也就是說我不能直接使用 ThirdCat，因為我想保持著 Animal 多型行為。而我們也不可能去改動第三方套件的東西，怕會有 side effect。
+也就是說不能直接拿 `ThirdCat` 來用，因為我想保持 `Animal` 的多型。改第三方套件的原始碼也不是辦法，下次升級就被蓋掉了。
 
-但需要的東西就在眼前，怎麼辦？
+需要的東西就在眼前，怎麼辦？
 
-### 想辦法轉換
+## 包一層
 
-我們同樣建立一個新類別 Cat，繼承自 Animal，但在實作 move 方法時，我們在裡面對第三方套件的方法進行包裝，轉換成我們需要的介面形式。
+建立一個繼承自 `Animal` 的 `Cat`，在 `move` 裡面呼叫第三方的方法：
 
 ```javascript
-class Cat extends Animal {
-  // 覆寫父類別 Animal.move() 的內容
+class Animal {
   move() {
-    return new ThirdCat().jump;
+    console.log('move');
   }
 }
 
-const cat = new Cat();
-cat.move();
+class ThirdCat {
+  jump() {
+    console.log('jump');
+  }
+}
+
+class Cat extends Animal {
+  #thirdCat = new ThirdCat();
+
+  move() {
+    this.#thirdCat.jump();
+  }
+}
+
+function act(animal) {
+  animal.move();
+}
+
+act(new Cat()); // jump
 ```
 
-可以看到我們，已經成功的把我們想要的方法從第三方套件轉換至我們的系統中。來看一下關係圖：
+`Cat` 就是 Adapter。對 `act` 來說牠跟 `Dog`、`Bird` 沒兩樣。
 
-![類別圖：Dog、Bird、Cat 繼承 Animal，Cat 另外組合 ThirdCat](/images/posts/design-pattern-adapter/01.png)
+![類別圖：Dog、Bird、Cat 繼承 Animal，Cat 內部持有第三方的 ThirdCat](/images/posts/design-pattern-adapter/01.svg)
 
-##### ***Adapter: Cat 類別包裝了 ThirdCat 類別。***
+抽掉貓和狗，結構長這樣：
 
-透過使用 Adapter 模式，我們可以繼續使用 Animal。
+![類別圖：Client 使用 Target 介面，Adapter 實作 Target 並把呼叫轉給 Adaptee](/images/posts/design-pattern-adapter/02.svg)
 
-### 結構圖：
+在 JavaScript 裡不一定要用類別。只是要把一個函式的參數換個樣子，寫一個轉接函式就好：
 
-![類別圖：Adapter 模式，Adapter 把 Adaptee 轉成 Target 介面](/images/posts/design-pattern-adapter/02.png)
+```javascript
+// 套件要的是 (經度, 緯度)，我們系統裡存的是 { lat, lng }
+const thirdDistanceFromOrigin = (lng, lat) => Math.hypot(lng, lat);
 
-### Adapter 特徵：
+const distance = ({ lat, lng }) => thirdDistanceFromOrigin(lng, lat);
 
-1. 將不相容於本身介面的系統或類別，透過 Adapter Pattern，把第三方套件的介面轉換成原有的介面。
-2. 大大的增加程式的復用性、靈活性。
-3. 減少對於核心程式碼的改動。
-4. **Adapter 最常見的用途就是保持多型**。
+console.log(distance({ lat: 3, lng: 4 })); // 5
+```
 
-### 缺點
+## 什麼時候用
 
-1. 過於使用會讓系統很混雜。
-2. 某些程式語言
+- 想用既有類別的功能，但介面跟目前系統的不一樣。
+- 用第三方函式庫，拿不到或不能改它的原始碼。
+- 想把對第三方的依賴集中在一個地方，日後要換套件只改 Adapter。
 
-### 使用時機
+**Adapter 最常見的用途就是保持多型**。
 
-* 需要使用既有的類別功能，但該類別的介面與目前使用的類別介面不符的時候。
-* 需要使用多個類別的現有功能，而一一去繼承每個類別的介面並不實際的時候。
-* 需要使用第三方函式庫的類別功能，而沒有原始碼且無法改動第三方函式庫的時候。
+缺點是用多了系統會很雜，追一個呼叫要多跳一層。如果介面是你自己的、改得動，直接改一致比較實在，不要為了套模式而套。
 
-## 結論
+順便跟 [Facade](https://refactoring.guru/design-patterns/facade) 分一下：Facade 是把一組複雜的介面簡化成好用的入口；Adapter 是把某個介面轉成另一個已經約定好的介面。
 
-Adapter 模式是一個很常見的設計模式，他將一個或多個類別的介面轉換成我們需要類別所具備的另一個介面。建立新的類別，並包裝 (wrapping) 原有的類別方法，如此一來就可以得到相容於系統的類別或物件了。
+---
 
-##### 參考資源
+訂正：舊版的 `console.log` 拼錯，`Cat.move()` 只回傳函式沒有呼叫，貓其實不會跳。
 
-1. [设计模式(8)[JS版]）](https://cloud.tencent.com/developer/article/1694172)
-2. [Chapter 6 適配器模式(Adapter Pattern)](https://rongli.gitbooks.io/design-pattern/content/chapter6.html)
-3. [[Design Pattern] Adapter 配接器模式](https://ithelp.ithome.com.tw/articles/10219666)
-4. [Facade Pattern – Design Patterns (ep 9)](https://www.youtube.com/watch?v=2PKQtcJjYvc&list=PLrhzvIcii6GNjpARdnO4ueTUAVR9eMBpc&index=8&ab_channel=ChristopherOkhravi)
+參考資料
+
+- [Adapter](https://refactoring.guru/design-patterns/adapter)（Refactoring.Guru）
+- [[Design Pattern] Adapter 配接器模式](https://ithelp.ithome.com.tw/articles/10219666)

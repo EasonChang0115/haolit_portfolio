@@ -74,8 +74,8 @@ describe('sitemap', () => {
   })
   it('lastmod 是內容的日期：改過的用更新日，沒改過的用發佈日', () => {
     const lastmod = (slug: string) => entries.find((e) => e.url.endsWith(`/${slug}`))?.lastModified
+    for (const a of getArticles()) expect(lastmod(a.slug), a.slug).toBe(a.updated ?? a.date)
     expect(lastmod('react-useeffect-dependencies')).toBe('2026-12-26')
-    expect(lastmod('web-worker')).toBe('2019-06-09')
   })
 })
 

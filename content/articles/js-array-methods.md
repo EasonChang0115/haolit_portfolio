@@ -1,270 +1,137 @@
 ---
-title: JavaScript 陣列處裡方式
+title: JavaScript 陣列處理方式
 date: 2019-07-31
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: 老實說，實務上大量的需要對資料做處理，尤其是 JSON 格式的資料。更需要很多對陣列的排序、分析、過濾等等，索性就把我現在常常用到的陣列方法處裡整理一下，搭配一些常用的寫法。
+summary: 實務上天天在處理 JSON 陣列。整理 filter、find、forEach、map、every、some、reduce 七個常用方法，各自回傳什麼、哪裡容易踩雷。
 keyPoints:
-  - "Javascript 提供以下七種方式進行陣列的操作。"
-  - "幫助我們過濾一個陣列中符合條件的元素，若不符合則刪除。"
+  - "filter 回傳一個新陣列，只留下符合條件的元素，原陣列不動。"
+  - "forEach 沒有辦法用 break 或 continue 跳出。"
+faq:
+  - q: "forEach 和 map 差在哪裡？"
+    a: "map 會回傳一個等長的新陣列，forEach 回傳 undefined，只是把每個元素走一遍。"
 legacyPath: /blogs/frontEnd/2019/20190731_1.html
 ---
 
-老實說，實務上大量的需要對資料做處理，尤其是 JSON 格式的資料。更需要很多對陣列的排序、分析、過濾等等，索性就把我現在常常用到的陣列方法處裡整理一下，搭配一些常用的寫法。
+老實說，實務上大量需要處理資料，尤其是 JSON 格式的資料，排序、分析、過濾都要，索性把我常用的陣列方法整理一下。
 
+下面的例子都用這份資料：
 
-在資料操作上，通常都會以批次處裡的方式去進行。Javascript 提供以下七種方式進行陣列的操作。
+```javascript
+const people = [
+  { name: 'Jason', grade: 'A', age: 18 },
+  { name: 'Eason', grade: 'B', age: 19 },
+  { name: 'Scars', grade: 'C', age: 2 },
+  { name: 'Paku', grade: 'C', age: 3 },
+];
+```
 
-## 初始化資料
+這些方法的 callback 拿到的參數都一樣：目前的元素、索引、原陣列（`reduce` 多一個累加值在最前面）。
 
-以下各陣列處理方式，皆使用以下資料。
+## filter：挑出符合的
 
-```js
-// 相同的陣列
-let peopleArray = [{
-    name: 'Jason',
-    grade: 'A',
-    age: 18
-  }, {
-    name: 'Eason',
-    grade: 'B',
-    age: 19
-  }, {
-    name: 'Scars',
-    grade: 'C',
-    age: 2
-  }, {
-    name: 'Paku',
-    grade: 'C',
-    age: 3
-  }
+```javascript
+const people = [
+  { name: 'Jason', age: 18 },
+  { name: 'Eason', age: 19 },
+  { name: 'Scars', age: 2 },
+  { name: 'Paku', age: 3 },
+];
+console.log(people.filter((p) => p.age > 10).map((p) => p.name)); // [ 'Jason', 'Eason' ]
+console.log(people.filter((p) => p.age % 2 === 0).map((p) => p.name)); // [ 'Jason', 'Scars' ]
+```
+
+filter 回傳一個新陣列，只留下符合條件的元素，原陣列不動。callback 什麼都沒回傳就等於全部不符合，得到空陣列。
+
+順手可以拿來去重複：
+
+```javascript
+const list = ['a', 1, 2, 3, 2, 3, 'b', 'a'];
+console.log(list.filter((item, i) => list.indexOf(item) === i)); // [ 'a', 1, 2, 3, 'b' ]
+console.log([...new Set(list)]); // 一樣的結果
+```
+
+`indexOf` 每次都從頭找，資料多會慢，現在直接用 `Set`。要注意兩個內容相同的物件是不同的參照，`Set` 不會幫你去掉。
+
+## find：只拿第一個
+
+```javascript
+const people = [
+  { name: 'Scars', grade: 'C' },
+  { name: 'Paku', grade: 'C' },
+];
+console.log(people.find((p) => p.grade === 'C').name); // Scars
+console.log(people.find((p) => p.grade === 'Z')); // undefined
+```
+
+符合的有兩個也只回傳第一個。找不到是 `undefined`，後面直接接 `.name` 就爆了，記得用 `?.`。
+
+## forEach 和 map
+
+```javascript
+const people = [
+  { name: 'Jason', age: 18 },
+  { name: 'Scars', age: 2 },
 ];
 
+const nothing = people.forEach((p) => p.name);
+console.log(nothing); // undefined
+
+console.log(people.map((p) => p.age > 5)); // [ true, false ]
+console.log(people.map((p) => `${p.name} ${p.age} 歲`)); // [ 'Jason 18 歲', 'Scars 2 歲' ]
 ```
 
-## Array.prototype.filter()
+map 會回傳一個等長的新陣列，forEach 回傳 `undefined`，只是把每個元素走一遍。要新資料就用 `map`，要做事（印出來、存起來）才用 `forEach`。
 
-幫助我們過濾一個陣列中符合條件的元素，若不符合則刪除。不更改原陣列，而<span class="emphasis">回傳新陣列</span>。
+`map` 有個新手陷阱：想用它過濾，不符合的 `return false`。結果陣列長度不會變，只是多了一堆 `false`。過濾是 `filter` 的工作。
 
-filter 接受一個 callback function，其中有三個參數分別為：
+另一個是 forEach 沒有辦法用 `break` 或 `continue` 跳出。callback 裡的 `return` 只是結束這一輪，相當於 `continue`；要中途停下來請用 `for...of`。
 
-1. item：陣列元素。
-2. index：陣列元素所在位置。
-3. array：該資料陣列。
+## every 和 some
 
-```js
-let newFilter = peopleArray.filter(function(item, index, array){
-})
-console.log(newFilter) // 沒有條件會回傳空陣列
-
-let newFilter2 = peopleArray.filter(function(item, index, array){
-    return item.age > 10
-})
-console.log(newFilter2) // 回傳 Jason 和 Eason 物件陣列
-
-let newFilter3 = peopleArray.filter(function(item, index, array){
-    return item.age % 2 === 0
-})
-console.log(newFilter3) // 回傳 Jason 和 Scras 物件陣列
+```javascript
+const ages = [18, 19, 2, 3];
+console.log(ages.every((age) => age < 25)); // true
+console.log(ages.every((age) => age > 10)); // false
+console.log(ages.some((age) => age > 10)); // true
+console.log(ages.some((age) => age > 25)); // false
 ```
 
-利用這個方法，我們也可以過濾掉重複出現的元素或物件
+`every` 要全部通過，`some` 有一個通過就好，而且結果確定了就不再往下跑。小陷阱：空陣列的 `every` 是 `true`。
 
-```js
-let array = ["a", 1, 2, 3, 2, 3, "b", "a"];
+## reduce：把整個陣列收成一個值
 
-let result = array.filter(function(item, index, array){
-    return array.indexOf(item) === index;
-});
+它和其他幾個差很多：callback 第一個參數是上一輪回傳的值，第二個參數是初始值。
 
-console.log(result);
+```javascript
+const people = [{ age: 18 }, { age: 19 }, { age: 2 }, { age: 3 }];
 
-// ["a", 1, 2, 3, "b"]
+console.log(people.reduce((sum, p) => sum + p.age, 0)); // 42
+console.log(people.reduce((max, p) => Math.max(max, p.age), 0)); // 19
 ```
 
+初始值請一定要給。沒給的話會拿第一個元素當起點，這裡第一個是物件，結果會很奇怪；空陣列還會直接丟 `TypeError`。
 
-## Array.prototype.find()
+## 後來多出來的幾個好用方法
 
-同樣是過濾資料，但是 find() 回傳的不是陣列，是<span class="emphasis">第一次</span>成功的物件。
+```javascript
+const ages = [18, 19, 2, 3];
+console.log(ages.toSorted((a, b) => a - b)); // [ 2, 3, 18, 19 ]
+console.log(ages); // [ 18, 19, 2, 3 ]
+console.log(ages.at(-1)); // 3
 
-find 接受一個 callback function，其中有三個參數分別為：
-
-1. item：陣列元素。
-2. index：陣列元素所在位置。
-3. array：該資料陣列。
-
-```js
-let newFind = peopleArray.find(function(item, index, array){
-})
-console.log(newFind) // 沒有條件會回傳 undefined
-
-let newFind2 = peopleArray.find(function(item, index, array){
-    return item.age > 10
-})
-console.log(newFind2) // 回傳 Jason 物件
-
-let newFind3 = peopleArray.find(function(item, index, array){
-    return item.grade === 'C'
-})
-console.log(newFind3) // 雖然答案有兩個但是只會回傳遞一個符合條件的物件  Scars
-
+const grouped = Object.groupBy(ages, (age) => (age > 10 ? 'big' : 'small'));
+console.log(grouped.big, grouped.small); // [ 18, 19 ] [ 2, 3 ]
 ```
 
-## Array.prototype.forEach()
+`sort` 會改到原陣列，`toSorted` 不會。以前分組都用 `reduce` 硬刻，現在有 `Object.groupBy`（比較舊的瀏覽器和 Node 版本沒有，用之前查一下支援度）。
 
-針對原始陣列進行批次操作。
+---
 
-forEach 接受一個 callback function，其中有三個參數分別為：
+訂正：舊版 `forEach` 寫到可以用 `break` 略過（不行），`reduce` 範例的變數名稱對不上、總和也寫錯。
 
-1. item：陣列元素。
-2. index：陣列元素所在位置。
-3. array：該資料陣列。
+參考資料
 
-callback function 不需要回傳值。
-跟 for 迴圈作用相同，都是對資料做個別的操作，唯一不同的地方在於，若要略過 for 迴圈某個項目，需要用到 break，forEach 卻是用 return。
-
-```js
-let forEachIt = peopleArray.forEach(function(item, index, array){
-  console.log(item, index, array); // 物件, 索引, 全部陣列
-  return item;                     // forEach 沒在 return 的，所以這邊寫了會代表說這個 index 項目的物件操作結束。
-});
-console.log(forEachIt);            // undefined 因為沒有回傳新陣列，所以不會有值
-
-peopleArray.forEach(function(item, index, array){
-  item.age = item.age + 1;         // forEach 就如同 for，不過寫法更容易
-});
-
-console.log(peopleArray);               // 全部人的 age + 1
-```
-
-## Array.prototype.map()
-
-針對原始陣列進行批次操作，作法與 forEach 相同，但唯一不同的地方是 map 會回傳一個全新的陣列。
-
-map 接受一個 callback function，其中有三個參數分別為：
-
-1. item：陣列元素。
-2. index：陣列元素所在位置。
-3. array：該資料陣列。
-
-map 的 callback function 需要有回傳值，而回傳的值為處理過後的 item 或其他東西。若沒有回傳值，則新陣列的該 index 位置會是 undefined。這很適合將原始的變數運算後重新組合一個新的陣列。
-
-:::tip
-*  如果不回傳則是 undefined
-*  回傳數量等於原始陣列的長度
-:::
-
-```js
-let mapEmpty = peopleArray.map(function(item, index, array){
-});
-console.log(mapEmpty);    // [undefined, undefined, undefined, undefined]
-
-let mapAgeThan5 = peopleArray.map(function(item, index, array){
-  return item.age > 5;    // 比較大於五歲的
-});
-console.log(mapAgeThan5); // [true, true, false, false]
-
-let mapAgeThan5_2 = peopleArray.map(function(item, index, array){
-  // 錯誤示範
-  if (item.age > 5) {
-    return item;              // 回傳大於五歲的
-  }
-  return false;               // 別以為空的或是 false 就不會回傳
-});
-console.log(mapAgeThan5_2);   // [{name: 'Casper'...}, {name: 'Wang'...}, false, false]
-
-let mapGrade = peopleArray.map(function(item, index, array){
-  if (item.grade !== 'C') {
-    return `${item.like} 成績還不錯`;
-  } else {
-    return `${item.like} 成績要加油`;
-  }
-});
-console.log(mapGrade);          // ["A 成績還不錯", "B 成績還不錯", "C 成績要加油", "C 成績要加油"]
-```
-
-## Array.prototype.every()
-
-every 檢查陣列所有的項目是否符合條件，這僅會回傳一個值 true or false，可以用來檢查陣列中的內容是否符合特定條件。
-
-every 接受一個 callback function，其中有三個參數分別為：
-
-1. item：陣列元素。
-2. index：陣列元素所在位置。
-3. array：該資料陣列。
-
-every 的 callback function 回傳一個 Boolean 值。當全部的項目的 callback function 回傳 true 時，every 會回傳 true，若其中一個 false，則 every 會回傳 false。
-
-```js
-let ans = peopleArray.every(function(item, index, array){
-  return item.age > 10 // 當全部 age 大於 10 才能回傳 true
-});
-console.log(ans); // false: 只要有部分不符合，則為 false
-
-let ans2 = peopleArray.every(function(item, index, array){
-  return item.age < 25
-});
-console.log(ans2); // true: 全部 age 都小於 25
-
-```
-
-## Array.prototype.some()
-
-some 與 every 都是做相同的動作，回傳 true or false，差異僅在 every 各 callback 皆需回傳 true，some() 僅需要部分 callback 回傳 true 即可。
-
-some 接受一個 callback function，其中有三個參數分別為：
-
-1. item：陣列元素。
-2. index：陣列元素所在位置。
-3. array：該資料陣列。
-
-```js
-let ans = peopleArray.some(function(item, index, array){
-  return item.age > 10 // 當全部 age 大於 10 才能回傳 true
-});
-console.log(ans);  // true: 只要有部分符合，則為 true
-
-let ans2 = peopleArray.some(function(item, index, array){
-  return item.age < 25
-});
-console.log(ans2); // true: 只要有部分符合，則為 true
-
-let ans2 = peopleArray.some(function(item, index, array){
-  return item.age > 25
-});
-console.log(ans2); // false: 全部都不符合則為 false
-```
-
-## Array.prototype.reduce()
-reduce() 和其他幾個差異就很大了，他可以與前一個回傳的值再次作運算，參數包含以下：
-
-* accumulator: 前一個參數，如果是第一個陣列的話，值是以另外傳入或初始化的值。
-* currentValue: 當前變數。
-* currentIndex: 當前索引。
-* array：該資料陣列。
-
-```js
-let reduceEmpty = people.reduce(function(accumulator, currentValue, currentIndex, array){
-});
-console.log(reduceEmpty);                 // 沒有條件，會是 undefined
-
-let reducePlus = people.reduce(function(accumulator, currentValue, currentIndex, array){
-  // 分別為前一個回傳值, 目前值, 當前索引值
-  console.log(accumulator, currentValue, currentIndex);
-  return accumulator + currentValue.age;  // 與前一個值相加
-}, 0);                                    // 傳入初始化值為 0
-console.log(reducePlus);                  // 總和為 46
-
-let reducePlus = people.reduce(function(accumulator, currentValue, currentIndex, array){
-  console.log('reduce', accumulator, currentValue, currentIndex)
-  return Math.max( accumulator, currentValue.age ); // 與前一個值比較哪個大
-}, 0);
-console.log(reducePlus);                  // 最大值為 24
-
-```
-
-以上就是大概就是我工作上最常用到陣列處裡的方法，有時候真的會大量使用。
-
-##### 來源：
-1. [JavaScript 陣列處理方法](https://wcc723.github.io/javascript/2017/06/29/es6-native-array/)
+- [JavaScript 陣列處理方法](https://wcc723.github.io/javascript/2017/06/29/es6-native-array/)

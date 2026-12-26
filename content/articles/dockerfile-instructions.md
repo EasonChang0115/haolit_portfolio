@@ -1,210 +1,111 @@
 ---
 title: Dockerfile 指令與原理
 date: 2021-06-06
+updated: 2026-12-26
 topic: 後端
 tags:
   - Docker
-summary: Dockerfile 讓我們可以自己創造 image，可以更好更方便的建立部署或是測試的環境。Dockerfile 是一種文字格式的設定檔，可以透過 Dockerfile 快速建立自訂的映像檔(image)，換句話說，Dockerfile 就像是建置 Docker Image 的腳本。
+summary: Dockerfile 就是建置映像檔的腳本。整理常用指令，特別是 CMD 和 ENTRYPOINT 的差別，再看 docker build 背後做了什麼。
 keyPoints:
-  - "Dockerfile 是一種文字格式的設定檔，可以透過 Dockerfile 快速建立自訂的映像檔(image)"
-  - "每個 Dockerfile 只能有一條 CMD 命令"
+  - "Dockerfile 是一種文字格式的設定檔，也就是建置映像檔的腳本。"
+  - "ENTRYPOINT 決定跑哪個程式，CMD 給它預設參數。"
+  - "一個指令有沒有重做，看的是快取。"
+faq:
+  - q: "CMD 和 ENTRYPOINT 差在哪裡？"
+    a: "ENTRYPOINT 決定跑哪個程式，CMD 給它預設參數。"
 legacyPath: /blogs/backEnd/2021/20210606_2.html
 ---
 
-Dockerfile 讓我們可以自己創造 image，可以更好更方便的建立部署或是測試的環境。Dockerfile 是一種文字格式的設定檔，可以透過 Dockerfile 快速建立自訂的映像檔(image)，換句話說，Dockerfile 就像是建置 Docker Image 的腳本。
-
+除了用 Docker Hub 上現成的映像檔，我們也可以寫 Dockerfile 做自己的，推上去給別人用。Dockerfile 是一種文字格式的設定檔，也就是建置映像檔的腳本。
 
 ![Docker 標誌](/images/posts/docker-intro/01.png)
 
-
-除了抓 docker hub 提供的 images 以外，我們也可以利用 Dockerfile 來創建屬於自己的 images，上傳到雲端給其他使用者下載。
-
-## 最基本指令
+## 一個完整的例子
 
 ```dockerfile
-FROM alpine:latest
-LABEL description="這是 LABEL 的範例" version="1.0" owner="Pattern GO" maintainer="JasonChang"
-ENV workspace /var/www/localhost/htdocs/
-WORKDIR ${workspace}
-RUN apk --update add apache2
-RUN rm -rf /var/cache/apk/*
-RUN echo "<h3>I am Jason. I am talking this great docker course.</h3>" >> index.html
-ENTRYPOINT ["httpd", "-D", "FOREGROUND"]
+FROM alpine:3.22
+LABEL description="這是 LABEL 的範例" version="1.0"
+ENV WORKSPACE=/var/www/localhost/htdocs
+WORKDIR ${WORKSPACE}
+RUN apk add --no-cache apache2
+RUN echo "<h3>hello docker</h3>" > index.html
+EXPOSE 80
+CMD ["httpd", "-D", "FOREGROUND"]
 ```
 
-#### FROM：
-
-每個 Docker 都一定要有的指令，容器創建時要知道執行的基本 image 是什麼。
-
----
-
-#### LABEL: 
-
-> 格式為 `LABEL <key>=<value> <key>=<value> ....`，
-
-設定映像檔的Metadata資訊，例如：作者、EMail、映像檔的說明等
-
-#### RUN：
-
-> 格式為`RUN <command>` 或 `RUN ["executable", "param1", "param2"]`。
-
-前者將在 shell 終端中運行命令，即 /bin/sh -c；
-後者則使用 exec 執行。指定使用其它終端可以透過第二種方式實作，例如 `RUN ["/bin/bash", "-c", "echo hello"]`。
-
-每個 RUN 都是彼此獨立的，上一行的 RUN 並不會影響到下行 RUN 的執行，而 RUN 執行命令的地方都會是在容器的<span class="emphasis">根目錄</span>下面。若是要執多行相關的指令，可以用 && 符號來連結，連接太長則可以用`\`來換行。
-
-#### CMD: 
-
-支援三種格式
-> 1. CMD ["executable", "param1", "param2"] 使用 exec 執行，推薦使用。
-> 2. CMD command param1 param2 在 /bin/sh 中執行，使用在給需要互動的指令。
-> 3. CMD ["param1", "param2"] 提供給 ENTRYPOINT 的預設參數。
-
-指定啟動容器時執行的命令，<span class="emphasis">每個 Dockerfile 只能有一條 CMD 命令</span>。如果指定了多條命令，只有最後一條會被執行。
-
-如果使用者啟動容器時候指定了運行的命令，則會覆蓋掉 CMD 指定的命令。例如：執行`docker run <image id>`時，CMD所定義的指令會被執行，但當執行`docker run <image id> bash`時，Container 就會執行 bash，而原本 CMD 中定義的值就會覆蓋
-
----
-
-#### ENTRYPOINT：
-
-兩種格式：
-> 1. ENTRYPOINT ["executable", "param1", "param2"]
-> 2. ENTRYPOINT command param1 param2（shell中執行）。
-
-指定容器啟動後執行的命令，並且不會被 docker run 提供的參數覆蓋。若有多個 ENTRYPOINT 則只會執行最後一個。
-
-舉個實例，來看看ENTRYPOINT與CMD的關係，假設Dockerfile中的定義如下：
-
-```dockerfile
-ENTRYPOINT ["/bin/echo", "Hello"]
-CMD ["World"]
+```bash
+docker build -t my-httpd .
+docker run -d -p 8083:80 --name my-httpd my-httpd
 ```
 
-如果是使用 `docker run -it <image>` 來啟動 Container，那麼輸出的結果為「Hello World」，但如果是用 `docker run -it <image>` Docker來啟動，則輸出結果會變成「Hello Docker」，因為 CMD 的值被覆蓋掉了
+`-t` 是幫映像檔取名字（tag），最後的 `.` 是 build context，也就是建置時可以拿到哪個資料夾的檔案。
 
----
+## 常用指令
 
-#### WORKDIR: 
+**FROM**：從哪個基礎映像檔開始，幾乎每個 Dockerfile 都從它開頭。標上版本號，不要只寫 `latest`，不然哪天重建拿到不同的東西。
 
-> 格式為 WORKDIR /path/to/workdir。
+**LABEL**：`LABEL key=value`，放作者、版本、說明這類資訊。
 
-為後續的 RUN、CMD、ENTRYPOINT 指令指定工作目錄。
-可以使用多個 WORKDIR 指令，後續命令如果參數是相對路徑，則會基於之前命令指定的路徑。例如
+**RUN**：建置時執行指令，結果存成一層。`RUN apk add curl` 是透過 `/bin/sh -c` 執行；`RUN ["executable", "arg"]` 是直接執行，不經過 shell。每個 `RUN` 是獨立的 shell，上一行的 `cd` 不會影響下一行，要換目錄用 `WORKDIR`。相關的指令用 `&&` 串起來，太長用 `\` 換行。
+
+**WORKDIR**：設定後面 `RUN`、`CMD`、`ENTRYPOINT`、`COPY` 的工作目錄。可以寫很多次，相對路徑會接在前一個後面：
 
 ```dockerfile
+FROM alpine:3.22
 WORKDIR /a
 WORKDIR b
 WORKDIR c
 RUN pwd
 ```
 
-則最終路徑為 /a/b/c。
+`pwd` 印出 `/a/b/c`。
 
----
+**ENV**：`ENV KEY=value`，建置時和容器執行時都在。舊的 `ENV KEY value` 寫法不建議用了。密碼和金鑰不要放這裡，映像檔的人都看得到。
 
-#### EXPOSE: 
+**COPY** 與 **ADD**：`COPY <src> <dest>` 把 build context 裡的檔案複製進去。`ADD` 多了兩個功能：來源可以是網址，本機的 tar 檔會自動解開。用不到那兩個功能就用 `COPY`，意圖比較清楚。
 
-> 格式為 `EXPOSE <port> [<port>...]`。
+**EXPOSE**：宣告容器聽哪個 port。它比較像說明文件，不會真的開對外的 port，要靠 `docker run -p`（或 `-P` 讓 Docker 隨機配一個）。
 
-設定 Docker 伺服器容器對外的埠號，供外界使用。在啟動容器時需要透過 -P，Docker 會自動分配一個埠號轉發到指定的埠號。
+**VOLUME**：`VOLUME ["/data"]` 宣告一個掛載點，放資料庫這類要保留的資料。
 
----
+## CMD 和 ENTRYPOINT
 
-#### ENV: 
+兩個都是指定容器啟動時執行什麼，各自最後寫的那一個生效。差別用例子看最清楚：
 
-> 格式為 `ENV <key> <value>。` 
-
-指定一個環境變數，會被後續 RUN 指令使用，並在容器運行時保持。
-
----
-
-#### COPY: 
-
-> 格式為 `COPY <src> <dest>`。
-
-複製本地端的 `<src>（為 Dockerfile 所在目錄的相對路徑）到容器中的 <dest>`。當使用本地目錄為根目錄時，推薦使用 COPY。
-
----
-
-#### ADD: 
-
-> 格式為 `ADD <src> <dest>`。
-
-該命令將複製指定的`<src>` 到容器中的`<dest>`。 其中`<src>`可以是 Dockerfile 所在目錄的相對路徑；也可以是一個 URL；還可以是一個 tar 檔案（其複製後會自動解壓縮）。
-
----
-
-#### VOLUME
-
-> 格式為 VOLUME ["/data"]。
-
-建立一個可以從本地端或其他容器掛載的掛載點，一般用來存放資料庫和需要保存的資料等。
-
----
-
-
-## 建立自己的 image
-
-docker build -t [name] .
-
-這個 build 動作完成後會回覆一個 image id，代表這個 image 建置完成。
-
-```
-docker build -t your-name/image-name .
+```dockerfile
+FROM alpine:3.22
+ENTRYPOINT ["/bin/echo", "Hello"]
+CMD ["World"]
 ```
 
-1. -t: 一般我們要 commit 到 Docker Hub 的話，會需要針對該Docker Image 製作一個 TAG，之後使用這個 TAG 做 push，透過 "-t" 可以指定該 build 動作到一個 TAG 上。
-
-2. `.`: 指向當前目錄的 Dockerfile
-
-
-### 分享到 Docker hub
-
-最後透過 docker push，即可將該 image push 到 docker hub，供大家使用！(記得要先登入)
-
-```
-docker push your-name/image-name
+```bash
+docker build -t hello .
+docker run --rm hello           # Hello World
+docker run --rm hello Docker    # Hello Docker
 ```
 
-## 建立 image 背後 docker engine 做了些什麼？
+映像檔名稱後面給的參數會整個取代 `CMD`，`ENTRYPOINT` 不受影響（真的要換得用 `--entrypoint`）。所以常見的分工是：ENTRYPOINT 決定跑哪個程式，CMD 給它預設參數。
 
-![流程圖：docker build 依 Dockerfile 指令逐層建立映像檔](/images/posts/dockerfile-instructions/02.png)
+兩個都建議用 `["..."]` 的 exec 格式。寫成 `ENTRYPOINT command` 的 shell 格式，主程序會是 shell，`docker stop` 的訊號傳不到你的程式，而且 `CMD` 會被忽略。
 
-由圖片可以看出來，我們在主機(macOS)上執行 `docker build .` 指令時，整個 docker engine 的 building process。
+## docker build 背後做了什麼
 
-#### 第一個步驟：
+1. 把 build context（Dockerfile 旁邊那些檔案）交給 Docker daemon。不想送進去的東西寫在 `.dockerignore`。
+2. 照順序執行每個指令。會改到檔案系統的指令（`RUN`、`COPY`、`ADD`）各產生一層，其他多半只改映像檔的設定。
+3. 所有層疊起來就是最後的映像檔。
 
-會從 docker client 端把 build context 複製到 linux 的 vm 空間下。
+一個指令有沒有重做，看的是快取。某一層變了，後面全部重做，所以不常變的放前面（安裝套件），常變的放後面（複製原始碼）。
 
-build context：本地的 Dockerfile, 和其他檔案。
+新版 Docker 預設用 BuildKit 建置，以前那種一步一個暫時容器的輸出看不到了，不過分層和快取的觀念一樣。
 
----
+## 推到 Docker Hub
 
-#### 第二步驟：
-
-執行 Dockerfile 第一個指令 (FROM)，創建暫時性的 container01。
-
----
-
-#### 第三步驟：
-
-以圖片為例，RUN touch file001.txt 在 dockerfile 裡面，重要的指令例如 RUN，都會在原本 container 上再加上一個 layer，而這個 commend 會跟 container01 在創建新的臨時 image01。
-
-docker engine 會再透過 image01 創建新臨時性的 container02。
+```bash
+docker login
+docker tag my-httpd your-name/my-httpd:1.0
+docker push your-name/my-httpd:1.0
+```
 
 ---
 
-#### 第四步驟：
-
-接下來討論 `copy ／src ／dst` 這個 commend，這裡的 source 指的是在虛擬主機上 Linux OS 的檔案系統們，也就是第一步驟中複製過來。而 distination 是只目前這個臨時性的 container02。
-
-把當案複製過來後，產生名為 import files。當這個完成後，會再次把 container02 跟 commend 打包成臨時 image02。
-
-docker engine 會再透過 image02 創建新臨時性的 container03。
-
----
-
-#### 第五步驟：
-
-就這樣一行 commend 一個 新臨時性的 container，產生到最後的 image 才會結束。
+訂正：舊版說 `RUN` 一律在根目錄執行（實際在目前的 `WORKDIR`），覆蓋 `CMD` 的示範少打了參數。

@@ -1,35 +1,34 @@
 ---
 title: 演算法與氣泡排序法
 date: 2020-02-20
+updated: 2026-12-26
 topic: 演算法
 tags:
   - algorithm
   - javascript
-summary: 排序和搜尋是處理資料的最最最基本的動作了，好的排序及搜尋方式可以大大的降地 CPU 的負擔。我們會先介紹一下演算法的名詞，然後就從最簡單的排序 - 氣泡排序法開始說起吧!
+summary: 先用一杯柳橙汁講什麼是演算法，再看時間和空間複雜度怎麼估，最後用氣泡排序練一次：原版、加上提早結束的版本，和它們各要比幾次。
 keyPoints:
-  - "演算法是由三個部份組成，輸入(input)、計算(computational sequence)跟輸出(output)。"
-  - "時間複雜度表示演算法運行至完成所需的時間，用來恆量演算法的好壞。"
+  - "Big O 描述的是資料量變大時，步驟數成長的上限。"
+  - "只要某一輪完全沒有交換，就代表已經排好，可以直接結束。"
+faq:
+  - q: "什麼是演算法？"
+    a: "有輸入、有輸出，中間是一串明確、有限、做得到的步驟。"
+  - q: "氣泡排序的時間複雜度是多少？"
+    a: "平均和最壞都是 O(n²)；加上提早結束之後，資料本來就排好時是 O(n)。"
 legacyPath: /blogs/algorithm/2020/20200220_1.html
 ---
 
-排序和搜尋是處理資料的最基本的動作了，好的排序及搜尋方式可以大大的降地 CPU 的負擔。我們會先介紹一下演算法的名詞，然後就從最簡單的排序 - 氣泡排序法開始說起吧!
+排序和搜尋是處理資料最基本的動作了，挑對方法可以替 CPU 省下很多力氣。先把演算法的幾個名詞講一下，再從最簡單的氣泡排序開始。
 
 ## 演算法
 
-演算法是由三個部份組成，輸入(input)、計算(computational sequence)跟輸出(output)。其中計算是有明確性、有限的步驟、有效率的。
-```
-                -----------------
-      input --->| computational |
-                | sequence      |---> output
-                -----------------
-```
-1. 明確的(Unambiguous)：步驟清晰明確。它的每個步驟（或階段）及其輸入/輸出都應該清楚，並且結果是不變可預測的。(相同輸出必得相同結果)
-2. 有限的(Finiteness)：算法必須在有限數量的步驟後終止。
-3. 有效率的(Efficient)：必須能夠實現，每個步驟都是可以透過基本運算執行有限的次數來完成。
+演算法就是：有輸入、有輸出，中間是一串明確、有限、做得到的步驟。
 
-### 如何編寫演算法
+- 明確：每一步要做什麼沒有模糊空間，同樣的輸入會得到同樣的結果。（刻意使用亂數的演算法是另一回事。）
+- 有限：走完有限的步驟一定會停。
+- 做得到：每一步都是可以實際執行的基本操作。
 
-演算法的格式並沒有特別規定，任何的程式語言甚至數學式乃至於加入一湯匙的醬油都是可以當演算法步驟的。但通常在學科中，會看到以下定義：
+寫法沒有規定，程式語言、數學式，乃至於「加入一湯匙的醬油」都可以是一個步驟。課本上常看到這種格式：
 
 ```
 相加兩個數字 a 和 b:
@@ -40,12 +39,8 @@ step 3 − a + b -> c
 step 4 − 顯示 c
 step 5 − 停止
 ```
-當然我們也可以用循環(for、while)或條件控制(if、else)來表示。每個步驟必須依照以上三個特性來設計，保證相同的輸出會得到相同的結果。
 
-### 生活中的演算法
-
-演算法也存在我們很生活中，很多事情其實都可以規劃為一個一個的有限的步驟來執行，例如做菜、SOP、美術。而演算法也不局限在程式設計，電子電路、工業製程等都會運用到。
-比如說：我今天想要喝一杯柳橙汁，那輸入就是一顆甚至多顆柳橙，中間可能經過果汁機或是強而有力的手，最後只要順利的得到柳橙汁，中間的過程就是演算法。
+其實生活裡到處都是，做菜、SOP、工廠製程都算。比如說我今天想喝一杯柳橙汁，輸入是幾顆柳橙，中間可能經過果汁機，或是一隻強而有力的手，最後順利拿到果汁，中間那段過程就是演算法。
 
 ```
 柳橙汁製作:
@@ -54,197 +49,133 @@ step 1 − 柳橙剝皮
 step 2 − 丟入果汁機
 step 3 − 若不想喝純果汁就加一杯水
 step 4 − 若想喝甜一點就加一匙糖
-step 5 − 蓋上果汁機的蓋子，按下開關啟動
-step 6 − 5 到 10 分鐘後，關閉開關
-step 7 − 把果汁從果汁機倒到杯子中
+step 5 − 蓋上蓋子，啟動
+step 6 − 打勻後關閉開關
+step 7 − 倒到杯子裡
 step 8 − 完成
 ```
-![示意圖：橘子經過演算法處理後輸出成果汁](/images/posts/bubble-sort-and-complexity/01.jpg)
+
+![示意圖：柳橙經過演算法一步步處理後變成柳橙汁](/images/posts/bubble-sort-and-complexity/01.svg)
 
 ## 時間複雜度
 
-時間複雜度表示演算法運行至完成所需的時間，用來恆量演算法的好壞。可以定義為一個數值函數 O(n)，可以把它定義為 O(n) 個步數，前提是每一步驟都消耗一樣的時間。
-例如，兩個 n 位整數相加需要 n 步。因此，總的計算時間為 O(n) = c * n，其中 c 為兩位相加所花費的時間。在這裡，我們觀察到 O(n) 隨著輸入 c 大小的增加呈線性成長。
+同一個問題有很多解法，要怎麼比？跑一次計時會被機器快慢影響，所以改算「步驟數」：輸入有 n 筆，大概要做幾步。
 
-:::warning
-O(n) 稱為 大 O（Big-O notation），一般來說指的是步驟的上限，其他還有：
-Ω(n) 稱為 大 Omega（Big-Omega notation），指的是步驟的下限。
-θ(n) 稱為 大 Theta（Big-Theta notation），指的是演算法執行步驟數目同時滿足的上限與下限。
-有興趣可以看看[連結](http://alrightchiu.github.io/SecondRound/complexityasymptotic-notationjian-jin-fu-hao.html#com)
-為了好理解，直接使用 O(n) 來表示時間複雜度。
-:::
+Big O 描述的是資料量變大時，步驟數成長的上限。係數和比較低次的項會丟掉，因為 n 很大的時候它們不太重要，`3n² + 5n` 就寫成 O(n²)。另外還有 Ω（下限）和 Θ（上下限同時成立），平常聊天講的多半是 O。
 
 ### O(1)
 
-若一個演算法的執行步驟式固定的，無關輸入的值而改變步驟，時間複雜度就是 O(1)。
+步驟數跟輸入大小無關。
 
 ```javascript
 function printValue(n) {
   console.log(n);
 }
 ```
+
 ### O(n)
 
-若輸入 n ，會跑 n 次，輸入的值影響執行的次數，時間複雜度就是 O(n)。
+n 多大就跑幾次。
 
 ```javascript
-function printValue(n) {
-  for(let i = 1; i <= n; i++) {
-    console.log(n);
+function printValues(n) {
+  for (let i = 1; i <= n; i++) {
+    console.log(i);
   }
 }
 ```
 
-### 較複雜的的演算法
+### O(n²)
 
-```
-BUBBLESORT(A, n)
-1 for i ← 0 to n-1 do                    
-2     for j ← i to n-1 do
-3         if A[j] < A[j+1] then
-4             temp ← A[j]
-5             A[j] ← A[j+1]
-6             A[j+1] ← temp
-```
+迴圈裡面再包一層迴圈，下面的氣泡排序就是。
 
-```
-(n-1) + (n-2) + … + 1 = n(n-1)/2 ⇒ O(n²)
-```
-把每個步驟的執行次數都記錄下來，然後累積就可以得到 O(n) = n²，紀錄為 O(n²)。
-
-> 注意
-時間複雜度為粗略估計的值，通常都會讓 n 趨近於無限大來估算，所以會取次方數較大的地方，只有 n 的 loop 會影響到整個。(係數的部分在積分中會被忽略掉，影響不大。)
-
-![圖表：常見時間複雜度比較，由 O(1) 到 O(2^n)](/images/posts/bubble-sort-and-complexity/02.jpg)
+![圖表：O(1)、O(log n)、O(n)、O(n log n)、O(n²)、O(2ⁿ) 的步驟數成長曲線](/images/posts/bubble-sort-and-complexity/02.svg)
 
 ## 空間複雜度
 
-空間複雜度表示演算法運行至完成所需的的記憶體總量。可以看做成執行程式時，所需要用到的變數數量，計算和表示方式都與時間複雜度相同。
+算法一樣，只是改算「額外用了多少記憶體」。
 
-### O(1)
-
-不管程式跑了幾遍，都不會影響使用的變數數量，就記為 O(1)。
+下面這個迴圈跑再多次，用到的變數都是固定幾個，空間是 O(1)：
 
 ```javascript
-function printValue(n) {
-   for(let i = 1; i <= n; i++) {
-    console.log(n);
+function sum(n) {
+  let total = 0;
+  for (let i = 1; i <= n; i++) {
+    total += i;
   }
+  return total;
 }
 ```
 
-### O(n)
-
-傳入的 n 值會影響到陣列的長度，傳入 n 個就產生 n length 的陣列，就記為 O(n)。
+這個會生出長度 n 的陣列，空間是 O(n)：
 
 ```javascript
-function printValue(n) {
-  let myArray = [];
-  for(let i = 1; i <= n; i++) {
-    myArray.push(n);
+function range(n) {
+  const list = [];
+  for (let i = 1; i <= n; i++) {
+    list.push(i);
   }
+  return list;
 }
 ```
 
-## 排序（Sort）與搜尋（Search）
+## 氣泡排序（Bubble Sort）
 
-## 排序
+想像翻字典的時候，整本完全沒有照順序排，要一頁一頁找，字典又有上千頁，小學國語作業大概要整整寫一個晚上。所以排序很重要，而排序方法有好幾種，複雜度都不一樣。
 
-當翻閱一本字典時，通常都會按照書中的索引來找到自己想要的資料。想像一下，若整本書的頁碼對應的資料沒有按照索引，是不是會導致想要找的資料有查詢上的困難。那如果一頁一頁去找，但字典有上千頁，小學國語作業可能會整整寫一個晚上吧!這時候排序就相當重要了，可以把資料依照排序的規格來分類，一步步的讓整本字典井然有序，但排序方式卻有好幾種，每一種的時間複雜度都不太相同，因此選擇合適的排序方式讓資料更有組織和有效率地編排是排序演算法的目標。接下來就會介紹幾種常見的排序演算法：
+假設有一串亂掉的數字要從小排到大，最直覺的做法是：從第一個開始跟右邊那個比，左邊比較大就交換，一路比到底。第一輪結束，最大的一定跑到最後面。接著再從頭來一次。數字像氣泡一樣慢慢浮到該去的位置，所以叫氣泡排序。
 
-### 氣泡排序法(Bubble Sort)
+![示意圖：氣泡排序第一輪，逐一比較相鄰的數字，最後 9 移到最右邊](/images/posts/bubble-sort-and-complexity/03.svg)
 
-假設我們有一組亂數的數列，需要從小排到大，最簡單的想法就是從第一個數字開始，與相鄰數字比較，如果前一個比下一個大，則交換兩個數字，第一次比完最後的數字一定最大，接著再從新數列第一個開始重複進行比較到最後，元素會如同氣泡一樣從水裡往上浮至正確位置，如此一來我們稱為氣泡排序法。
-
-![示意圖：氣泡排序第一輪逐一比較並交換相鄰的數字](/images/posts/bubble-sort-and-complexity/03.png)
-
-> 由圖可知當執行到第 a 輪時，最後 a 個一定是正確的位置。
-
-#### 演算法
+跑完第 a 輪，最後面 a 個一定是對的。
 
 ```javascript
-BUBBLESORT(A, n)
-1 for i ← 0 to n-1 do                    
-2     for j ← i to n-1-i do
-3         if A[j] < A[j+1] then
-4             temp ← A[j]
-5             A[j] ← A[j+1]
-6             A[j+1] ← temp
-```
-```javascript
-const bubbleSort = function(data) {
-	const length = data.length;
-	for(let i = 0; i < length - 1; i++) {
-		// 比到後來因為最後 i 個已經排序好 所以可以不必再比最後 i 個
-		for(let j = 0; j < length - i - 1; j++) {
-			if(data[j] > data[j + i]) {
-				swap(data, j, j + 1);
-			}
-		}
-	}
-};
-
-// 交換方法
-const swap = function(array, index1, index2) {
-	let tmp = array[index1];
-	array[index1] = array[index2];
-	array[index2] = tmp;
-}
-```
-
-每次都會比較，再決定要不要交換(不管如何每一輪都會發生)：
-
-(n-1) + (n-2) + … + 1 = n(n-1)/2 ⇒ O(n²)
-
-結論：氣泡排序法是所有排序演算法中效能最差的，因為有很多無謂的比較，就算都不交換還是會進到下一輪，導致之後的比較會浪費時間。
-
-#### 優化
-
-既然知道如果有一輪都沒有進行交換，代表著都已經排序完成，剩下的步驟都可以停止，因此加入一個變數來紀錄這的交換情形來檢視是否結束步驟。
-
-```javascript
-const bubbleSort = function(data) {
-    const length = data.length;
-    let flag = true;
-    // 加入 flag 紀錄每一輪的交換情形
-    for(let i = 0; i < length - 1 && flag; i++) {
-        // 比到後來因為最後 i 個已經排序好 所以可以不必再比最後 i 個
-        flag = false;
-        for(let j = 0; j < length - i - 1; j++) {
-            if(data[j] > data[j + i]) {
-                flag = true;
-                swap(data, j, j + 1);
-            }
-        }
-        if (flag === false) break;
+function bubbleSort(data) {
+  const length = data.length;
+  for (let i = 0; i < length - 1; i++) {
+    // 最後 i 個已經排好了，不用再比
+    for (let j = 0; j < length - i - 1; j++) {
+      if (data[j] > data[j + 1]) {
+        [data[j], data[j + 1]] = [data[j + 1], data[j]];
+      }
     }
-};
+  }
+  return data;
+}
 
-// 交換方法
-const swap = function(array, index1, index2) {
-	let tmp = array[index1];
-	array[index1] = array[index2];
-	array[index2] = tmp;
+console.log(bubbleSort([5, 2, 8, 1, 9, 3])); // [ 1, 2, 3, 5, 8, 9 ]
+```
+
+比較次數是 (n − 1) + (n − 2) + … + 1 = n(n − 1) / 2，所以是 O(n²)。這個版本很死心眼，就算陣列早就排好了，該比的一次也不會少。
+
+### 提早收工
+
+只要某一輪完全沒有交換，就代表已經排好，可以直接結束。加一個變數記錄就好：
+
+```javascript
+function bubbleSort(data) {
+  const length = data.length;
+  for (let i = 0; i < length - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < length - i - 1; j++) {
+      if (data[j] > data[j + 1]) {
+        [data[j], data[j + 1]] = [data[j + 1], data[j]];
+        swapped = true;
+      }
+    }
+    if (!swapped) break; // 這一輪完全沒交換，代表排好了
+  }
+  return data;
 }
 ```
 
-建立一個變數 flag 記錄交換情形，只要這輪有交換就會進到下一輪繼續比較。
+本來就排好的資料，比一輪就結束。倒過來排的資料，每一輪照樣得跑完。平均和最壞都是 O(n²)；加上提早結束之後，資料本來就排好時是 O(n)。
 
-#### 時間複雜度
+實務上排陣列直接用 `toSorted()` 或 `sort()`，記得給比較函式，不然數字會被當字串排：`[10, 9, 1].sort()` 得到的是 `[1, 10, 9]`。氣泡排序的價值在拿來理解「比較、交換、輪次」和怎麼數步驟。
 
-最佳：當只要進行第一輪 flag 為 false 時，代表第一輪就都沒有交換，數列一開始就呈小到大排列，會提前結束。
-Best Case：Ο(n);
+訂正：原本兩段排序程式把 `data[j + 1]` 寫成 `data[j + i]`，排不出正確結果。
 
-最遭：每一輪都會進行交換，代表數列一開始就呈大到小排列，每輪分別執行：n-1、n-2、…、1次，(n-1) + (n-2) + … + 1 = n(n-1)/2 ⇒ Ο(n²)。
-Worst Case：Ο(n²);
+參考資料：
 
-平均: 第n筆資料，平均比較(n-1)/2次。
-Average Case：Ο(n2)
-
-## 結論
-
-演算法代表著處理事情的步驟與邏輯，在有限的步驟下都可以把問題逐一拆解攻破。而後面介紹的氣泡排序法，則是最簡單也是最直覺的排列方法。後面會陸陸續續把其他排序到搜尋慢慢寫出來，下一篇就用氣泡排序法來解題目吧
-
-##### 來源：
-1. [演算法筆記](http://www.csie.ntnu.edu.tw/~u91029/Algorithm.html#2)
+1. [演算法筆記](https://web.ntnu.edu.tw/~algo/)
 2. [Key features of an algorithm](https://tutorialink.com/ds/key-features-of-an-algorithm.ds)

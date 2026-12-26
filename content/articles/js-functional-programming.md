@@ -1,176 +1,123 @@
 ---
 title: JavaScript Functional Programming
 date: 2019-05-24
+updated: 2026-12-26
 topic: 前端
 tags:
   - javascript
-summary: Functional Programming 是程式設計編程的一種方式，因為 JavaScript 的 function 為 first-class，所以得以實現 Functional Programming 這樣的開發模式，與 OOP 有很大的不同(兩者並不會衝突，可以交叉設計)。最簡單的想法就是用 function 來運算擊破一個個問題再組合起來，耳熟能詳的 react 就使用 Functional Programming 作為主要的開發方式。
+summary: 用一個個小函式把問題拆開再組起來。從把陣列乘以 2 開始，看高階函式、bind、pure function 和副作用。
 keyPoints:
-  - "函數編程最主要在於利用一個個單純的函數，將複雜的問題不斷的一層層推導運算"
-  - "即傳入相同的參數得到相同的結果，不會產生所謂的副作用(影響其他函數或資料)。"
+  - "傳入相同的參數一定得到相同的結果，而且不產生副作用，這就是 pure function。"
+  - "函式盡量不要改傳進來的資料，回傳一份新的。"
+faq:
+  - q: "console.log 算副作用嗎？"
+    a: "算。它做了回傳值以外的事。"
 legacyPath: /blogs/frontEnd/2019/20190524_1.html
 ---
 
-Functional Programming 是程式設計編程的一種方式，因為 JavaScript 的 function 為 first-class，所以得以實現 Functional Programming 這樣的開發模式，與 OOP 有很大的不同(兩者並不會衝突，可以交叉設計)。最簡單的想法就是用 function 來運算擊破一個個問題再組合起來，耳熟能詳的 react 就使用 Functional Programming 作為主要的開發方式。
+Functional Programming 是一種寫程式的方式：用函式解決一個個小問題，再組合起來。很像以前算數學套公式，一步一步推。JavaScript 的函式是一等公民，可以傳來傳去，所以很適合這樣寫。它和 OOP 不衝突，可以混著用。React 的函式元件就受它很大的影響。
 
-## 主要介紹
+## 從「陣列乘以 2」開始
 
-函數編程最主要在於利用一個個單純的函數，將複雜的問題不斷的一層層推導運算，而不是一個很複雜的程式流程，函數間又彼此獨立不會互相影響，可以重複利用。很像是以前數學的概念，利用公式，一步步解決問題。每個函數又符合 pure function，即傳入相同的參數得到相同的結果，不會產生所謂的副作用(影響其他函數或資料)。因為 javascript 的 function 符合一等公民(first-class)及高階函式的概念，因此我們可以用 Functional Programming 的開發方式撰寫程式碼。
+一般我們會這樣做：
 
-:::tip
-1. 函數為高階函數(heigher-order function)，可以當作參數傳入其他函數、指派給任一變數、當作回傳值。
-2. 函數執行時，會產生執行環境，並提供了變數作用域。
-:::
----
-### 來看幾個簡單的例子：
-
-#### 當我們要把一個陣列中的元素都乘以2，一般我們都會這樣做：
-
-```js
-var arr1 = [1, 2, 3];
-var arr2 = [];
-for (var i = 0; i < arr1.length; i++) {
-    arr2.push(arr[i] * 2);
+```javascript
+const arr1 = [1, 2, 3];
+const arr2 = [];
+for (let i = 0; i < arr1.length; i++) {
+  arr2.push(arr1[i] * 2);
 }
-console.log(arr2);
-//[2,4,6]
+console.log(arr2); // [ 2, 4, 6 ]
 ```
-在 Functional Programming 的理念中，會想辦法把事情都放到 function 裡面完成。但在沒有 first-class function 的程式語言中，放到 function 中的東西是有限制的，能把程式碼分割到多小是有限制的。
 
-#### Function Programming方式:
+能不能把「走過陣列」和「每個元素要做什麼」分開？
 
-```js
+```javascript
 function mapForEach(arr, fn) {
-    var newArr = [];
-    for (var i = 0; i < arr.length; i++) {
-        newArr.push(fn(arr[i]));
-    }
-    return newArr;
+  const result = [];
+  for (const item of arr) {
+    result.push(fn(item));
+  }
+  return result;
 }
 
-var arr1 = [1, 2, 3];
-
-var arr2 = mapForEach(arr1, function(item) {
-    return item * 2;
-})
-var arr3 = mapForEach(arr1, function(item) {
-    return item > 2;
-})
-
-console.log(arr2);
-//[2,4,6]
-console.log(arr3);
-//[false,false,true]
+const arr1 = [1, 2, 3];
+console.log(mapForEach(arr1, (item) => item * 2)); // [ 2, 4, 6 ]
+console.log(mapForEach(arr1, (item) => item > 2)); // [ false, false, true ]
 ```
 
-這邊我們把想要做的事情的function當作參數丟到另一個function中。可以針對陣列中的元素做不同的處裡，放到 callback 中。他會在 mapForEach 中被使用。
-我們可以重複利用 mapForEach 來做不同的事情，而且直觀易懂。
+迴圈只寫一次，要做什麼用參數傳進去。這種收函式或回傳函式的函式叫高階函式。其實這就是內建的 `Array.prototype.map`，[陣列處理](/articles/js-array-methods)那篇有其他幾個。
 
----
-```js
-var checkPastLimit = function(limiter, item){
-    return item > limiter;
-}
-var arr4 = mapForEach(arr1,checkPastLimit.bind(this, 1));
-console.log(arr4);
-// [false,true,true]
+## 固定一部分參數
+
+假設比較函式要兩個參數：上限和元素。但 `mapForEach` 只會給元素。可以用 `bind` 先把第一個參數固定住：
+
+```javascript
+const isOver = (limit, item) => item > limit;
+
+console.log([1, 2, 3].map(isOver.bind(null, 1))); // [ false, true, true ]
 ```
 
-上面我們利用匿名函式的方式當參數傳入，但因為匿名函數第一個參數為限制值，我們要固定並且不能改變。所以用到 bind 這個方法(回傳新的函數)，this 不變，第一個參數強制為 1。
+`bind` 第一個參數是 `this`，這裡用不到。或是讓函式回傳函式，讀起來更清楚：
 
-* 這邊的bind單純要把第一個參數強制預設為傳入的參數，並無改變this。
----
-```js
-var checkPastLimitSimplified = function(limiter) {
-    return function(limiter, item) {
-        return item > limiter;
-    }.bind(this, limiter);
-};
+```javascript
+const isOver = (limit) => (item) => item > limit;
 
-var arr5 = mapForEach(arr1, checkPastLimitSimplified(1));
-console.log(arr5);
+console.log([1, 2, 3].map(isOver(1))); // [ false, true, true ]
 ```
 
-我們想要更簡單的使用函數，只想設定限制值的話，可以再把函數包起來。這樣我們就可以得到一個簡潔的程式碼，並可重複利用。
-
-* Function Programming 如何讓函數或被回傳的函數更簡單地寫出來。
-* 函數盡量不要更改data，盡量回傳新的data，不要動到原始資料為優先。(不影響其他資料)
+順帶一個坑：`map` 會傳三個參數給 callback，所以 `['1', '2', '3'].map(parseInt)` 得到的是 `[1, NaN, NaN]`，索引被 `parseInt` 當成進位基數了。
 
 ## Pure Function
 
-Pure function 是指函數在執行時，傳入完全相同的參數。會得到完全相同的結果，並且不會產生副作用。一定會有回傳值，我們只要確認回傳值的正確性，就可以確保程式執行的正確性，便於測試和除錯，程式狀態就會更為簡單。
+傳入相同的參數一定得到相同的結果，而且不產生副作用，這就是 pure function。好處是好測試：給輸入、檢查輸出，就這樣。
 
-#### 看看一些例子
+```javascript
+const array = [1, 2, 3, 4];
 
-```js
-// example 1
-function purefunction(a, b) {
-  return a + b;
-}
+console.log(array.slice(0, 3)); // [ 1, 2, 3 ]
+console.log(array.slice(0, 3)); // [ 1, 2, 3 ]
 
-purefunction(1, 3); // 4
-purefunction(1, 3); // 4
-purefunction(1, 3); // 4
-
-// example 2
-let array = [1, 2, 3, 4];
-
-array.slice(0, 3); // [1, 2, 3]
-array.slice(0, 3); // [1, 2, 3]
-array.slice(0, 3); // [1, 2, 3]
-
-
+console.log(array.splice(0, 3)); // [ 1, 2, 3 ]
+console.log(array.splice(0, 3)); // [ 4 ]
 ```
-可以看到說不管執行多少次，只要傳入相同的參數，所得的結果必然相同不變。array.slice 的方法中，因為會回傳全新的陣列，不會改變原來陣列的內容，所以 array.slice 也是一個 pure function。
 
----
+`slice` 回傳新陣列、不動原本的；`splice` 會改原陣列，同樣的呼叫第二次結果就不一樣。
 
-```js
-// example 1
-let c = 0;
-function notPurefunction(a, b) {
-  if (c === 0) {
-    c = 1;
+依賴外面的狀態也不 pure：
+
+```javascript
+let called = false;
+function calc(a, b) {
+  if (!called) {
+    called = true;
     return a + b;
   }
   return a * b;
 }
-
-notPurefunction(4, 3); // 7
-notPurefunction(4, 3); // 12
-
-// example 2
-let array = [1, 2, 3, 4];
-
-array.splice(0, 3); // [1, 2, 3]
-array.splice(0, 3); // [4]
-array.splice(0, 3); // []
+console.log(calc(4, 3)); // 7
+console.log(calc(4, 3)); // 12
 ```
 
-在 notPurefunction 中我們可以看到，回傳的變數值受到外面的影響，進而在相同的參數下回傳不同的值，這樣的 function 就比較難除錯跟維護。array.splice 的方法中，並不會回傳新的陣列值，並且修改了原來陣列的內容，所以 array.splice 就不是一個 pure function。
+這種函式很難除錯，因為你得先知道它之前被叫過幾次。
 
-## Side Effect 副作用
+## 副作用
 
-副作用是指函數做了跟回傳值沒有關係的運算。比如修改了全域變數，或修改參數的內容，甚至連 console.log 都算是副作用。
+函式做了回傳值以外的事就是副作用：改全域變數、改傳進來的參數、讀寫檔案、發 HTTP 請求、操作 DOM。`console.log` 算副作用嗎？算。它做了回傳值以外的事。
 
-1. 變更外部變數，例如全域變數、父類別的變數等等。
-2. I/O 設備的使用
-3. Http request
-4. 獲取 DOM 元素
-5. 觸發其他程式執行
-6. ....等等
+一個完全沒有副作用的程式什麼事都做不了。比較實際的目標是把副作用集中在少數幾個地方，其他都寫成 pure function。函式盡量不要改傳進來的資料，回傳一份新的。
 
-以上僅部分副作用的範圍，在 pure function 中，強調的就是不產生副作用，讓程式流程更簡單易於測試跟維護。
+## 函式庫
 
-## Function Programming 相關 函式庫
-[underscore.js](http://underscorejs.org/underscore.js)
-[loadash.js](https://lodash.com/)
+[Underscore](https://underscorejs.org/) 和 [Lodash](https://lodash.com/) 裡有很多這類工具函式。以前它們都用 IIFE 包住自己，避免污染全域。現在很多功能語言本身就有了，需要 `debounce`、`cloneDeep` 之類的再找它們。
 
-看看這些函式庫，他們有很良好的Function Programming。
-* 有注意到嗎? 他們都是用IIFE包住他們的程式碼的，這樣可以避免跟其他的程式碼產生混淆，確保裡面的程式碼是安全可以在裡面放心被使用的。
+---
 
-##### 來源：
-1. [克服javascript](https://www.udemy.com/javascriptjs/learn/v4/content)
-2. [保哥](https://blog.miniasp.com/post/2016/12/10/Functional-Programming-in-JavaScript)
-3. [IT好文](https://ithelp.ithome.com.tw/articles/10186465)
-3. [談談 JavaScript 那些常見的 Functional Programming ](https://medium.com/@as790726/%E8%AB%87%E8%AB%87-javascript-%E9%82%A3%E4%BA%9B%E5%B8%B8%E8%A6%8B%E7%9A%84-functional-programming-%E7%9A%84%E6%A6%82%E5%BF%B5%E5%B8%B6%E4%BE%86%E4%BA%86%E6%80%8E%E6%A8%A3%E7%9A%84%E5%A5%BD%E8%99%95-82892ad20c39)
+訂正：舊版第一段迴圈用了不存在的 `arr`。
+
+參考資料
+
+- Udemy 課程[〈克服 JavaScript〉](https://www.udemy.com/javascriptjs/learn/v4/content)
+- [保哥：Functional Programming in JavaScript](https://blog.miniasp.com/post/2016/12/10/Functional-Programming-in-JavaScript)
+- [IT 邦幫忙](https://ithelp.ithome.com.tw/articles/10186465)
+- [談談 JavaScript 那些常見的 Functional Programming](https://medium.com/@as790726/%E8%AB%87%E8%AB%87-javascript-%E9%82%A3%E4%BA%9B%E5%B8%B8%E8%A6%8B%E7%9A%84-functional-programming-%E7%9A%84%E6%A6%82%E5%BF%B5%E5%B8%B6%E4%BE%86%E4%BA%86%E6%80%8E%E6%A8%A3%E7%9A%84%E5%A5%BD%E8%99%95-82892ad20c39)
