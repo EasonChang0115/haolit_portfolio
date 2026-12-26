@@ -5,6 +5,9 @@ topic: 後端
 tags:
   - Docker
 summary: Dockerfile 讓我們可以自己創造 image，可以更好更方便的建立部署或是測試的環境。Dockerfile 是一種文字格式的設定檔，可以透過 Dockerfile 快速建立自訂的映像檔(image)，換句話說，Dockerfile 就像是建置 Docker Image 的腳本。
+keyPoints:
+  - "Dockerfile 是一種文字格式的設定檔，可以透過 Dockerfile 快速建立自訂的映像檔(image)"
+  - "每個 Dockerfile 只能有一條 CMD 命令"
 legacyPath: /blogs/backEnd/2021/20210606_2.html
 ---
 

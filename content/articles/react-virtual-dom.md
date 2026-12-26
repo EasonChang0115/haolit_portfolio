@@ -6,6 +6,12 @@ tags:
   - javascript
   - react
 summary: Virtual DOM 已經是現在前端最重要的知識點之一了。其實早在很久前 Virtual DOM 的概念就已經存在了。只不過是 React 直接把他發揚光大，打開網頁工作者創造性的變革。
+keyPoints:
+  - "簡單來說，就是用資料去模擬真實的 DOM 架構，他並不會真實的掛到 DOM 上，所以才稱為 Virtual DOM。"
+  - "當節點更新時，首先會先更新 DOM Tree，然後在透過 Diff 演算法，來修改與真實 DOM 之間的差異"
+faq:
+  - q: "什麼是 Virtual DOM？"
+    a: "簡單來說，就是用資料去模擬真實的 DOM 架構，他並不會真實的掛到 DOM 上，所以才稱為 Virtual DOM。"
 legacyPath: /blogs/frontEnd/2021/20210726_1.html
 ---
 

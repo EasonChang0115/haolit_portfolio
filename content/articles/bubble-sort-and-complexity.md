@@ -6,6 +6,9 @@ tags:
   - algorithm
   - javascript
 summary: 排序和搜尋是處理資料的最最最基本的動作了，好的排序及搜尋方式可以大大的降地 CPU 的負擔。我們會先介紹一下演算法的名詞，然後就從最簡單的排序 - 氣泡排序法開始說起吧!
+keyPoints:
+  - "演算法是由三個部份組成，輸入(input)、計算(computational sequence)跟輸出(output)。"
+  - "時間複雜度表示演算法運行至完成所需的時間，用來恆量演算法的好壞。"
 legacyPath: /blogs/algorithm/2020/20200220_1.html
 ---
 

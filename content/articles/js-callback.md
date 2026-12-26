@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: 這個主題，我想蠻久的，畢竟這是學 javascript 最重要的一步，深怕自己會把一些觀念寫錯或誤導人。我會盡可能用最簡單的方式來說明我們在處理 javascript 中最重要的非同步問題。
+keyPoints:
+  - "當我們需要先滿足某動作，再執行另一個動作的時候，就會用到 callback"
+  - "並不能阻止 Callback hell 回呼地獄和 Inversion of Control 控制權轉移"
 legacyPath: /blogs/frontEnd/2019/20190724_1.html
 ---
 

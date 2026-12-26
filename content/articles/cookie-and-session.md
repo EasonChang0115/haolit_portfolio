@@ -7,6 +7,9 @@ tags:
   - session
   - node
 summary: Cookie 和 Session 用來傳遞比較小的資料於 Client 與 Server 兩端進行溝通，彌補 http 無法記錄狀態的缺點。當網頁需要紀錄狀態或從伺服器端驗證資料時，可以使用 Cookie 和 Session 作為資料傳遞的橋樑。
+keyPoints:
+  - "Cookie 和 Session 用來傳遞比較小的資料於 Client 與 Server 兩端進行溝通，彌補 http 無法記錄狀態的缺點。"
+  - "Session 負責紀錄在 Server 端上的使用者訊息，可以暫存在記憶體或資料庫上。"
 legacyPath: /blogs/backEnd/2020/20200317_1.html
 ---
 

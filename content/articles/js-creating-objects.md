@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: JavaScript 是一種物件導向的語言，可以用 OOP 的概念來撰寫程式。但真正的類別概念卻與其他物件導向的語言有所差別，這也跟我前一篇所講 JavaScript 繼承與其他程式語言不同有異曲同工之妙。前一篇講到了原型物件、繼承的關係及建構函數等等觀念。這篇就來講如何在 JavaScript 如何創造物件原型，而這些物件原型都可以用 New 運算子來建立一個新物件信，新物件的\_\_proro\_\_指向物件原型。
+keyPoints:
+  - "JavaScript 是一種物件導向的語言，可以用 OOP 的概念來撰寫程式。"
+  - "在專案中，大概最常用到的就是建構函數加原型鍊這個方式了"
 legacyPath: /blogs/frontEnd/2019/20190603_1.html
 ---
 

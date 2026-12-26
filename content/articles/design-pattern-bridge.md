@@ -7,6 +7,9 @@ tags:
   - software
   - javascript
 summary: Bridge Pattern 很泛用的設計模式，適用於大部分的場合，用於降低抽象和實作的耦合度。遵循「優先使用物件聚合，而不是類別繼承」以及「封裝變化」的最好實踐。
+keyPoints:
+  - "Bridge Pattern 很泛用的設計模式，適用於大部分的場合，用於降低抽象和實作的耦合度。"
+  - "替所有實作定義一個介面，供抽象類別的所有衍生類別使用，讓實作與抽象解偶。"
 legacyPath: /blogs/other/2021/20210525_1.html
 ---
 

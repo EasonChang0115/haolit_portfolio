@@ -5,6 +5,12 @@ topic: 前端
 tags:
   - webpack
 summary: 前端技術發展至今，Webpack 已經是每個前端開發者必備的技能了，因此這邊簡單介紹一下什麼是 Webpack。前端框架百百種，不論是 Javascript 的 ES6/TS 或是 SCSS/Less 的預處理器，可以輔助我們快速開發網站，不過瀏覽器才不管你是什麼框架、套件，他就是只認識 Javascript(ES5) 以及 CSS，所以我們在真正上線之前，都會需要轉換成瀏覽器看得懂的樣子，而這樣轉換的過程，我們稱為打包或是編譯。Webpack 就是在幫忙做這些事的工具，甚至他可以優化程式碼、壓縮或是其他 Plugins 運用。
+keyPoints:
+  - "他就是幫助我們把 js、css、圖片等資源優化，打包(bundle)成一個或是多個檔案。"
+  - "webpack 4 以後的版本，不一定需要 webpack.config 的設定就可以進行打包，並且預設入口為 src/index.js"
+faq:
+  - q: "Webpack 是什麼？"
+    a: "他就是幫助我們把 js、css、圖片等資源優化，打包(bundle)成一個或是多個檔案。"
 legacyPath: /blogs/other/2021/20211008_1.html
 ---
 

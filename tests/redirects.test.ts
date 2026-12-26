@@ -29,8 +29,9 @@ describe('舊網址轉址', () => {
   it('其餘 36 篇暫時轉到主題頁', () => {
     const pending = legacy.articles.map((e) => rule(e.path)!).filter((r) => !r.permanent)
     expect(pending).toHaveLength(36)
-    for (const r of pending) expect(r.destination).toMatch(/^\/topics\/(ai|frontend|backend|algorithm|other)$/)
-    expect(rule('/blogs/frontEnd/2024/20240130_1.html')?.destination).toBe('/topics/ai')
+    for (const r of pending) expect(r.destination).toMatch(/^\/(articles|topics\/(frontend|backend|algorithm|other))$/)
+    // AI 主題還沒有文章，不顯示空主題頁
+    expect(rule('/blogs/frontEnd/2024/20240130_1.html')?.destination).toBe('/articles')
     expect(rule('/blogs/backEnd/2019/20191210_1.html')?.destination).toBe('/topics/backend')
   })
 
@@ -42,7 +43,7 @@ describe('舊網址轉址', () => {
   it('分類、標籤、時間軸、關於與 RSS', () => {
     expect(rule('/categories/BackEnd')?.destination).toBe('/topics/backend')
     expect(rule('/categories/DesignPattern')?.destination).toBe('/topics/other')
-    expect(rule('/categories')?.destination).toBe('/topics')
+    expect(rule('/categories')?.destination).toBe('/articles')
     expect(rule('/tag/javascript')).toMatchObject({ destination: '/tags/javascript', permanent: true })
     expect(rule('/tag/preformance')?.destination).toBe('/tags/performance')
     expect(rule('/tag/hex')?.destination).toBe('/tags/hexschool')

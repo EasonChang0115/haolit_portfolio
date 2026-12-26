@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: Functional Programming 是程式設計編程的一種方式，因為 JavaScript 的 function 為 first-class，所以得以實現 Functional Programming 這樣的開發模式，與 OOP 有很大的不同(兩者並不會衝突，可以交叉設計)。最簡單的想法就是用 function 來運算擊破一個個問題再組合起來，耳熟能詳的 react 就使用 Functional Programming 作為主要的開發方式。
+keyPoints:
+  - "函數編程最主要在於利用一個個單純的函數，將複雜的問題不斷的一層層推導運算"
+  - "即傳入相同的參數得到相同的結果，不會產生所謂的副作用(影響其他函數或資料)。"
 legacyPath: /blogs/frontEnd/2019/20190524_1.html
 ---
 

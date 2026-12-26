@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: 這邊會討論到有關call by value 和 call by reference 的概念(所有的primitive types都是by value)。以及函數參數的寫法，加入ES6之後會有什麼改變。
+keyPoints:
+  - "所有的 primitive types 都是 by value，所有的 object 都是 by reference。"
+  - "即使是function傳入參數的部分，物件也都是by reference。"
 legacyPath: /blogs/frontEnd/2019/20190516_1.html
 ---
 

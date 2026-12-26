@@ -11,6 +11,15 @@ const articles = getArticles()
 const prose = (body: string) =>
   body.replace(/^\s*(```+)[\s\S]*?^\s*\1`*\s*$/gm, '').replace(/`[^`\n]*`/g, '')
 
+/** 去掉 Markdown 記號與空白，用來比對摘句是不是原文。 */
+const plain = (value: string) =>
+  value
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?(span|br)\b[^>]*>/g, '')
+    .replace(/^\s*>/gm, '')
+    .replace(/[*`\\\s]/g, '')
+
 describe('第一批文章', () => {
   it('共 31 篇，舊網址和清單一致', () => {
     expect(articles).toHaveLength(31)
@@ -21,6 +30,12 @@ describe('第一批文章', () => {
   })
 
   it.each(articles.map((a) => [a.slug, a] as const))('%s', async (_, article) => {
+    // 重點與常見問題的答案只能摘自內文
+    const body = plain(article.body)
+    for (const quote of [...article.keyPoints, ...(article.faq ?? []).map((f) => f.a)]) {
+      expect(body, quote).toContain(plain(quote))
+    }
+
     const text = prose(article.body)
     expect(text).not.toMatch(/<!--\s*more|^\s*::: |^# /m)
     expect(text).not.toMatch(/haolit\.cc|hoalit\.cc|\/articles\/javascript\//)
