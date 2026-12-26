@@ -31,7 +31,7 @@ const circle = (u: number, v: number, x: number, y: number, r: number) =>
 /** 六件作品的圖形，鍵值是作品的 slug。 */
 export const workShapes: Record<string, Shape> = {
   // 冒熱氣的碗
-  homeri: (u, v) =>
+  homary: (u, v) =>
     (v > 0.5 && circle(u, v, 0.5, 0.5, 0.4)) ||
     rect(u, v, 0.06, 0.44, 0.88, 0.045) ||
     [0.34, 0.5, 0.66].some(

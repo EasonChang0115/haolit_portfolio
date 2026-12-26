@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/site'
 export const metadata = pageMetadata({
   title: '作品',
   description:
-    'Eason 做過的作品：Homeri 智能食譜 App、SWise 虛擬辦公室、Kaumaru 直播募資、軍鬥牌、Pattern Go 打版系統、良師塾線上教室。',
+    'Eason 做過的作品：Pattern Go 打版系統、SWise 虛擬辦公室、軍鬥牌、homary AI 食譜 App、Kaumaru 直播募資、良師塾線上教室。',
   path: '/projects',
 })
 

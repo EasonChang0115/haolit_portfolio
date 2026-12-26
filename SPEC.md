@@ -38,7 +38,7 @@ pnpm lint
 
 - 文章：`content/articles/*.md`
 - 作品：`src/data/works.ts`（`cover`、`story` 有資料才顯示；截圖放 `public/images/works/`）
-- 個人資料、經歷、照片、聯絡信箱、個人頁面連結：`src/data/profile.ts`
+- 個人資料、經歷、技術、首頁成果、照片、聯絡信箱、個人頁面連結：`src/data/profile.ts`
 - 導覽清單：`src/lib/nav.ts`
 - 網站名稱、網址、作者：`src/lib/site.ts`
 - 作品與首頁的粒子形狀：`src/lib/shapes.ts`，改完跑 `scripts/particle-art.mjs` 重新產生 SVG

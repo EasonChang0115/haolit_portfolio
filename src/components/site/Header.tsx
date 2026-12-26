@@ -7,7 +7,6 @@ import { MAIN_LINKS, MENU_PRIMARY, MENU_SECONDARY } from '@/lib/nav'
 import { toggleTheme } from '@/lib/theme'
 import { CloseIcon, MenuIcon, MoonIcon, SearchIcon } from './icons'
 
-
 const iconButton =
   'text-ink hover:text-accent inline-flex size-10 cursor-pointer items-center justify-center rounded-full md:size-11'
 

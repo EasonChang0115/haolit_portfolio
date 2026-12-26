@@ -61,6 +61,8 @@ export function buildRedirects(
     ...tagRules,
     permanent('/tag', '/tags'),
     permanent('/timeline', '/archive'),
+    // 作品改名（舊站把 homary 拼成 homeri）。
+    permanent('/projects/homeri', '/projects/homary'),
     permanent('/blogs/about.html', '/about'),
     ...['/feed.xml', '/atom.xml', '/rss'].map((source) => permanent(source, '/rss.xml')),
   ]

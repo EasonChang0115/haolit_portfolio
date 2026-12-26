@@ -37,7 +37,11 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
-          <ul data-footer-profiles aria-label="其他平台" className="text-soft flex flex-wrap gap-x-6">
+          <ul
+            data-footer-profiles
+            aria-label="其他平台"
+            className="text-soft flex flex-wrap gap-x-6"
+          >
             {PROFILE_LINKS.map((profile) => (
               <li key={profile.href}>
                 <a href={profile.href} target="_blank" rel="noreferrer" className={link}>

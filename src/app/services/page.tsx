@@ -13,8 +13,13 @@ export const metadata = pageMetadata({
   path: '/services',
 })
 
-/** 只寫作品和經歷查得到的事；6 件作品 Eason 負責的都是前端開發。 */
-const SERVICES = [
+/** 只寫作品和經歷查得到的事。 */
+const SERVICES: {
+  title: string
+  description: string
+  works: string[]
+  more?: { href: string; label: string }
+}[] = [
   {
     title: '網站與網頁系統',
     description: '用 React、Vue 做前端，例如線上測驗系統、在瀏覽器裡畫圖的打版工具。',
@@ -23,7 +28,7 @@ const SERVICES = [
   {
     title: '手機與桌面 App',
     description: '用 React Native 做手機 App，或用 Electron 把網頁做成桌面版。',
-    works: ['homeri', 'swise', 'jundoupai'],
+    works: ['homary', 'swise'],
   },
   {
     title: '直播、視訊與即時訊息',
@@ -33,13 +38,14 @@ const SERVICES = [
   {
     title: '有 AI 功能的產品',
     description:
-      '像主打 AI 助理的食譜 App，我負責它的前端開發。現在也一直在研究怎麼把 AI 用進真正的產品。',
-    works: ['homeri'],
+      '軍鬥牌的對戰 AI，我負責把對戰策略實作成程式；現在在企業知識平台用 LLM 做智慧搜尋和知識問答。AI 食譜 App homary 則是我做前端開發，也負責和業者溝通。',
+    works: ['jundoupai', 'homary'],
+    more: { href: '/about#experience', label: 'LLM 搜尋的經歷' },
   },
   {
     title: '架構設計',
-    description: '在版騰信息科技擔任主管時，負責整體架構設計。',
-    works: [],
+    description: '在版騰信息科技擔任前端主管時，從零設計服裝打版系統的整體架構。',
+    works: ['pattern-go'],
   },
 ]
 
@@ -71,7 +77,10 @@ export default function ServicesPage() {
               <div>
                 <p className="type-body">{service.description}</p>
                 {service.works.length ? (
-                  <ul aria-label={`${service.title}的相關作品`} className="mt-2 flex flex-wrap gap-x-5">
+                  <ul
+                    aria-label={`${service.title}的相關作品`}
+                    className="mt-2 flex flex-wrap gap-x-5"
+                  >
                     {service.works.map((slug) => (
                       <li key={slug}>
                         <Link
@@ -82,6 +91,16 @@ export default function ServicesPage() {
                         </Link>
                       </li>
                     ))}
+                    {service.more ? (
+                      <li>
+                        <Link
+                          href={service.more.href}
+                          className="type-ui text-accent inline-block rounded-sm py-2 underline underline-offset-4"
+                        >
+                          {service.more.label}
+                        </Link>
+                      </li>
+                    ) : null}
                   </ul>
                 ) : null}
               </div>

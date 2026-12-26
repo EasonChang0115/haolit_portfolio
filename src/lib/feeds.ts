@@ -34,6 +34,7 @@ ${items.join('\n')}
 export function llmsTxt(
   articles: Article[],
   pages: { path: string; title: string; summary: string }[] = [],
+  author?: string,
 ): string {
   const sections = TOPICS.flatMap((topic) => {
     const list = articles.filter((a) => a.topic === topic.name)
@@ -47,6 +48,7 @@ export function llmsTxt(
     const lines = pages.map((p) => `- [${p.title}](${absoluteUrl(p.path)}): ${p.summary}`)
     sections.unshift(`## 網站\n\n${lines.join('\n')}`)
   }
+  if (author) sections.unshift(`## 作者\n\n${author}`)
   return `# ${site.name}\n\n> ${site.description}\n\n${sections.join('\n\n')}\n`
 }
 

@@ -32,7 +32,9 @@ export default function TopicsPage() {
                 {topic.name}
               </Link>
             </h2>
-            <p className="type-meta text-soft mt-2">{getArticlesByTopic(topic.slug).length} 篇文章</p>
+            <p className="type-meta text-soft mt-2">
+              {getArticlesByTopic(topic.slug).length} 篇文章
+            </p>
           </li>
         ))}
       </ul>

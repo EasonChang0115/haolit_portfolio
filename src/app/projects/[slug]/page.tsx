@@ -31,6 +31,7 @@ export default async function WorkPage({ params }: Props) {
   const next = nextWork(work.slug)
   const path = `/projects/${work.slug}`
   const facts = [
+    { label: '公司', value: work.company },
     { label: '負責', value: work.role },
     { label: '技術', value: work.tech },
     { label: '狀態', value: work.ended },
@@ -39,7 +40,8 @@ export default async function WorkPage({ params }: Props) {
     { label: '問題', text: work.story?.problem },
     { label: '做法', text: work.story?.approach },
     { label: '結果', text: work.story?.result },
-  ].filter((part) => part.text)
+    { label: '收穫', text: work.story?.gain },
+  ].flatMap(({ label, text }) => (text ? [{ label, paragraphs: [text].flat() }] : []))
 
   return (
     <>
@@ -68,7 +70,12 @@ export default async function WorkPage({ params }: Props) {
             </Link>
           </p>
           <h1 className="type-page mt-3.5 md:mt-4.5">{work.name}</h1>
-          <p className="type-body text-soft mt-3.5 max-w-[640px] md:mt-4.5">{work.intro}</p>
+          <p className="type-body text-soft mt-3.5 max-w-[640px] text-pretty md:mt-4.5">
+            {work.intro}
+          </p>
+          {work.about ? (
+            <p className="type-body mt-3 max-w-[640px] text-pretty">{work.about}</p>
+          ) : null}
         </header>
 
         <div className="wrap">
@@ -114,10 +121,14 @@ export default async function WorkPage({ params }: Props) {
             {story.length ? (
               <>
                 <h2 className="type-section mt-10">我做了什麼</h2>
-                {story.map(({ label, text }) => (
-                  <div key={label} className="mt-6">
+                {story.map(({ label, paragraphs }) => (
+                  <div key={label} className="mt-8 md:mt-10">
                     <h3 className="type-title">{label}</h3>
-                    <p className="type-body mt-2">{text}</p>
+                    {paragraphs.map((paragraph) => (
+                      <p key={paragraph} className="type-body mt-3">
+                        {paragraph}
+                      </p>
+                    ))}
                   </div>
                 ))}
               </>

@@ -10,7 +10,7 @@ export const site = {
   author: {
     name: 'Eason',
     fullName: 'Eason Chang',
-    jobTitle: '資深軟體工程師',
+    jobTitle: '全端資深軟體開發工程師',
     bio: '資深軟體工程師，一直在研究怎麼把 AI 用進真正的產品。',
     github: 'https://github.com/EasonChang0115',
   },

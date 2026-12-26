@@ -39,6 +39,9 @@ describe('llms.txt', () => {
     const withPages = llmsTxt(articles, [{ path: '/about', title: '關於我', summary: '經歷' }])
     expect(withPages).toContain('## 網站\n\n- [關於我](https://haolit.net/about): 經歷')
   })
+  it('有作者介紹時放在最前面', () => {
+    expect(llmsTxt(articles, [], '自我介紹')).toContain('\n\n## 作者\n\n自我介紹\n\n## ')
+  })
 })
 
 describe('文章的 Markdown 版', () => {
@@ -50,7 +53,9 @@ describe('文章的 Markdown 版', () => {
     expect(md).toContain('## 重點\n\n- 一\n- 二')
   })
   it('圖片與站內連結改成絕對網址，提示框改成引言，程式碼區塊不動', () => {
-    expect(md).toContain('![圖](https://haolit.net/images/a.png) [站內](https://haolit.net/articles/b)')
+    expect(md).toContain(
+      '![圖](https://haolit.net/images/a.png) [站內](https://haolit.net/articles/b)',
+    )
     expect(md).toContain('> **提示**\n> 記得')
     expect(md).toContain('```md\n:::tip\n```')
   })

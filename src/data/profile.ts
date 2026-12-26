@@ -9,14 +9,104 @@ export const PHOTO = {
   height: 1108,
 }
 
-export const EXPERIENCE = [
-  { company: '台達電子', role: '資深軟體工程師', period: '2022 年 10 月到現在' },
-  { company: '阿利恩', role: '前端工程師，前期兼職', period: '2021 年 2 月到 2022 年 10 月' },
-  { company: '版騰信息科技', role: '主管，負責整體架構設計', period: '2019 年 2 月到 2021 年 10 月' },
-  { company: '良師塾', role: '前端開發', period: '2018 年 5 月到 2019 年 1 月' },
+/** 關於我的開頭兩段，llms.txt 的作者介紹也用第一段。 */
+export const INTRO =
+  '我從 2017 年開始做網站，從前端一路做到全端。設計過整個系統的架構，帶過前端團隊，現在在台達電子開發企業知識平台，把 AI 用進每天有人在用的搜尋和問答。'
+export const CARE_ABOUT = '我在意的是結果：網站開得夠快、搜尋找得到答案、後面接手的人看得懂。'
+
+/** 經歷、成果與技術的來源是 Eason 的履歷。有 `highlights` 的是近期的主要經歷。 */
+export const EXPERIENCE: {
+  company: string
+  role: string
+  period: string
+  summary: string
+  highlights?: string[]
+  /** 在這裡做的作品（`src/data/works.ts` 的 slug）。 */
+  work?: string
+}[] = [
+  {
+    company: '台達電子',
+    role: '全端資深軟體開發工程師',
+    period: '2023 年 11 月到現在',
+    summary: '開發企業級知識管理平台，前端、後端 API 到效能都負責。',
+    highlights: [
+      '主導搜尋架構和資料處理流程的優化，解決效能瓶頸。',
+      '把 LLM 用在智慧搜尋和知識問答，讓使用者更容易找到對的答案。',
+      '設計並測試 AI 機器人的回應流程，架構可以持續擴充新功能。',
+    ],
+  },
+  {
+    company: '阿利恩',
+    role: '資深前端工程師',
+    period: '2021 年 11 月到 2023 年 10 月（前期兼職）',
+    summary: '規劃多人會議與影音平台的前端架構，在多個專案擔任前端技術主導。',
+    highlights: [
+      '開發虛擬辦公室 SWise 的全部前端和桌面版，用 WebRTC、WebSocket 做即時互動，串接 Agora，後來換成 LiveKit。',
+      '專案包含影音串流平台、後台管理系統和品牌網站，從需求分析做到交付。',
+      '負責技術選型、開發規範和 Code Review。',
+    ],
+    work: 'swise',
+  },
+  {
+    company: '版騰信息科技',
+    role: '資深前端工程師、前端主管',
+    period: '2019 年 2 月到 2022 年 2 月',
+    summary: '從零設計服裝打版系統的整體架構，並帶領前端團隊開發。',
+    highlights: [
+      '用 Canvas 和 SVG 做出類似 Illustrator 的線上繪圖工具。',
+      '網站開啟時間從 8 秒縮短到不到 1 秒。',
+      '建立公司共用的 UI 元件庫、內部 npm 套件庫，以及自動測試和部署流程。',
+    ],
+    work: 'pattern-go',
+  },
+  {
+    company: '良師塾',
+    role: '前端工程師',
+    period: '2018 年 5 月到 2019 年 1 月',
+    summary: '和後端工程師、設計師一起做出建題、編卷，以及員工排班簽核系統。',
+  },
+  {
+    company: '風尚數位',
+    role: '前端工程師',
+    period: '2018 年 1 月到 4 月',
+    summary: '用 Vue 和 Laravel 改版官方網站，改成前後端分離，並製作節慶活動頁。',
+  },
+  {
+    company: '泛科知識',
+    role: 'PHP 網站工程師',
+    period: '2017 年 8 月到 12 月',
+    summary: '開發廣告管理和員工工時系統，也製作活動網頁。',
+  },
 ]
 
-export const EDUCATION = '清華大學南大校區，應用數學學士，2016 到 2020 年'
+export const EDUCATION = '清華大學南大校區，數學系學士'
+
+export const SKILLS = [
+  {
+    group: '前端',
+    items: [
+      'JavaScript',
+      'TypeScript',
+      'Vue 2/3',
+      'Nuxt',
+      'React',
+      'Next.js',
+      'React Native',
+      'Electron',
+    ],
+  },
+  { group: '圖形與即時', items: ['Canvas', 'SVG', 'fabric.js', 'WebRTC', 'WebSocket'] },
+  { group: '後端', items: ['Node.js', 'Express', 'PHP', 'MySQL'] },
+  { group: 'AI', items: ['LLM 搜尋與問答'] },
+  { group: '流程', items: ['Docker', 'GitLab CI/CD', 'Lerna', 'webpack'] },
+]
+
+/** 首頁「做出的成果」。`from` 有值時顯示成「from → to」。 */
+export const RESULTS: { from?: string; to: string; text: string }[] = [
+  { from: '8 秒', to: '不到 1 秒', text: '重新打包和延後載入，讓線上打版系統一開就能用。' },
+  { to: '把 AI 用進搜尋', text: '在企業知識平台導入 LLM，做智慧搜尋和知識問答。' },
+  { to: '從零做出繪圖軟體', text: '獨立規劃類似 Illustrator 的線上打版系統，並帶領前端團隊完成。' },
+]
 
 /** 舊站頁尾公開過的聯絡信箱，只用在寄信連結，不顯示在畫面上。 */
 export const CONTACT_EMAIL = 's8710606@gmail.com'

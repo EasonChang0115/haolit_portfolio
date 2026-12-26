@@ -3,6 +3,7 @@ import JsonLd from '@/components/seo/JsonLd'
 import { ArticleList, ArticleRow } from '@/components/ui/ArticleRow'
 import { ButtonLink } from '@/components/ui/Button'
 import WorkList from '@/components/works/WorkList'
+import { RESULTS } from '@/data/profile'
 import { WORKS } from '@/data/works'
 import { getArticles } from '@/lib/articles'
 import { personJsonLd, websiteJsonLd } from '@/lib/jsonld'
@@ -41,11 +42,39 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="wrap pt-14 md:pt-24" aria-labelledby="results-heading">
+        <h2 id="results-heading" className="type-section mb-6 md:mb-9">
+          做出的成果
+        </h2>
+        <ul>
+          {RESULTS.map((result) => (
+            <li
+              key={result.to}
+              className="border-line grid gap-2 border-t py-6 md:grid-cols-[minmax(0,520px)_minmax(0,1fr)] md:items-center md:gap-8 md:py-8"
+            >
+              <p className="type-page">
+                {result.from ? (
+                  <>
+                    {result.from} <span aria-hidden="true">→</span>
+                    <span className="sr-only">到</span>{' '}
+                  </>
+                ) : null}
+                {result.to}
+              </p>
+              <p className="type-body">{result.text}</p>
+            </li>
+          ))}
+        </ul>
+        <ButtonLink href="/about#experience" variant="secondary" className="mt-6 md:mt-9">
+          看完整經歷
+        </ButtonLink>
+      </section>
+
       <section className="wrap pt-14 pb-14 md:pt-24 md:pb-30" aria-labelledby="works-heading">
         <h2 id="works-heading" className="type-section mb-7 md:mb-12">
           作品
         </h2>
-        <WorkList works={WORKS.slice(0, 4)} heading="h3" mobileLimit={3} />
+        <WorkList works={WORKS.slice(0, 4)} heading="h3" mobileLimit={3} featured />
         <ButtonLink href="/projects" variant="secondary" className="mt-7 md:mt-12">
           看全部作品
         </ButtonLink>

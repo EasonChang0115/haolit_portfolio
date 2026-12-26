@@ -65,13 +65,7 @@ export function WorkFrame({
   )
 }
 
-export function WorkCaption({
-  work,
-  heading: Heading,
-}: {
-  work: Work
-  heading: 'h2' | 'h3'
-}) {
+export function WorkCaption({ work, heading: Heading }: { work: Work; heading: 'h2' | 'h3' }) {
   return (
     <div className="pt-3">
       <Heading className="type-title">
@@ -96,36 +90,50 @@ export default function WorkList({
   works,
   heading = 'h2',
   mobileLimit,
+  featured = false,
 }: {
   works: Work[]
   heading?: 'h2' | 'h3'
   /** 手機只顯示前幾件。 */
   mobileLimit?: number
+  /** 第一件是代表作，佔一整列；其餘照兩欄排。 */
+  featured?: boolean
 }) {
   return (
     <ul className="flow-root">
-      {works.map((work, i) => (
-        <li
-          key={work.slug}
-          className={[
-            'group relative mb-11 md:mb-22 md:last:mb-0',
-            mobileLimit && i >= mobileLimit ? 'max-md:hidden' : '',
-            mobileLimit === i + 1 || i === works.length - 1 ? 'max-md:mb-0' : '',
-            i % 2 === 0
-              ? 'md:float-left md:clear-left md:w-[calc((100%-var(--col-gap))*712/1176)]'
-              : 'md:float-right md:clear-right md:w-[calc((100%-var(--col-gap))*464/1176)]',
-            i === 1 ? 'md:mt-38' : '',
-          ].join(' ')}
-          style={{ '--col-gap': 'clamp(24px, 5vw, 72px)' } as React.CSSProperties}
-        >
-          <WorkFrame
-            work={work}
-            className={`aspect-[342/300] p-4 md:p-6 ${FRAME[i % FRAME.length]}`}
-            sizes="(min-width: 1440px) 712px, (min-width: 768px) 55vw, 100vw"
-          />
-          <WorkCaption work={work} heading={heading} />
-        </li>
-      ))}
+      {works.map((work, i) => {
+        const wide = featured && i === 0
+        // 兩欄排列的序號，代表作不算在內。
+        const n = featured ? i - 1 : i
+        return (
+          <li
+            key={work.slug}
+            className={[
+              'group relative mb-11 md:mb-22 md:last:mb-0',
+              mobileLimit && i >= mobileLimit ? 'max-md:hidden' : '',
+              mobileLimit === i + 1 || i === works.length - 1 ? 'max-md:mb-0' : '',
+              wide
+                ? ''
+                : n % 2 === 0
+                  ? 'md:float-left md:clear-left md:w-[calc((100%-var(--col-gap))*712/1176)]'
+                  : 'md:float-right md:clear-right md:w-[calc((100%-var(--col-gap))*464/1176)]',
+              !wide && n === 1 ? 'md:mt-38' : '',
+            ].join(' ')}
+            style={{ '--col-gap': 'clamp(24px, 5vw, 72px)' } as React.CSSProperties}
+          >
+            <WorkFrame
+              work={work}
+              className={`aspect-[342/300] p-4 md:p-6 ${wide ? 'md:aspect-[1248/640]' : FRAME[n % FRAME.length]}`}
+              sizes={
+                wide
+                  ? '(min-width: 1440px) 1200px, 100vw'
+                  : '(min-width: 1440px) 712px, (min-width: 768px) 55vw, 100vw'
+              }
+            />
+            <WorkCaption work={work} heading={heading} />
+          </li>
+        )
+      })}
     </ul>
   )
 }

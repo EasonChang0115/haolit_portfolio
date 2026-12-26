@@ -1,4 +1,4 @@
-import { PROFILE_LINKS } from '@/data/profile'
+import { PROFILE_LINKS, SKILLS } from '@/data/profile'
 import { absoluteUrl, site } from './site'
 
 const person = {
@@ -25,6 +25,9 @@ export const personJsonLd = () => ({
   ...person,
   alternateName: site.author.fullName,
   jobTitle: site.author.jobTitle,
+  worksFor: { '@type': 'Organization', name: '台達電子' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: '清華大學南大校區' },
+  knowsAbout: SKILLS.flatMap((skill) => skill.items),
   sameAs: PROFILE_LINKS.map((link) => link.href),
 })
 
