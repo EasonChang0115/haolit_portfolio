@@ -10,21 +10,15 @@ import '@/styles/globals.css'
 
 // 字型由 scripts/subset-fonts.mjs 產生，dev 與 build 前會自動執行。
 const noto = localFont({
-  src: [
-    { path: '../fonts/generated/noto-core-400.woff2', weight: '400' },
-    { path: '../fonts/generated/noto-core-500.woff2', weight: '500' },
-    { path: '../fonts/generated/noto-core-700.woff2', weight: '700' },
-  ],
+  src: '../fonts/generated/noto-core.woff2',
+  weight: '100 900',
   variable: '--font-noto',
   display: 'swap',
 })
 
 const notoMore = localFont({
-  src: [
-    { path: '../fonts/generated/noto-more-400.woff2', weight: '400' },
-    { path: '../fonts/generated/noto-more-500.woff2', weight: '500' },
-    { path: '../fonts/generated/noto-more-700.woff2', weight: '700' },
-  ],
+  src: '../fonts/generated/noto-more.woff2',
+  weight: '100 900',
   variable: '--font-noto-more',
   display: 'swap',
   preload: false,
