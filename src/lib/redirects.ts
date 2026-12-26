@@ -1,5 +1,6 @@
 import legacy from '../data/legacy.json'
 import { tagSlug } from './tags'
+import { type TopicName, topicByName } from './topics'
 
 export interface RedirectRule {
   source: string
@@ -18,9 +19,12 @@ const RENAMED_TAGS: Record<string, string> = {
  * 由 src/data/legacy.json 產生轉址規則。結果不綁定任何平台，
  * 之後要輸出成 CloudFront 或其他格式，從這裡轉換即可。
  */
-export function buildRedirects(published: { slug: string; tags: string[] }[]): RedirectRule[] {
+export function buildRedirects(
+  published: { slug: string; tags: string[]; topic: TopicName }[],
+): RedirectRule[] {
   const slugs = new Set(published.map((a) => a.slug))
   const tags = new Set(published.flatMap((a) => a.tags.map(tagSlug)))
+  const topics = new Set<string>(published.map((a) => topicByName(a.topic).slug))
   const permanent = (source: string, destination: string) => ({
     source,
     destination,
@@ -31,7 +35,11 @@ export function buildRedirects(published: { slug: string; tags: string[] }[]): R
     const moved = slugs.has(entry.slug)
     return [entry.path, ...('aliases' in entry ? entry.aliases! : [])].map((source) => ({
       source,
-      destination: moved ? `/articles/${entry.slug}` : `/topics/${entry.topic}`,
+      destination: moved
+        ? `/articles/${entry.slug}`
+        : topics.has(entry.topic)
+          ? `/topics/${entry.topic}`
+          : '/articles',
       permanent: moved,
     }))
   })
@@ -49,7 +57,7 @@ export function buildRedirects(published: { slug: string; tags: string[] }[]): R
     ...Object.entries(legacy.categories).map(([name, topic]) =>
       permanent(`/categories/${name}`, `/topics/${topic}`),
     ),
-    permanent('/categories', '/topics'),
+    permanent('/categories', '/articles'),
     ...tagRules,
     permanent('/tag', '/tags'),
     permanent('/timeline', '/articles'),

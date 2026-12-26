@@ -5,6 +5,10 @@ topic: 後端
 tags:
   - Docker
 summary: 透過操作 Docker 指令，可以創造、執行 image 等。已經介紹過 Docker 發展的歷史了，這次就來好好的說明如何使用吧。
+keyPoints:
+  - "Docker 映像檔是一個模板，是來產生容器實體。"
+  - "容器是用映像檔建立出來的執行實例。它可以被啟動、開始、停止、刪除。"
+  - "倉庫（Repository）是集中存放映像檔檔案的場所"
 legacyPath: /blogs/backEnd/2021/20210606_1.html
 ---
 

@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: 最近想優化專案的開發過程，除了用 TypeScript 彌補 Javascript 弱型別的缺點以外，最方便的做法就是使用類型標註語言工具 - JSDoc。
+keyPoints:
+  - "除了用 TypeScript 彌補 Javascript 弱型別的缺點以外，最方便的做法就是使用類型標註語言工具 - JSDoc。"
+  - "可以直接將函數、變數的用法以註解的形式標記在程式碼中，JSDoc 工具將掃描程式碼並生成 HTML 文檔網站。"
 legacyPath: /blogs/frontEnd/2022/20220418_1.html
 ---
 

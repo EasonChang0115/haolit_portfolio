@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: 函數重載，在其他高階語言，比如Ｃ語言，可以依照不同參數數量、型態等來使用不同函數，但在 JavaScript 中卻似乎不是這麼一回事。許多的 framework 都會採用 IIFE 立即執行函數來撰寫，好處就是可以不會跟其他 framework 互相污染。Closure 的概念也是到處都可以被討論的，這裡就來紀錄一下關於閉包常見的設計方式吧！！
+keyPoints:
+  - "許多的 framework 都會採用 IIFE 立即執行函數來撰寫，好處就是可以不會跟其他 framework 互相污染。"
+  - "但是在 JavaScript 中，函數即是物件，所以沒有這個處裡函數的功能。"
 legacyPath: /blogs/frontEnd/2019/20190518_1.html
 ---
 

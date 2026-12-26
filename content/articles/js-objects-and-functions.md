@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: 初步理解 JavaScript 中物件的概念，我們可以用.點運算子或[]中括號來存取物件裡的值。建立新的物件方式以及偽命名空間的由來。執行環境被創造，變數的宣告及函數陳述句會被先存在記憶體中(hositing)。函數為一等公民的概念，他可以當作一般變數以傳址的方式傳入其他函數當參數使用。
+keyPoints:
+  - "物件是就是一堆「鍵 - 值」的對（key - value）的組合。"
+  - "函數也是物件的一種，跟物件一樣也有 property，只是多了code的屬性。"
 legacyPath: /blogs/frontEnd/2019/20190514_3.html
 ---
 

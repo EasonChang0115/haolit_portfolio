@@ -7,6 +7,10 @@ tags:
   - software
   - javascript
 summary: 生活上常見的 Adapter 模式的例子好比是電源轉接頭等，透過這個方法，可以把原本不相容的類別套至系統上或是需要的類別中。
+keyPoints:
+  - "建立新的介面，讓不相容的介面可以一起合作。"
+  - "Adapter 最常見的用途就是保持多型"
+  - "需要使用既有的類別功能，但該類別的介面與目前使用的類別介面不符的時候。"
 legacyPath: /blogs/other/2021/20210515_1.html
 ---
 

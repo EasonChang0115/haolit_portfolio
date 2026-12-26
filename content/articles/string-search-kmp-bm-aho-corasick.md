@@ -6,6 +6,9 @@ tags:
   - algorithm
   - javascript
 summary: KMP、BM 以及 Aho-Corasick 演算法是實務上常常用來針對字串做搜尋的方法，詳細原理以及歷史，我會附上參考連結。這篇文章主要是想要比較這三種演算法的效能以及適合使用得場景。
+keyPoints:
+  - "這篇文章主要是想要比較這三種演算法的效能以及適合使用得場景。"
+  - "而對於需要同時搜索多個 pattern 的情況，Aho-Corasick 算法是更合適的選擇。"
 legacyPath: /blogs/algorithm/2024/20240129_1.html
 ---
 

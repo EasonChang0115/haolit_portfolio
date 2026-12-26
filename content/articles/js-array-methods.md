@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: 老實說，實務上大量的需要對資料做處理，尤其是 JSON 格式的資料。更需要很多對陣列的排序、分析、過濾等等，索性就把我現在常常用到的陣列方法處裡整理一下，搭配一些常用的寫法。
+keyPoints:
+  - "Javascript 提供以下七種方式進行陣列的操作。"
+  - "幫助我們過濾一個陣列中符合條件的元素，若不符合則刪除。"
 legacyPath: /blogs/frontEnd/2019/20190731_1.html
 ---
 

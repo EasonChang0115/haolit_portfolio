@@ -7,6 +7,13 @@ tags:
   - performance
   - javascript
 summary: 剛開始學 hook 時，關於 dependencies 的用法只在於當變數更新時我要在執行一次或重新指定方法或變數，但當複雜的交互作用時，會發現自己學的還不夠多，很多奇怪的問題都會在開發時跑出來，例如我明明有指定 dependencies 的陣列變數，但是跑出來的結果卻不如預期，這些種種都是我對於 hook dependencies 還不熟的緣故。
+keyPoints:
+  - "props 或是 state 的內容修改後，組件會重新渲染"
+  - "每一秒都會產生一個計時器去執行印出 console 以及 count 加一的動作，導致每秒印出的數字會越來越多。"
+  - "理解並適當使用 useEffect 的依賴陣列，是開發高效、可維護 React 應用的關鍵。"
+faq:
+  - q: "useEffect 不給 dependencies 會怎樣？"
+    a: "每一秒都會產生一個計時器去執行印出 console 以及 count 加一的動作，導致每秒印出的數字會越來越多。"
 legacyPath: /blogs/frontEnd/2024/20240223_1.html
 ---
 

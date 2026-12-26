@@ -5,6 +5,9 @@ topic: 前端
 tags:
   - javascript
 summary: JavaScript 中有很多型態，因為這些型態的關係，導致開發過程常常會被搞倒昏頭轉向。有時候等於應該成立時，發現竟然回傳false，原因竟然是強制轉型。所以我們就來看看在又愛又恨的javascipt中，有哪些令人頭痛又必須注意的型態關係呢？
+keyPoints:
+  - "不必告訴 JavaScript engine 變數的型態，變數會依照程式的執行，來賦予不同型態。"
+  - "NULL：表示不存在，當希望變數是空值的時候可以把設為 NULL。"
 legacyPath: /blogs/frontEnd/2019/20190514_2.html
 ---
 

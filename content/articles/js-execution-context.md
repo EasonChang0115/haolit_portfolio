@@ -5,10 +5,13 @@ topic: 前端
 tags:
   - javascript
 summary: 了解了 JavaScript 執行環境與詞彙環境的不同，同步與非同步的差別。hoisting 是因為 js 引擎會預先把記憶體位置留給變數，hoisting 只發生在 Declarations。undefined 是真的存在的特殊值，因此千萬別亂用。在 scope chain 中，方程式物件的執行會依照外部環境的參照尋找不存在本身的變數。
+keyPoints:
+  - "hoisting 是因為 js 引擎會預先把記憶體位置留給變數，hoisting 只發生在 Declarations(宣告)。"
+  - "undefined 是真的存在的特殊值，因此千萬別亂用。"
 legacyPath: /blogs/frontEnd/2019/20190514_1.html
 ---
 
-了解了 JavaScript 執行環境與詞彙環境的不同，同步與非同步的差別。hoisting 是因為 js 引擎會預先把記憶體位置留給變數，hoisting 只發生在 Declarations(宣告)。undefined 是真的存在的特殊值，因此千萬別亂用。在scope chain中，方程式物件的執行會依照外部環境的參照尋找不存在本身的變數。
+了解了 JavaScript 執行環境與詞彙環境的不同，同步與非同步的差別。hoisting 是因為 js 引擎會預先把記憶體位置留給變數，hoisting 只發生在 Declarations(宣告)。undefined 是真的存在的特殊值，因此千萬別亂用。在scope chain中，方程式物件的執行會依照外部環境的參照尋找不存在本身的變數。
 
 ## 基本概念
 

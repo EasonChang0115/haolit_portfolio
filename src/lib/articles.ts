@@ -11,6 +11,12 @@ const frontmatterSchema = z.strictObject({
   topic: z.enum(TOPICS.map((t) => t.name)),
   tags: z.array(z.string().min(1)).min(1),
   summary: z.string().min(1),
+  /** 內容有實質修改時才填；沒填代表和發佈日期相同。 */
+  updated: z.iso.date().optional(),
+  /** 重點：只能摘自內文，content 測試會逐句比對。 */
+  keyPoints: z.array(z.string().min(1)).min(2).max(3),
+  /** 常見問題：只有文章真的回答了才填。 */
+  faq: z.array(z.strictObject({ q: z.string().min(1), a: z.string().min(1) })).optional(),
   legacyPath: z.string().regex(/^\/blogs\/\w+\/\d{4}\/\d{8}(_\d+)?\.html$/),
 })
 
