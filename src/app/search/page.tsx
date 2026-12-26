@@ -1,0 +1,31 @@
+import Link from 'next/link'
+import { Suspense } from 'react'
+import { pageMetadata } from '@/lib/site'
+import SearchForm from './SearchForm'
+
+export const metadata = pageMetadata({
+  title: '搜尋',
+  description: '用關鍵字搜尋 Eason 的技術文章。',
+  path: '/search',
+  noindex: true,
+})
+
+export default function SearchPage() {
+  return (
+    <div className="wrap pt-12 pb-24 md:pt-20">
+      <h1 className="type-page">搜尋</h1>
+      <noscript>
+        <p className="type-body mt-6">
+          搜尋需要 JavaScript。也可以直接看
+          <Link href="/articles" className="text-accent underline">
+            全部文章
+          </Link>
+          。
+        </p>
+      </noscript>
+      <Suspense>
+        <SearchForm />
+      </Suspense>
+    </div>
+  )
+}

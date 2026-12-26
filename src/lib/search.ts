@@ -1,5 +1,5 @@
 export interface SearchEntry {
-  topic?: string
+  topic: string
   slug: string
   title: string
   date: string
