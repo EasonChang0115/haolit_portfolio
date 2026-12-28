@@ -3,6 +3,8 @@ const SLUGS: Record<string, string> = {
   六角學院: 'hexschool',
   團隊協作: 'teamwork',
   'AI agent': 'ai-agent',
+  腦機介面: 'brain-computer-interface',
+  長壽科技: 'longevity',
 }
 
 export const tagSlug = (tag: string) => SLUGS[tag] ?? tag.toLowerCase()
