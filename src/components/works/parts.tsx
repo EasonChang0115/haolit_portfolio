@@ -4,6 +4,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import ParticleStage from '@/components/particles/ParticleStage'
 import ParticleArt from '@/components/ui/ParticleArt'
+import AppCover from '@/components/works/AppCover'
 import { nextWork, shortName, type Work } from '@/data/works'
 import type { ShapeName } from '@/lib/shapes'
 
@@ -184,15 +185,19 @@ export function Shot({
 }) {
   const { cover } = work
   return (
-    <figure className={className} style={{ maxWidth: cover.maxWidth ?? cover.width }}>
-      <Image
-        src={cover.src}
-        width={cover.width}
-        height={cover.height}
-        alt={cover.alt}
-        sizes={`(min-width: ${cover.maxWidth ?? 1200}px) ${cover.maxWidth ?? 1200}px, 100vw`}
-        className="border-line h-auto w-full rounded-lg border"
-      />
+    <figure className={className} style={{ maxWidth: cover.maxWidth ?? (cover.app ? 1800 : cover.width) }}>
+      {cover.app ? (
+        <AppCover images={cover.app} />
+      ) : (
+        <Image
+          src={cover.src}
+          width={cover.width}
+          height={cover.height}
+          alt={cover.alt}
+          sizes={`(min-width: ${cover.maxWidth ?? 1200}px) ${cover.maxWidth ?? 1200}px, 100vw`}
+          className="border-line h-auto w-full rounded-lg border"
+        />
+      )}
       {caption ? (
         <figcaption className="text-soft mt-2 text-[14px]">實際的產品畫面</figcaption>
       ) : null}

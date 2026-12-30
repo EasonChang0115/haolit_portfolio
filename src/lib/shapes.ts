@@ -678,6 +678,36 @@ export const patternCloud =
     height: VIEW.height,
   })
 
+/** 三張山景照片；整理後疊成一組，保留相同的圖案方便看出關係。 */
+const photoStack = (grouped = false) => {
+  const positions: XY[] = grouped
+    ? [[110, 20], [90, 48], [70, 76]]
+    : [[12, 28], [142, 88], [275, 12]]
+  return cloud(
+    positions.map(([x, y], i): [number, Part] => {
+      const photo = ink(
+        420,
+        280,
+        (m) => {
+          m.stroke(roundRect(x, y, 124, 162, 9), 5)
+          m.stroke([
+            [x + 10, y + 127], [x + 43, y + 73], [x + 72, y + 109],
+            [x + 91, y + 87], [x + 114, y + 127],
+          ], 4)
+          m.disc(x + 87, y + 42, 10)
+          m.stroke([[x + 22, y + 143], [x + 80, y + 143]], 3)
+        },
+        0.027,
+        0.22,
+      )
+      return [1, (random) => {
+        const [px, py, pz] = photo(random)
+        return [px, py, pz + i * 0.35]
+      }]
+    }),
+  )
+}
+
 const builders = {
   hao,
   'pattern-go': garment,
@@ -686,6 +716,8 @@ const builders = {
   homary: riceBowl,
   kaumaru: live,
   liangshishu: quiz,
+  'photo-cleaner': () => photoStack(),
+  'photo-cleaner-grouped': () => photoStack(true),
   'dish-stirfry': dishStirfry,
   'dish-soup': dishSoup,
   'dish-fried-rice': dishFriedRice,

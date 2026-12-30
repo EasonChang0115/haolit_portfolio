@@ -1,5 +1,6 @@
 /** 每件作品自己的排版順序和特色互動。 */
 import type { ComponentType } from 'react'
+import Link from 'next/link'
 import { Laptop, Phone } from '@/components/layout/Devices'
 import BattleDemo from '../demos/BattleDemo'
 import BezierDemo from '../demos/BezierDemo'
@@ -9,6 +10,7 @@ import OfficeDemo from '../demos/OfficeDemo'
 import PatternHero from '../demos/PatternHero'
 import QuizDemo from '../demos/QuizDemo'
 import RaceDemo from '../demos/RaceDemo'
+import PhotoCleanerDemo from '../demos/PhotoCleanerDemo'
 import { Band, Facts, Features, FullShot, Headline, Intro, Shot, Story, WorkHero } from '../parts'
 import type { Work } from '@/data/works'
 
@@ -188,7 +190,43 @@ const Liangshishu: Page = ({ work }) => (
   </>
 )
 
+const PhotoCleaner: Page = ({ work }) => (
+  <>
+    <WorkHero work={work} />
+    <Band>
+      <Facts work={work} />
+    </Band>
+    <Band>
+      <Headline thin="相似的照片，" bold="先放一起。" className="mb-8" />
+      <PhotoCleanerDemo />
+    </Band>
+    <Band className="grid gap-10 lg:grid-cols-2">
+      <Features work={work} />
+      <div>
+        <h2 className="text-[22px] font-black">相似和模糊，怎麼判斷？</h2>
+        <p className="mt-3 max-w-[30em]">
+          從縮圖的感知雜湊，到邊緣變化的分數，整理成一篇可以跟著實作的文章。
+        </p>
+        <Link
+          href="/articles/photo-similarity-and-blur"
+          className="text-work mt-4 inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          閱讀相似度與模糊判斷的實作
+        </Link>
+      </div>
+    </Band>
+    <Band>
+      <Shot work={work} caption={false} />
+      <p className="text-soft mt-3 text-[14px]">App Store 公開產品畫面，搭配糰糰的原始吉祥物素材。</p>
+    </Band>
+    <Band>
+      <Story work={work} parts={['problem', 'approach']} />
+    </Band>
+  </>
+)
+
 export const WORK_PAGES: Record<string, Page> = {
+  'photo-cleaner': PhotoCleaner,
   'pattern-go': PatternGo,
   swise: Swise,
   jundoupai: Jundoupai,

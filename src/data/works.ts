@@ -2,6 +2,20 @@
  * 作品資料。只放查得到的事實，來源是舊站 new-haolit 的 Works/data.ts 和 Eason 的履歷；
  * 負責項目由 Eason 確認。`cover`、`story` 有資料才會出現在頁面上。
  */
+export interface WorkImage {
+  src: string
+  alt: string
+  width: number
+  height: number
+}
+
+export interface AppCoverImages {
+  title: string
+  subtitle: string
+  mascot: WorkImage
+  screens: WorkImage[]
+}
+
 export interface Work {
   slug: string
   name: string
@@ -45,6 +59,8 @@ export interface Work {
     height: number
     /** 原圖小的時候，限制顯示寬度，高解析螢幕上才不會糊。 */
     maxWidth?: number
+    /** 以原始吉祥物和實際 App 畫面排版，不修改產品圖片。 */
+    app?: AppCoverImages
   }
 }
 
@@ -52,6 +68,56 @@ export interface Work {
 export const MIN_COVER_WIDTH = 900
 
 export const WORKS: Work[] = [
+  {
+    slug: 'photo-cleaner',
+    name: '糰糰整理 Tidy Hamster',
+    title: { thin: '糰糰', bold: '整理', rest: 'Tidy Hamster' },
+    summary: '在手機上找出相似與模糊照片，自己決定留下哪張',
+    stack: 'React Native、Expo、Apple Vision',
+    intro: '在裝置上整理相簿的 App。滑動挑選去留，也能查看相似、模糊、截圖與臨時用途照片。',
+    features: '相似照片先分組，再挑選想保留的照片；模糊、截圖和臨時用途照片分開檢視，選入垃圾桶後再確認刪除。分析不需帳號，照片不傳到分析伺服器。',
+    tech: 'React Native、Expo、TypeScript、Expo Router、Zustand、SQLite、Apple Vision（iOS）',
+    role: '專案開發（Eason）',
+    status: '已於 2026 年 12 月 29 日在 App Store 上架，第一版以 iPhone 為主',
+    link: { label: 'App Store 下載', href: 'https://apps.apple.com/tw/app/id6852084271' },
+    story: {
+      problem: '連拍照片很像，卻不一定每一張都想留下。要把它們找出來，也要避免把景深、暗部或單純的背景當成模糊。',
+      approach: [
+        '我用 React Native 與 Expo 做相簿整理介面，結果存到裝置上的 SQLite。相似照片先以 pHash 找候選，iOS 再用 Apple Vision 的影像特徵距離確認；模糊判斷則使用分區的 Laplacian 變異數，加上曝光條件。',
+        '掃描使用縮圖，限制同時進行的照片請求；裝置過熱或 App 進入背景時暫停。找出的結果交給使用者檢視，再決定要刪哪些。',
+      ],
+    },
+    cover: {
+      src: '/images/works/photo-cleaner/app-store-1.webp',
+      alt: '糰糰整理 App 的滑動整理畫面，顯示待整理照片、建議與刪除、稍後、收藏、保留按鈕',
+      width: 600,
+      height: 1304,
+      app: {
+        title: '糰糰整理',
+        subtitle: 'Tidy Hamster',
+        mascot: {
+          src: '/images/works/photo-cleaner/mascot-hello.png',
+          alt: '糰糰整理的倉鼠吉祥物糰糰，舉手打招呼',
+          width: 480,
+          height: 480,
+        },
+        screens: [
+          {
+            src: '/images/works/photo-cleaner/app-store-1.webp',
+            alt: '糰糰整理 App Store 公開畫面：一張一張慢慢滑，挑選照片去留',
+            width: 600,
+            height: 1304,
+          },
+          {
+            src: '/images/works/photo-cleaner/app-store-2.webp',
+            alt: '糰糰整理 App Store 公開畫面：很像的照片放在一起看，檢視分組與保留建議',
+            width: 600,
+            height: 1304,
+          },
+        ],
+      },
+    },
+  },
   {
     slug: 'pattern-go',
     title: { thin: 'Pattern ', bold: 'Go', rest: '打版系統' },

@@ -5,6 +5,7 @@ const SLUGS: Record<string, string> = {
   'AI agent': 'ai-agent',
   腦機介面: 'brain-computer-interface',
   長壽科技: 'longevity',
+  影像處理: 'image-processing',
 }
 
 export const tagSlug = (tag: string) => SLUGS[tag] ?? tag.toLowerCase()

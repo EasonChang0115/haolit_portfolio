@@ -60,7 +60,7 @@ describe('作品顏色的文字對比達 WCAG AA', () => {
   const all = (name: string) =>
     [...css.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, 'g'))].map((m) => m[1])
 
-  it.each(['hao', 'pg', 'sw', 'jd', 'hm', 'km', 'ls'])('%s', (key) => {
+  it.each(['hao', 'pg', 'sw', 'jd', 'hm', 'km', 'ls', 'pc'])('%s', (key) => {
     // 第一個是淺色，其餘是深色（手動切換與跟隨系統兩組）。
     const [light, ...dark] = all(`${key}-text`)
     for (const background of [all('paper')[0], all('sheet')[0], all('tint')[0]])

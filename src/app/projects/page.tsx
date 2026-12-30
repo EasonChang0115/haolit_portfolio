@@ -3,6 +3,7 @@ import Link from 'next/link'
 import JsonLd from '@/components/seo/JsonLd'
 import PageTitle from '@/components/ui/PageTitle'
 import ParticleArt from '@/components/ui/ParticleArt'
+import AppCover from '@/components/works/AppCover'
 import { MIN_COVER_WIDTH, shortName, WORKS } from '@/data/works'
 import { breadcrumbJsonLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/site'
@@ -10,7 +11,7 @@ import { pageMetadata } from '@/lib/site'
 export const metadata = pageMetadata({
   title: '作品',
   description:
-    'Eason 做過的作品：Pattern Go 打版系統、SWise 虛擬辦公室、軍鬥牌、homary AI 食譜 App、Kaumaru 直播募資、良師塾線上教室。',
+    'Eason 做過的作品：糰糰整理 Tidy Hamster、Pattern Go 打版系統、SWise 虛擬辦公室、軍鬥牌、homary AI 食譜 App、Kaumaru 直播募資、良師塾線上教室。',
   path: '/projects',
 })
 
@@ -37,7 +38,9 @@ export default function Projects() {
             data-side={i % 2 ? 'right' : 'left'}
           >
             <div className="project-shot">
-              {work.cover.width >= MIN_COVER_WIDTH ? (
+              {work.cover.app ? (
+                <AppCover images={work.cover.app} preload={i === 0} />
+              ) : work.cover.width >= MIN_COVER_WIDTH ? (
                 <Image
                   src={work.cover.src}
                   width={work.cover.width}
