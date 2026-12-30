@@ -39,6 +39,8 @@ export interface Work {
   ended?: string
   /** 還在營運或上架的說明。 */
   status?: string
+  /** 產品官方網站；下載或其他入口另用 `link`。 */
+  website?: string
   link?: { label: string; href: string }
   role: string
   /** 在哪家公司做的。 */
@@ -79,6 +81,7 @@ export const WORKS: Work[] = [
     tech: 'React Native、Expo、TypeScript、Expo Router、Zustand、SQLite、Apple Vision（iOS）',
     role: '專案開發（Eason）',
     status: '已於 2026 年 12 月 29 日在 App Store 上架，第一版以 iPhone 為主',
+    website: 'https://tidyhamster.haolit.net/zh-hant/index.html',
     link: { label: 'App Store 下載', href: 'https://apps.apple.com/tw/app/id6852084271' },
     story: {
       problem: '連拍照片很像，卻不一定每一張都想留下。要把它們找出來，也要避免把景深、暗部或單純的背景當成模糊。',

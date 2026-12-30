@@ -63,3 +63,7 @@ README 的「準備上架」已過時。Eason 直接確認已上架後，以 App
 未跑 Android、iOS 實機／模擬器功能測試、整個 App 的測試、真實相簿準確率／耗電／效能量測；未 push，未啟動遠端 CI。
 
 仍請 Eason 確認設計與開發分工、是否可升級文案為「個人專案，Eason 設計與開發」。目前公開的是通用演算法與程式中能驗證的門檻，若不希望公開 Vision 0.4、pHash 10 等實作參數，可在發布網站前調整文章；沒有加入金鑰、內部網址或大段私人原始碼。上架狀態與正式連結已確認，不再列為待確認。
+
+## 後續：官方網站
+
+Eason 提供 https://tidyhamster.haolit.net/zh-hant/index.html 後，接續協調者的 `76586ba` 補上作品官網欄位、作品頁「官方網站／App Store 下載」雙入口、文章開頭連結及 CreativeWork 的官網網址，保留協調者調整後的文章口吻。已用 Orca 實際開啟官網並核對產品；222 項測試、typecheck、lint、build、文章程式驗證全部通過，HTTP 核對兩個入口與 JSON-LD，桌機／手機連結區塊截圖為 `screenshots/official-links-{desktop,mobile}.png`。不 push，由協調者檢查後發布；追蹤見 `issues/02-official-website.md`。

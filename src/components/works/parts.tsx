@@ -57,6 +57,10 @@ export function WorkHero({ work }: { work: Work }) {
 
 /** 負責、公司、技術、狀態與連結。`side` 是直排。 */
 export function Facts({ work, side = false }: { work: Work; side?: boolean }) {
+  const links = [
+    ...(work.website ? [{ label: '官方網站', href: work.website }] : []),
+    ...(work.link ? [work.link] : []),
+  ]
   const facts = [
     { label: '負責', value: work.role },
     { label: '公司', value: work.company },
@@ -76,19 +80,22 @@ export function Facts({ work, side = false }: { work: Work; side?: boolean }) {
           <dd className="font-medium">{fact.value}</dd>
         </div>
       ))}
-      {work.link ? (
+      {links.length ? (
         <div>
           <dt className="text-soft text-[14px]">連結</dt>
-          <dd className="font-medium">
-            <a
-              href={work.link.href}
-              target="_blank"
-              rel="noreferrer"
-              className="text-work inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-              {work.link.label}
-              <span className="sr-only">（開新分頁）</span>
-            </a>
+          <dd className="flex flex-col items-start font-medium">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-work inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                {link.label}
+                <span className="sr-only">（開新分頁）</span>
+              </a>
+            ))}
           </dd>
         </div>
       ) : null}

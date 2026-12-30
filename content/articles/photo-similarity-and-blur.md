@@ -20,7 +20,7 @@ faq:
 
 相似照片可以先用感知雜湊比較構圖，再用漢明距離篩選候選。模糊判斷可以看 Laplacian 變異數，但尺寸、曝光和原本的內容都會影響分數。這兩件事都能在手機上完成，不需要先把相片傳到雲端。
 
-我最近做了一個整理相簿的 App「[糰糰整理 Tidy Hamster](/projects/photo-cleaner)」，已經可以在 [App Store 下載](https://apps.apple.com/tw/app/id6852084271)。它最核心的兩件事，就是找出很像的照片、找出拍糊的照片。這篇就拿它當例子，從最直覺的比法開始，一步一步把相似、模糊和分群拆開來看，中間也會用 JavaScript 產生一張簡單的圖實際算算看。
+我最近做了一個整理相簿的 App「[糰糰整理 Tidy Hamster](/projects/photo-cleaner)」，可以到[官方網站](https://tidyhamster.haolit.net/zh-hant/index.html)看介紹，也已經可以在 [App Store 下載](https://apps.apple.com/tw/app/id6852084271)。它最核心的兩件事，就是找出很像的照片、找出拍糊的照片。這篇就拿它當例子，從最直覺的比法開始，一步一步把相似、模糊和分群拆開來看，中間也會用 JavaScript 產生一張簡單的圖實際算算看。
 
 文中的圖和範例程式都是另外做的，沒有用到任何人的相簿照片。
 

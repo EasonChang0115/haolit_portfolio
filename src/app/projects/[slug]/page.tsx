@@ -38,7 +38,7 @@ export default async function WorkPage({ params }: Props) {
           name: work.name,
           description: work.intro,
           path,
-          url: work.link?.href,
+          url: work.website ?? work.link?.href,
           image: work.cover.src,
         })}
       />
