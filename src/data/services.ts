@@ -13,7 +13,7 @@ export const SERVICES: {
   {
     title: '手機與桌面 App',
     description: '用 React Native 做手機 App，或用 Electron 把網頁做成桌面版。',
-    works: ['homary', 'swise'],
+    works: ['homary', 'swise', 'photo-cleaner'],
   },
   {
     title: '直播、視訊與即時訊息',
