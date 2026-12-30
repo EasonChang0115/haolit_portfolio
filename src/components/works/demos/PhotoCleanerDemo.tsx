@@ -21,7 +21,7 @@ export default function PhotoCleanerDemo() {
         <p role="status" className="mt-5 font-medium">
           {grouped ? '3 張相似照片，收成一組。' : '3 張照片，等你整理。'}
         </p>
-        <div className="mt-5"><DemoNote>這是粒子示意，不會讀取照片或執行刪除。減少動態模式下顯示靜態圖。</DemoNote></div>
+        <div className="mt-5"><DemoNote>這是網站上的粒子示意，不會讀取你的照片。</DemoNote></div>
       </div>
       <div className="relative h-[330px] touch-pan-y md:h-[480px]">
         <ParticleStage
