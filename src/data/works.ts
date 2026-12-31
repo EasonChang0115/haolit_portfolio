@@ -79,7 +79,7 @@ export const WORKS: Work[] = [
     intro: '在裝置上整理相簿的 App。滑動挑選去留，也能查看相似、模糊、截圖與臨時用途照片。',
     features: '相似照片先分組，再挑選想保留的照片；模糊、截圖和臨時用途照片分開檢視，選入垃圾桶後再確認刪除。分析不需帳號，照片不傳到分析伺服器。',
     tech: 'React Native、Expo、TypeScript、Expo Router、Zustand、SQLite、Apple Vision（iOS）',
-    role: '專案開發（Eason）',
+    role: '個人專案，Eason 設計與開發',
     status: '已於 2026 年 12 月 29 日在 App Store 上架，第一版以 iPhone 為主',
     website: 'https://tidyhamster.haolit.net/zh-hant/index.html',
     link: { label: 'App Store 下載', href: 'https://apps.apple.com/tw/app/id6852084271' },
