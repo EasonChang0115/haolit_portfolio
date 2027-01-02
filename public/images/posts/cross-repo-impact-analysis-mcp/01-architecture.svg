@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="#80d1dd"/>
+    </marker>
+    <marker id="arrow-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" rx="14" fill="#111827"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif">
+    <text x="480" y="42" font-size="24" font-weight="700" fill="#f3f5f8" text-anchor="middle">跨專案影響分析：工具分工與 GitLab 權限邊界</text>
+
+    <!-- Top Agent Box -->
+    <rect x="260" y="66" width="440" height="74" rx="10" fill="#1e293b" stroke="#80d1dd" stroke-width="2"/>
+    <text x="480" y="99" font-size="22" font-weight="700" fill="#f3f5f8" text-anchor="middle">終端機 AI Agent ＋ 共用 Skill</text>
+    <text x="480" y="126" font-size="16" fill="#cbd5e1" text-anchor="middle">工程師只開手邊的專案，依 Skill 步驟查證據</text>
+
+    <!-- Arrows from Agent -->
+    <path d="M320 140 L155 196" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+    <path d="M415 140 L415 220" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+    <path d="M640 140 L815 220" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+    <!-- Left: Local CodeGraph -->
+    <rect x="36" y="202" width="238" height="196" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <text x="155" y="238" font-size="15" fill="#94a3b8" text-anchor="middle">本機當前 repo</text>
+    <text x="155" y="276" font-size="22" font-weight="700" fill="#f3f5f8" text-anchor="middle">CodeGraph</text>
+    <text x="155" y="312" font-size="16" fill="#cbd5e1" text-anchor="middle">分析手邊專案的</text>
+    <text x="155" y="338" font-size="16" fill="#cbd5e1" text-anchor="middle">函式、符號與呼叫鏈</text>
+
+    <!-- Right: Dashed GitLab Permission Boundary -->
+    <rect x="304" y="188" width="620" height="250" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 5"/>
+    <rect x="444" y="175" width="340" height="26" rx="6" fill="#111827"/>
+    <text x="614" y="193" font-size="14" font-weight="700" fill="#fbbf24" text-anchor="middle">權限直接吃 GitLab：只碰得到看得到的專案</text>
+
+    <!-- Python MCP Server -->
+    <rect x="326" y="226" width="320" height="194" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="486" y="256" font-size="19" font-weight="700" fill="#7dd3fc" text-anchor="middle">Python MCP（FastMCP）</text>
+
+    <rect x="344" y="272" width="284" height="60" rx="8" fill="#111827" stroke="#475569" stroke-width="1.5"/>
+    <text x="486" y="298" font-size="18" font-weight="700" fill="#f3f5f8" text-anchor="middle">Zoekt 全文檢索</text>
+    <text x="486" y="321" font-size="15" fill="#cbd5e1" text-anchor="middle">跨 repo 找關鍵字、API 路徑、symbol</text>
+
+    <rect x="344" y="344" width="284" height="60" rx="8" fill="#111827" stroke="#475569" stroke-width="1.5"/>
+    <text x="486" y="370" font-size="18" font-weight="700" fill="#f3f5f8" text-anchor="middle">靜態相依解析</text>
+    <text x="486" y="393" font-size="15" fill="#cbd5e1" text-anchor="middle">provider / consumer 候選分級</text>
+
+    <!-- GitLab MCP -->
+    <rect x="668" y="226" width="234" height="194" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+    <text x="785" y="286" font-size="21" font-weight="700" fill="#6ee7b7" text-anchor="middle">GitLab MCP</text>
+    <text x="785" y="324" font-size="16" fill="#cbd5e1" text-anchor="middle">到目標 commit</text>
+    <text x="785" y="350" font-size="16" fill="#cbd5e1" text-anchor="middle">讀真實原始碼做核實</text>
+
+    <!-- Bottom: Self-hosted GitLab -->
+    <rect x="304" y="486" width="620" height="66" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <text x="614" y="516" font-size="21" font-weight="700" fill="#f3f5f8" text-anchor="middle">自架 GitLab（各團隊專案 repo 與權限來源）</text>
+    <text x="614" y="540" font-size="15" fill="#94a3b8" text-anchor="middle">不再另刻 SSO / ACL 對照表</text>
+
+    <!-- Clean vertical arrows from GitLab up to Python MCP and GitLab MCP -->
+    <path d="M486 486 L486 426" fill="none" stroke="#94a3b8" stroke-width="2.2" marker-end="url(#arrow-muted)"/>
+    <path d="M785 486 L785 426" fill="none" stroke="#94a3b8" stroke-width="2.2" marker-end="url(#arrow-muted)"/>
+  </g>
+</svg>

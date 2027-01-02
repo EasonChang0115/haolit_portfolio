@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="#80d1dd"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" rx="14" fill="#111827"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif">
+    <text x="480" y="42" font-size="24" font-weight="700" fill="#f3f5f8" text-anchor="middle">從試點到上線：怎麼接進團隊開發流程</text>
+
+    <!-- Step 1 -->
+    <rect x="180" y="66" width="600" height="68" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <text x="480" y="96" font-size="20" font-weight="700" fill="#f3f5f8" text-anchor="middle">1. 先挑三個熟的專案驗證</text>
+    <text x="480" y="122" font-size="16" fill="#cbd5e1" text-anchor="middle">前端、後端 API、周邊服務：確認上下游抓得準、同名路徑不誤判</text>
+    <path d="M480 134 L480 160" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+    <!-- Step 2 -->
+    <rect x="180" y="166" width="600" height="68" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="480" y="196" font-size="20" font-weight="700" fill="#7dd3fc" text-anchor="middle">2. 包成 Python MCP ＋ 團隊共用 Skill</text>
+    <text x="480" y="222" font-size="16" fill="#cbd5e1" text-anchor="middle">接進終端機 AI Agent，規定證據格式與安全邊界</text>
+    <path d="M480 234 L480 260" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+    <!-- Step 3 -->
+    <rect x="180" y="266" width="600" height="68" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+    <text x="480" y="296" font-size="20" font-weight="700" fill="#fbbf24" text-anchor="middle">3. 需求進來，動手前先跑影響分析</text>
+    <text x="480" y="322" font-size="16" fill="#cbd5e1" text-anchor="middle">每條判斷附上 repo、檔案、行號、commit SHA</text>
+
+    <!-- Branch arrows to 3 lists -->
+    <path d="M480 334 L480 352 M180 352 L780 352 M180 352 L180 374 M480 352 L480 374 M780 352 L780 374" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+    <path d="M180 352 L180 374" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+    <path d="M480 352 L480 374" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+    <!-- 3 Lists -->
+    <rect x="60" y="380" width="240" height="66" rx="10" fill="#2b171d" stroke="#f87171" stroke-width="2"/>
+    <text x="180" y="409" font-size="19" font-weight="700" fill="#fca5a5" text-anchor="middle">需修改</text>
+    <text x="180" y="433" font-size="15" fill="#e2e8f0" text-anchor="middle">介面或欄位要跟著改</text>
+
+    <rect x="360" y="380" width="240" height="66" rx="10" fill="#132a22" stroke="#34d399" stroke-width="2"/>
+    <text x="480" y="409" font-size="19" font-weight="700" fill="#6ee7b7" text-anchor="middle">回歸測試</text>
+    <text x="480" y="433" font-size="15" fill="#e2e8f0" text-anchor="middle">確認相容即可</text>
+
+    <rect x="660" y="380" width="240" height="66" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+    <text x="780" y="409" font-size="19" font-weight="700" fill="#cbd5e1" text-anchor="middle">待確認</text>
+    <text x="780" y="433" font-size="15" fill="#94a3b8" text-anchor="middle">動態呼叫等靜態看不出</text>
+
+    <!-- Merge back to Step 4 -->
+    <path d="M180 446 L180 462 L780 462 L780 446 M480 446 L480 482" fill="none" stroke="#80d1dd" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+    <!-- Step 4 -->
+    <rect x="180" y="488" width="600" height="58" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+    <text x="480" y="514" font-size="19" font-weight="700" fill="#f3f5f8" text-anchor="middle">4. 停下來，人工確認範圍（沒確認前不改一行程式）</text>
+    <text x="480" y="537" font-size="15" fill="#cbd5e1" text-anchor="middle">拍板後才進入規格撰寫（OpenSpec）與 TDD 實作</text>
+
+    <!-- Bottom summary bar -->
+    <rect x="180" y="566" width="600" height="50" rx="10" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <text x="480" y="597" font-size="17" font-weight="700" fill="#80d1dd" text-anchor="middle">需求 → 跨專案影響分析 → 人工確認 → 規格 → TDD 實作</text>
+  </g>
+</svg>
